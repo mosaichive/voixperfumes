@@ -1,0 +1,297 @@
+import { useRef, useState, useEffect } from "react";
+import { ArrowRight, ArrowLeft, Star } from "lucide-react";
+import { img, products, type Product } from "./data";
+
+const slides = [
+  { title: ["Crafted with", "intention"], body: "Hand-blended in small batches in Accra, drawing on Ghana’s heritage of materials.", image: img.hero },
+  { title: ["The Gold Coast,", "in a bottle"], body: "Twenty compositions of resin, spice and memory — conceived and finished by hand.", image: img.e2 },
+  { title: ["Worn by", "icons"], body: "Award-winning niche perfumery, acclaimed across continents.", image: img.man },
+];
+
+export function Hero() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((v) => (v + 1) % slides.length), 7000);
+    return () => clearInterval(t);
+  }, []);
+  const s = slides[i] ?? slides[0]!;
+  return (
+    <section className="relative h-[80vh] min-h-[560px] overflow-hidden bg-ink text-cream">
+      {slides.map((sl, k) => (
+        <img key={k} src={sl.image} alt="" width={1920} height={1088} className={`absolute inset-0 h-full w-full object-cover grayscale transition-opacity duration-1000 ${k === i ? "opacity-100" : "opacity-0"}`} />
+      ))}
+      <div className="absolute inset-0 bg-ink/40" />
+      <div className="relative flex h-full items-center pl-[clamp(20px,10vw,160px)] pr-6">
+        <div key={i} className="reveal max-w-md">
+          <h1 className="text-[clamp(44px,5.4vw,76px)] font-light leading-[1.02]">{s.title[0]}<br />{s.title[1]}</h1>
+          <p className="mt-6 max-w-[340px] text-sm font-light leading-relaxed text-cream/80">{s.body}</p>
+          <a href="#" className="btn btn-outline-light mt-8 h-10 px-5">Our story <ArrowRight className="h-3 w-3" /></a>
+        </div>
+      </div>
+      <div className="absolute bottom-8 left-[clamp(20px,10vw,160px)] flex items-center gap-4">
+        <span className="eyebrow !text-[10px] text-cream/70">0{i + 1} / 0{slides.length}</span>
+        {slides.map((_, k) => (
+          <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={`h-px w-10 transition-colors ${k === i ? "bg-cream" : "bg-cream/30"}`} />
+        ))}
+      </div>
+      <div className="absolute bottom-6 right-8 flex gap-2 text-cream/60">
+        <button aria-label="Previous slide" onClick={() => setI((i + slides.length - 1) % slides.length)} className="p-2 hover:text-cream"><ArrowLeft className="h-4 w-4" strokeWidth={1} /></button>
+        <button aria-label="Next slide" onClick={() => setI((i + 1) % slides.length)} className="p-2 hover:text-cream"><ArrowRight className="h-4 w-4" strokeWidth={1} /></button>
+      </div>
+    </section>
+  );
+}
+
+export function ScentFinder() {
+  const cats = ["For Her", "For Him", "Unisex", "Discovery Sets"];
+  return (
+    <section className="wrap pb-10 pt-28 text-center">
+      <p className="eyebrow text-gold">Find your scent</p>
+      <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(30px,3.2vw,44px)] leading-tight">Shop by who it’s for — or start<br className="hidden sm:block" /> small with a Discovery Set.</h2>
+      <div className="mx-auto mt-12 grid max-w-3xl grid-cols-2 border-y border-line md:grid-cols-4">
+        {cats.map((c, k) => (
+          <a key={c} href="#" className={`eyebrow py-5 transition-colors hover:text-gold ${k ? "md:border-l border-line" : ""}`}>{c}</a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Stars({ r, n }: { r: number; n: number }) {
+  return (
+    <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+      <span className="flex text-gold" aria-label={`${r} out of 5 stars`}>
+        {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-3 w-3" fill="currentColor" strokeWidth={0} />)}
+      </span>
+      ({n})
+    </div>
+  );
+}
+
+function ProductCard({ p }: { p: Product }) {
+  return (
+    <article className="group">
+      <a href="#" className={`relative block aspect-[4/5] overflow-hidden ${p.campaign ? "bg-ink" : "bg-paper"}`}>
+        <img src={p.image} alt={p.name} loading="lazy" className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${p.soldOut ? "opacity-70" : ""}`} />
+        <span className={`eyebrow absolute left-4 top-4 border px-2.5 py-1 !text-[9px] ${p.campaign ? "border-cream/50 text-cream" : "border-foreground/40 text-foreground"}`}>{p.label}</span>
+        {p.soldOut && <span className="eyebrow absolute right-4 top-4 bg-ink px-2.5 py-1 !text-[9px] text-cream">Sold out</span>}
+        {!p.soldOut && (
+          <span className={`eyebrow absolute inset-x-0 bottom-0 bg-ink py-3.5 text-center !text-[10px] text-cream transition-transform duration-500 ${p.campaign ? "" : "translate-y-full group-hover:translate-y-0"}`}>
+            Add to bag — {p.price.split(" ")[0]}
+          </span>
+        )}
+      </a>
+      <div className="mt-4 flex items-baseline justify-between gap-4">
+        <h3 className="text-lg">{p.name}</h3>
+        <span className="text-[13px] text-muted-foreground">{p.price}</span>
+      </div>
+      <Stars r={p.rating} n={p.reviews} />
+    </article>
+  );
+}
+
+export function ProductSection() {
+  return (
+    <section className="wrap pb-28 pt-16">
+      <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <p className="eyebrow text-gold">The Maison Collection</p>
+          <h2 className="mt-4 text-[clamp(36px,3.8vw,54px)] leading-[1.05]">Bestsellers, worn by<br />icons.</h2>
+        </div>
+        <a href="#" className="btn btn-outline-dark">Browse all fragrances</a>
+      </div>
+      <div className="mt-14 grid gap-x-7 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((p) => <ProductCard key={p.name} p={p} />)}
+      </div>
+      <div className="mt-16 text-center"><a href="#" className="btn btn-gold">Browse all fragrances</a></div>
+    </section>
+  );
+}
+
+export function Recognition() {
+  const awards = [
+    ["2023", "Best Niche Fragrance", "Ghana Beauty Awards"],
+    ["2023", "Fragrance Innovation Brand", "Africa Luxury Awards"],
+    ["2024", "Best Perfume Brand of the Year", "Global Brands Magazine"],
+    ["2024", "Manufacturer of the Year", "Ghana Manufacturing Awards"],
+  ];
+  return (
+    <section className="bg-ink py-32 text-gold-soft">
+      <div className="wrap text-center">
+        <p className="eyebrow text-gold">Recognition</p>
+        <h2 className="mx-auto mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.08] text-cream">From Accra, acclaimed across<br className="hidden sm:block" /> continents.</h2>
+        <p className="mx-auto mt-6 max-w-lg text-sm font-light leading-relaxed text-gold-soft/80">Honoured by juries across Africa and beyond for craft, innovation and an uncompromising standard of perfumery.</p>
+        <div className="mx-auto mt-16 grid max-w-4xl border-l border-t border-line-dark sm:grid-cols-2">
+          {awards.map(([y, t, o]) => (
+            <div key={t} className="border-b border-r border-line-dark px-8 py-10 text-left">
+              <span className="eyebrow text-gold">{y}</span>
+              <h3 className="mt-3 text-2xl text-cream">{t}</h3>
+              <p className="mt-2 text-xs tracking-wider text-gold-soft/70">{o}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Discovery() {
+  return (
+    <section className="wrap grid items-center gap-16 py-28 lg:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3">
+        {[img.e1, img.e3, img.e4, img.p1].map((s, k) => (
+          <img key={k} src={s} alt="Maison Yusif sample collection" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+        ))}
+      </div>
+      <div className="max-w-lg">
+        <p className="eyebrow text-gold">Smell before you commit</p>
+        <h2 className="mt-5 text-[clamp(34px,3.6vw,52px)] leading-[1.06]">Find your way to the<br />right fragrance.</h2>
+        <p className="mt-6 text-sm font-light leading-relaxed text-muted-foreground">Our Sample Collection lets you live with each composition on your own skin — over days, not minutes — before deciding which belongs in your collection.</p>
+        <ul className="mt-8 space-y-4 text-sm">
+          {["Curated selection of Maison Yusif fragrances", "Unisex scents, bold and fragrant", "An easier way to explore before choosing a full bottle"].map((l) => (
+            <li key={l} className="flex items-start gap-4"><span className="mt-2 h-1 w-1 shrink-0 bg-gold" />{l}</li>
+          ))}
+        </ul>
+        <a href="#" className="btn btn-gold mt-10">Get sample collection now</a>
+      </div>
+    </section>
+  );
+}
+
+const reviews = [
+  ["United Kingdom", "The Vatican is unlike anything in my collection. People stop me to ask what I’m wearing.", "Adwoa M."],
+  ["United States", "Deeper Than Words lasts all day and dries down into something truly beautiful.", "Marcus T."],
+  ["Nigeria", "Finally, luxury perfumery that smells like home. The craftsmanship is undeniable.", "Chiamaka O."],
+  ["Ghana", "I started with the Discovery Set and ended up buying three full bottles.", "Kwame A."],
+  ["France", "A niche house that stands beside the great Parisian names. Exceptional.", "Élodie R."],
+  ["Canada", "Scent Of A Queen is elegant, warm and unforgettable. My signature now.", "Naomi B."],
+];
+
+export function Testimonials() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [prog, setProg] = useState(0);
+  const scroll = (d: number) => ref.current?.scrollBy({ left: d * 340, behavior: "smooth" });
+  return (
+    <section className="overflow-hidden bg-ink py-32 text-gold-soft">
+      <div className="wrap text-center">
+        <p className="eyebrow text-gold">In their words</p>
+        <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] text-cream">Loved in over 15 countries.</h2>
+      </div>
+      <div ref={ref} onScroll={(e) => { const t = e.currentTarget; setProg(t.scrollLeft / (t.scrollWidth - t.clientWidth || 1)); }} className="mt-16 flex snap-x gap-5 overflow-x-auto pl-[clamp(20px,7vw,120px)] pr-10 [scrollbar-width:none]">
+        {reviews.map(([c, q, n]) => (
+          <figure key={n} className="w-[320px] shrink-0 snap-start border border-line-dark bg-ink-2 p-8">
+            <div className="flex items-center justify-between">
+              <span className="font-serif text-4xl leading-none text-gold">“</span>
+              <span className="eyebrow !text-[9px] text-gold-soft/60">{c}</span>
+            </div>
+            <div className="mt-4 flex text-gold">{Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-3 w-3" fill="currentColor" strokeWidth={0} />)}</div>
+            <blockquote className="mt-5 font-serif text-xl leading-snug text-cream">{q}</blockquote>
+            <figcaption className="eyebrow mt-6 !text-[10px] text-gold-soft/70">— {n}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className="wrap mt-12 flex items-center gap-6">
+        <div className="relative h-px flex-1 bg-line-dark"><div className="absolute inset-y-0 left-0 bg-gold" style={{ width: `${20 + prog * 80}%` }} /></div>
+        <button aria-label="Previous" onClick={() => scroll(-1)} className="p-2 hover:text-cream"><ArrowLeft className="h-4 w-4" strokeWidth={1} /></button>
+        <button aria-label="Next" onClick={() => scroll(1)} className="p-2 hover:text-cream"><ArrowRight className="h-4 w-4" strokeWidth={1} /></button>
+      </div>
+    </section>
+  );
+}
+
+export function Mission() {
+  return (
+    <section className="wrap grid gap-14 py-32 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
+      <div>
+        <p className="eyebrow text-gold">The Maison — Est. 2017</p>
+        <blockquote className="mt-6 font-serif text-[clamp(28px,3vw,42px)] font-light italic leading-[1.2]">“The world’s next great fragrances will carry the scent of a continent too long left out of the story.”</blockquote>
+      </div>
+      <div className="self-end">
+        <p className="text-sm font-light leading-relaxed text-muted-foreground">Maison Yusif is Ghana’s first niche fragrance house, and Africa’s pioneering name in artisanal perfumery. Every composition is conceived, blended and finished in Accra — premium materials, patient maceration, and artistry refined to uncompromising standards.</p>
+        <div className="mt-10 grid grid-cols-3 border-t border-line pt-8">
+          {[["20", "Fragrances"], ["15+", "Countries"], ["2017", "Founded"]].map(([n, l]) => (
+            <div key={l}><div className="font-serif text-4xl">{n}</div><div className="eyebrow mt-2 !text-[9px] text-muted-foreground">{l}</div></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Heritage() {
+  return (
+    <section className="bg-ink text-gold-soft">
+      <div className="wrap grid items-center gap-16 py-28 lg:grid-cols-2">
+        <div className="max-w-lg">
+          <p className="eyebrow text-gold">Maison Yusif</p>
+          <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.06] text-cream">The Gold Coast,<br />distilled into scent.</h2>
+          <p className="mt-6 text-sm font-light leading-relaxed text-gold-soft/80">Ghana has always traded in precious things — gold, kente, cocoa, shea. Maison Yusif adds fragrance to that lineage, reimagining the Gold Coast through resins, woods and spice, and proving African luxury belongs at the very top of perfumery.</p>
+          <div className="mt-10 border-t border-line-dark">
+            {[["Artisanal Craftsmanship", "Composed, blended and assembled by hand in Accra"], ["Cultural Authenticity", "Inspired by Ghana’s traditions, landscapes and rituals"], ["Uncompromising Materials", "Premium oils, patient maceration, small batches"]].map(([t, d]) => (
+              <div key={t} className="grid gap-2 border-b border-line-dark py-5 sm:grid-cols-[1fr_1.4fr]">
+                <h3 className="text-xl text-cream">{t}</h3>
+                <p className="text-[13px] font-light text-gold-soft/70">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <img src={img.man} alt="Maison Yusif campaign portrait" loading="lazy" className="aspect-[4/5] w-full object-cover grayscale" />
+      </div>
+    </section>
+  );
+}
+
+export function Perfumer() {
+  return (
+    <section className="wrap grid items-center gap-16 py-32 lg:grid-cols-2">
+      <img src={img.founder} alt="Yusif Meizongo Jr., founder and perfumer" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+      <div className="max-w-lg">
+        <p className="eyebrow text-gold">The Perfumer</p>
+        <h2 className="mt-5 text-[clamp(36px,4vw,56px)] leading-none">Yusif Meizongo Jr.</h2>
+        <blockquote className="mt-8 border-l border-gold pl-6 font-serif text-2xl italic leading-snug">“I began Maison Yusif from the trunk of my car. The dream was always larger than the road I was driving.”</blockquote>
+        <p className="mt-8 text-sm font-light leading-relaxed text-muted-foreground">Founder and in-house perfumer, Yusif composes every Maison Yusif fragrance himself. Self-taught and relentlessly exacting, he has been recognised as one of Africa’s most influential creative entrepreneurs, with awards for innovation, manufacturing and brand excellence.</p>
+        <a href="#" className="btn btn-outline-dark mt-10">Meet the perfumer <ArrowRight className="h-3 w-3" /></a>
+      </div>
+    </section>
+  );
+}
+
+export function Foundation() {
+  const stats = [["30+", "Children supported through education"], ["5", "Clean water projects delivered"], ["10", "Communities reached across Ghana"], ["∞", "Commitment to giving back"], ["1", "Purpose behind every bottle"]];
+  return (
+    <section className="border-t border-line">
+      <div className="wrap grid gap-16 py-32 lg:grid-cols-[45%_1fr]">
+        <div>
+          <p className="eyebrow text-gold">Beyond the bottle</p>
+          <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.06]">The Home of Humanity<br />Foundation.</h2>
+          <p className="mt-6 max-w-md text-sm font-light leading-relaxed text-muted-foreground">A portion of every purchase supports the Home of Humanity Foundation, funding education, clean water and care for children and communities across Ghana.</p>
+          <a href="#" className="btn btn-outline-dark mt-10">More on our purpose</a>
+        </div>
+        <div className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-3">
+          {stats.map(([n, l]) => (
+            <div key={l} className="border-t border-line pt-5">
+              <div className="font-serif text-6xl font-light">{n}</div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{l}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function FinalCTA() {
+  return (
+    <section className="bg-ink py-32 text-center text-gold-soft">
+      <div className="wrap">
+        <p className="eyebrow text-gold">Find yours</p>
+        <h2 className="mx-auto mt-5 text-[clamp(34px,4vw,58px)] leading-[1.06] text-cream">Twenty fragrances. One of them is<br className="hidden sm:block" /> already yours.</h2>
+        <p className="mx-auto mt-6 max-w-md text-sm font-light leading-relaxed text-gold-soft/80">Every scent hand-blended in Accra, in small batches, by the perfumer himself.</p>
+        <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+          <a href="#" className="btn btn-gold">Shop all fragrances</a>
+          <a href="#" className="btn text-gold-soft hover:text-cream">Try our sample collection <ArrowRight className="h-3 w-3" /></a>
+        </div>
+      </div>
+    </section>
+  );
+}

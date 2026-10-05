@@ -1,24 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AnnouncementBar, Navbar, Strip, NewsletterModal, ChatButton, Footer } from "@/components/site/Chrome";
+import { Hero, ScentFinder, ProductSection, Recognition, Discovery, Testimonials, Mission, Heritage, Perfumer, Foundation, FinalCTA } from "@/components/site/Sections";
+import { stripA, stripB, stripC } from "@/components/site/data";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Maison Yusif — Niche Fragrance House, Accra" },
+      { name: "description", content: "Ghana’s first niche fragrance house. Hand-blended perfumes crafted in small batches in Accra, shipped worldwide." },
+      { property: "og:title", content: "Maison Yusif — Niche Fragrance House, Accra" },
+      { property: "og:description", content: "Hand-blended niche perfumes from Accra, acclaimed across continents." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <AnnouncementBar />
+      <Navbar />
+      <main>
+        <Hero />
+        <Strip images={stripA} />
+        <ScentFinder />
+        <ProductSection />
+        <Recognition />
+        <Strip images={stripB} />
+        <Discovery />
+        <Testimonials />
+        <Mission />
+        <Heritage />
+        <Perfumer />
+        <Foundation />
+        <FinalCTA />
+        <Strip images={stripC} h="h-[360px] md:h-[420px]" />
+      </main>
+      <Footer />
+      <NewsletterModal />
+      <ChatButton />
+    </>
   );
 }
