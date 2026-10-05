@@ -14,7 +14,7 @@ export function Hero() {
     const t = setInterval(() => setI((v) => (v + 1) % slides.length), 7000);
     return () => clearInterval(t);
   }, []);
-  const s = slides[i];
+  const s = slides[i] ?? slides[0]!;
   return (
     <section className="relative h-[80vh] min-h-[560px] overflow-hidden bg-ink text-cream">
       {slides.map((sl, k) => (
