@@ -125,7 +125,9 @@ export function CollectionGrid({ products, floor, ceil }: { products: Collection
   // brief fade out → swap → fade in when results change
   const key = list.map((p) => p.name).join("|");
   const [shown, setShown] = useState(list);
+  const first = useRef(true);
   useEffect(() => {
+    if (first.current) { first.current = false; return; }
     setVisible(false);
     const t = setTimeout(() => { setShown(list); setVisible(true); }, 120);
     return () => clearTimeout(t);
