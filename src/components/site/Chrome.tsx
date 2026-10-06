@@ -11,10 +11,11 @@ export function Monogram({ className = "h-7 w-7" }: { className?: string }) {
   );
 }
 
-export function AnnouncementBar() {
-  const msgs = ["Handcrafted in Accra, Ghana", "Small-batch niche perfumery", "Gift wrapping on every order"];
+export function AnnouncementBar({ message }: { message?: string } = {}) {
+  const msgs = message ? [message] : ["Handcrafted in Accra, Ghana", "Small-batch niche perfumery", "Gift wrapping on every order"];
   const [i, setI] = useState(0);
   useEffect(() => {
+    if (msgs.length < 2) return;
     const t = setInterval(() => setI((v) => (v + 1) % msgs.length), 4000);
     return () => clearInterval(t);
   }, []);
@@ -60,7 +61,7 @@ const nav: NavItem[] = [
 const navLink = "eyebrow relative flex items-center gap-1 py-1 text-gold-soft transition-colors duration-[250ms] hover:text-gold";
 const underline = "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-gold";
 
-function Dropdown({ item, open, onOpen, onClose }: { item: NavItem; open: boolean; onOpen: () => void; onClose: () => void }) {
+function Dropdown({ item, open, active, onOpen, onClose }: { item: NavItem; open: boolean; active?: boolean; onOpen: () => void; onClose: () => void }) {
   return (
     <div
       className="relative"
@@ -74,7 +75,7 @@ function Dropdown({ item, open, onOpen, onClose }: { item: NavItem; open: boolea
         aria-haspopup="true"
         aria-expanded={open}
         onClick={open ? onClose : onOpen}
-        className={`${navLink} ${open ? `text-gold ${underline}` : ""}`}
+        className={`${navLink} ${open ? "text-gold" : ""} ${open || active ? underline : ""}`}
       >
         {item.l}
         <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} strokeWidth={1.2} />
@@ -102,7 +103,7 @@ function Dropdown({ item, open, onOpen, onClose }: { item: NavItem; open: boolea
   );
 }
 
-export function Navbar() {
+export function Navbar({ activeParent }: { activeParent?: string } = {}) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
@@ -121,7 +122,7 @@ export function Navbar() {
         <nav aria-label="Main" className="hidden items-center gap-10 lg:flex">
           {nav.map((n) =>
             n.children ? (
-              <Dropdown key={n.l} item={n} open={menu === n.l} onOpen={() => openMenu(n.l)} onClose={closeMenu} />
+              <Dropdown key={n.l} item={n} open={menu === n.l} active={activeParent === n.l} onOpen={() => openMenu(n.l)} onClose={closeMenu} />
             ) : (
               <Link
                 key={n.l}
