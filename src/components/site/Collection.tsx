@@ -71,7 +71,7 @@ function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: Collect
     <article className="group">
       <div className="relative aspect-[4/5] overflow-hidden bg-porcelain">
         <a href="#" aria-label={p.name} className="absolute inset-0">
-          <img src={p.image} alt={p.name} loading="lazy" width={1024} height={1280} className={`absolute inset-0 h-full w-full object-contain p-6 transition-opacity duration-[320ms] ${ease} group-hover:opacity-0`} />
+          <img src={p.image} alt={p.name} loading="lazy" width={1024} height={1280} className={`absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply transition-opacity duration-[320ms] ${ease} group-hover:opacity-0`} />
           <img src={p.alt} alt="" loading="lazy" className={`absolute inset-0 h-full w-full scale-[1.015] object-cover opacity-0 transition-[opacity,transform] duration-[320ms,450ms] ${ease} group-hover:scale-100 group-hover:opacity-100`} />
         </a>
         <span className="eyebrow pointer-events-none absolute left-4 top-4 border border-gold px-2.5 py-1 !text-[9px] text-gold group-hover:bg-porcelain/80">{p.badge}</span>
