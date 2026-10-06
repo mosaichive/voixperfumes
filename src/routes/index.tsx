@@ -6,9 +6,9 @@ import { stripA, stripB, stripC } from "@/components/site/data";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Maison Yusif — Niche Fragrance House, Accra" },
+      { title: "VOIX — Niche Fragrance House, Accra" },
       { name: "description", content: "Ghana’s first niche fragrance house. Hand-blended perfumes crafted in small batches in Accra, shipped worldwide." },
-      { property: "og:title", content: "Maison Yusif — Niche Fragrance House, Accra" },
+      { property: "og:title", content: "VOIX — Niche Fragrance House, Accra" },
       { property: "og:description", content: "Hand-blended niche perfumes from Accra, acclaimed across continents." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
