@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Search, ShoppingBag, Menu, X, MessageCircle } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { img } from "./data";
 
 export function Monogram({ className = "h-7 w-7" }: { className?: string }) {
@@ -27,41 +28,151 @@ export function AnnouncementBar() {
   );
 }
 
-const nav = [
-  { l: "Home", active: true },
-  { l: "Fragrance", dd: true },
-  { l: "Contact" },
-  { l: "Discover", dd: true },
-  { l: "Shop" },
+type NavChild = { l: string; to: string };
+type NavItem = { l: string; to: string; children?: NavChild[] };
+
+const nav: NavItem[] = [
+  { l: "Home", to: "/" },
+  {
+    l: "Fragrance", to: "/shop", children: [
+      { l: "For Her", to: "/women" },
+      { l: "For Him", to: "/men" },
+      { l: "Unisex", to: "/unisex" },
+      { l: "Collections", to: "/collections" },
+      { l: "Limited Editions", to: "/limited-editions" },
+      { l: "Body Care", to: "/body-care" },
+      { l: "Browse all fragrance", to: "/shop" },
+    ],
+  },
+  { l: "Contact", to: "/contact" },
+  {
+    l: "Discover", to: "/scent-finder", children: [
+      { l: "Scent Finder", to: "/scent-finder" },
+      { l: "The Perfumer", to: "/the-perfumer" },
+      { l: "Leave a Review", to: "/reviews" },
+      { l: "Track Your Order", to: "/track-order" },
+      { l: "Faqs", to: "/faqs" },
+    ],
+  },
+  { l: "Shop", to: "/shop" },
 ];
+
+const navLink = "eyebrow relative flex items-center gap-1 py-1 text-gold-soft transition-colors duration-[250ms] hover:text-gold";
+const underline = "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-gold";
+
+function Dropdown({ item, open, onOpen, onClose }: { item: NavItem; open: boolean; onOpen: () => void; onClose: () => void }) {
+  return (
+    <div
+      className="relative"
+      onMouseEnter={onOpen}
+      onMouseLeave={onClose}
+      onFocus={onOpen}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) onClose(); }}
+    >
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={open ? onClose : onOpen}
+        className={`${navLink} ${open ? `text-gold ${underline}` : ""}`}
+      >
+        {item.l}
+        <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} strokeWidth={1.2} />
+      </button>
+      {/* pt bridges the hover gap between label and panel */}
+      <div
+        className={`absolute left-[-20px] top-full z-[60] pt-5 transition-all duration-200 ${open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-[3px] opacity-0"}`}
+      >
+        <ul role="menu" className="w-[270px] border border-line bg-ink-2 shadow-[0_8px_24px_-12px_var(--overlay)]">
+          {item.children!.map((c) => (
+            <li key={c.l} role="none" className="border-b border-line-dark last:border-b-0">
+              <Link
+                role="menuitem"
+                to={c.to}
+                onClick={onClose}
+                className="relative flex h-11 items-center px-5 text-[13.5px] font-light text-cream/85 transition-all duration-200 before:absolute before:left-2.5 before:top-1/2 before:h-4 before:w-[2px] before:-translate-y-1/2 before:bg-gold before:opacity-0 before:transition-opacity before:duration-200 hover:bg-cream/[0.04] hover:text-gold hover:before:opacity-100 focus-visible:bg-cream/[0.04] focus-visible:text-gold focus-visible:outline-none focus-visible:before:opacity-100"
+              >
+                {c.l}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
+  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openMenu = (l: string) => { if (timer.current) clearTimeout(timer.current); setMenu(l); };
+  const closeMenu = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setMenu(null), 140); };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
   return (
     <header className="sticky top-0 z-50 bg-ink text-gold-soft">
       <div className="wrap flex h-16 items-center justify-between">
-        <a href="/" className="text-gold-soft"><Monogram /></a>
-        <nav className="hidden items-center gap-10 lg:flex">
-          {nav.map((n) => (
-            <a key={n.l} href="#" className={`eyebrow flex items-center gap-1 py-1 transition-colors hover:text-cream ${n.active ? "border-b border-gold" : ""}`}>
-              {n.l}{n.dd && <ChevronDown className="h-3 w-3" strokeWidth={1.2} />}
-            </a>
-          ))}
+        <Link to="/" className="text-gold-soft" aria-label="VOIX home"><Monogram /></Link>
+        <nav aria-label="Main" className="hidden items-center gap-10 lg:flex">
+          {nav.map((n) =>
+            n.children ? (
+              <Dropdown key={n.l} item={n} open={menu === n.l} onOpen={() => openMenu(n.l)} onClose={closeMenu} />
+            ) : (
+              <Link
+                key={n.l}
+                to={n.to}
+                activeOptions={{ exact: true }}
+                className={navLink}
+                activeProps={{ className: underline }}
+                onMouseEnter={() => setMenu(null)}
+              >
+                {n.l}
+              </Link>
+            ),
+          )}
           <div className="ml-4 flex items-center gap-6">
-            <button aria-label="Search"><Search className="h-4 w-4" strokeWidth={1.2} /></button>
-            <button aria-label="Shopping bag"><ShoppingBag className="h-4 w-4" strokeWidth={1.2} /></button>
+            <button aria-label="Search" className="transition-colors duration-[250ms] hover:text-gold"><Search className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
+            <button aria-label="Shopping bag" className="transition-colors duration-[250ms] hover:text-gold"><ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
           </div>
         </nav>
         <div className="flex items-center gap-5 lg:hidden">
           <button aria-label="Shopping bag"><ShoppingBag className="h-4 w-4" strokeWidth={1.2} /></button>
-          <button aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" strokeWidth={1.2} /> : <Menu className="h-5 w-5" strokeWidth={1.2} />}</button>
+          <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" strokeWidth={1.2} /> : <Menu className="h-5 w-5" strokeWidth={1.2} />}</button>
         </div>
       </div>
       {open && (
         <div className="border-t border-line-dark lg:hidden">
-          <div className="wrap flex flex-col gap-5 py-6">
-            {nav.map((n) => <a key={n.l} href="#" className="eyebrow">{n.l}</a>)}
-          </div>
+          <nav aria-label="Mobile" className="wrap flex flex-col gap-5 py-6">
+            {nav.map((n) =>
+              n.children ? (
+                <div key={n.l}>
+                  <button
+                    type="button"
+                    aria-expanded={mobileGroup === n.l}
+                    onClick={() => setMobileGroup(mobileGroup === n.l ? null : n.l)}
+                    className="eyebrow flex items-center gap-1"
+                  >
+                    {n.l}
+                    <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${mobileGroup === n.l ? "rotate-180" : ""}`} strokeWidth={1.2} />
+                  </button>
+                  {mobileGroup === n.l && (
+                    <ul className="mt-4 flex flex-col gap-3 border-l border-line pl-4">
+                      {n.children.map((c) => (
+                        <li key={c.l}><Link to={c.to} onClick={() => setOpen(false)} className="text-[13px] font-light text-cream/85">{c.l}</Link></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : (
+                <Link key={n.l} to={n.to} onClick={() => setOpen(false)} className="eyebrow">{n.l}</Link>
+              ),
+            )}
+          </nav>
         </div>
       )}
     </header>

@@ -1,0 +1,16 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+
+export const Route = createFileRoute("/women")({
+  head: () => ({
+    meta: [
+      { title: "For Her — VOIX" },
+      { name: "description", content: "For Her at VOIX, the niche fragrance house from Accra, Ghana." },
+      { property: "og:title", content: "For Her — VOIX" },
+      { property: "og:description", content: "For Her at VOIX, the niche fragrance house from Accra, Ghana." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: () => <PlaceholderPage title="For Her" />,
+});
