@@ -5,8 +5,7 @@ import { img } from "./data";
 export function Monogram({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" aria-label="VOIX">
-      <path d="M6 32V8l8 12 8-12v24" />
-      <path d="M22 8l6 10 6-10M28 18v14" />
+      <path d="M8 8l12 24L32 8" />
     </svg>
   );
 }
