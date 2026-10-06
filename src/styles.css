@@ -31,6 +31,7 @@
   --color-ink-2: var(--ink-2);
   --color-cream: var(--cream);
   --color-paper: var(--paper);
+  --color-porcelain: var(--porcelain);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
   --color-line: var(--line);
@@ -46,6 +47,7 @@
   --ink-2: oklch(0.19 0.01 65);         /* dark card */
   --cream: oklch(0.93 0.04 85);         /* #F1E6CD */
   --paper: oklch(0.966 0.008 80);       /* #F7F4EF */
+  --porcelain: oklch(0.99 0.004 85);    /* #FCFBF8 collection pages */
   --gold: oklch(0.67 0.09 72);          /* #B98C4B */
   --gold-soft: oklch(0.82 0.06 80);
   --line: oklch(0.67 0.09 72 / 25%);

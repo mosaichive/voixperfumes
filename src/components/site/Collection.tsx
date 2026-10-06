@@ -1,0 +1,198 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Search, Star } from "lucide-react";
+
+export type CollectionProduct = {
+  name: string;
+  category: string;
+  badge: string;
+  min: number;
+  max?: number;
+  rating: number;
+  reviews: number;
+  image: string;
+  alt: string;
+  soldOut?: boolean;
+  added: number;
+};
+
+const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+const cedi = (n: number) => `₵${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+const priceLabel = (p: CollectionProduct) => (p.max ? `${cedi(p.min)} – ${cedi(p.max)}` : cedi(p.min));
+
+const sorts = ["Featured first", "Newest", "Price: low to high", "Price: high to low", "Alphabetical"] as const;
+type Sort = (typeof sorts)[number];
+
+export function CollectionHero({ title, image }: { title: string; image: string }) {
+  return (
+    <section className="relative h-[clamp(320px,30vw,420px)] overflow-hidden bg-ink">
+      <img src={image} alt="" width={1920} height={768} className="fade-in absolute inset-0 h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-ink/35" />
+      <div className="relative flex h-full items-center pl-[clamp(20px,10vw,160px)] pr-6">
+        <div>
+          <h1 className="rise text-[clamp(44px,4.6vw,66px)] font-light leading-none text-cream [animation-delay:80ms]">{title}</h1>
+          <a href="#collection" className="rise btn btn-gold mt-8 h-14 w-[315px] max-w-full [animation-delay:140ms] hover:scale-[1.01]">Shop the whole collections</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SortMenu({ value, onChange }: { value: Sort; onChange: (s: Sort) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const c = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", c);
+    document.addEventListener("keydown", k);
+    return () => { document.removeEventListener("mousedown", c); document.removeEventListener("keydown", k); };
+  }, []);
+  return (
+    <div ref={ref} className="flex items-center gap-4">
+      <span className="eyebrow text-foreground">Sort</span>
+      <div className="relative">
+        <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-[52px] w-[180px] items-center justify-between border border-line bg-paper px-4 text-[13px]">
+          {value}<ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} strokeWidth={1.2} />
+        </button>
+        <ul role="listbox" className={`absolute right-0 top-full z-20 mt-1 w-[180px] border border-line bg-paper transition-all ${open ? "visible translate-y-0 opacity-100 duration-200 ease-out" : "invisible -translate-y-1 opacity-0 duration-150"}`}>
+          {sorts.map((s) => (
+            <li key={s} role="option" aria-selected={s === value}>
+              <button type="button" onClick={() => { onChange(s); setOpen(false); }} className={`w-full px-4 py-2.5 text-left text-[13px] transition-colors hover:bg-muted hover:text-gold ${s === value ? "text-gold" : ""}`}>{s}</button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: CollectionProduct) => void }) {
+  return (
+    <article className="group">
+      <div className="relative aspect-[4/5] overflow-hidden bg-porcelain">
+        <a href="#" aria-label={p.name} className="absolute inset-0">
+          <img src={p.image} alt={p.name} loading="lazy" width={1024} height={1280} className={`absolute inset-0 h-full w-full object-contain p-6 transition-opacity duration-[320ms] ${ease} group-hover:opacity-0`} />
+          <img src={p.alt} alt="" loading="lazy" className={`absolute inset-0 h-full w-full scale-[1.015] object-cover opacity-0 transition-[opacity,transform] duration-[320ms,450ms] ${ease} group-hover:scale-100 group-hover:opacity-100`} />
+        </a>
+        <span className="eyebrow pointer-events-none absolute left-4 top-4 border border-gold px-2.5 py-1 !text-[9px] text-gold group-hover:bg-porcelain/80">{p.badge}</span>
+        {p.soldOut ? (
+          <div className={`eyebrow pointer-events-none absolute inset-x-0 bottom-0 flex h-[70px] translate-y-2 items-center justify-center bg-ink-2 text-cream opacity-0 transition-all duration-[280ms] ${ease} group-hover:translate-y-0 group-hover:opacity-100`}>Sold out</div>
+        ) : (
+          <button type="button" onClick={() => onAdd(p)} className={`eyebrow absolute inset-x-0 bottom-0 flex h-[70px] translate-y-2 items-center justify-center bg-gold text-ink opacity-0 transition-all duration-[260ms] ${ease} hover:bg-gold-soft focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100`}>
+            Add to bag · {cedi(p.min)}
+          </button>
+        )}
+      </div>
+      <div className="mt-5 border-t border-line pt-5">
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="text-[clamp(22px,2vw,30px)] leading-tight"><a href="#">{p.name}</a></h3>
+          <span className="shrink-0 text-[13px] text-muted-foreground">{priceLabel(p)}</span>
+        </div>
+        <p className="eyebrow mt-1 !text-[10px] text-gold">{p.category}</p>
+        <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
+          <span className="flex text-foreground" aria-label={`${p.rating} out of 5 stars`}>
+            {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-3 w-3" fill="currentColor" strokeWidth={0} />)}
+          </span>
+          ({p.reviews})
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function CollectionGrid({ products, floor, ceil }: { products: CollectionProduct[]; floor: number; ceil: number }) {
+  const [sort, setSort] = useState<Sort>("Featured first");
+  const [lo, setLo] = useState(String(floor));
+  const [hi, setHi] = useState(String(ceil));
+  const [range, setRange] = useState<[number, number]>([floor, ceil]);
+  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
+  const [visible, setVisible] = useState(true);
+  const [added, setAdded] = useState<string | null>(null);
+
+  useEffect(() => { const t = setTimeout(() => setQuery(q.trim().toLowerCase()), 200); return () => clearTimeout(t); }, [q]);
+
+  const list = useMemo(() => {
+    const r = products.filter((p) => (p.max ?? p.min) >= range[0] && p.min <= range[1] && p.name.toLowerCase().includes(query));
+    const s = [...r];
+    if (sort === "Newest") s.sort((a, b) => b.added - a.added);
+    if (sort === "Price: low to high") s.sort((a, b) => a.min - b.min);
+    if (sort === "Price: high to low") s.sort((a, b) => b.min - a.min);
+    if (sort === "Alphabetical") s.sort((a, b) => a.name.localeCompare(b.name));
+    return s;
+  }, [products, range, query, sort]);
+
+  // brief fade out → swap → fade in when results change
+  const key = list.map((p) => p.name).join("|");
+  const [shown, setShown] = useState(list);
+  useEffect(() => {
+    setVisible(false);
+    const t = setTimeout(() => { setShown(list); setVisible(true); }, 120);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const apply = () => {
+    const a = Number(lo) || floor, b = Number(hi) || ceil;
+    setRange([Math.min(a, b), Math.max(a, b)]);
+  };
+  const reset = () => { setLo(String(floor)); setHi(String(ceil)); setRange([floor, ceil]); setQ(""); setSort("Featured first"); };
+  const onAdd = (p: CollectionProduct) => { setAdded(p.name); setTimeout(() => setAdded(null), 2500); };
+
+  const field = "h-12 w-full max-w-[115px] border border-line bg-paper px-3 text-sm outline-none focus:border-gold";
+
+  return (
+    <section id="collection" className="scroll-mt-16 bg-porcelain">
+      <div className="mx-auto w-full max-w-[1600px] px-[clamp(20px,8vw,140px)] pb-28 pt-16">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="eyebrow text-foreground">{shown.length} {shown.length === 1 ? "product" : "products"}</p>
+          <SortMenu value={sort} onChange={setSort} />
+        </div>
+        <div className="mt-12 grid gap-12 lg:grid-cols-[19%_1fr] lg:gap-[4%]">
+          <aside>
+            <h2 className="font-serif text-2xl tracking-[0.2em]">PRICE (₵)</h2>
+            <form className="mt-6" onSubmit={(e) => { e.preventDefault(); apply(); }}>
+              <div className="flex items-center gap-2">
+                <input aria-label="Minimum price" inputMode="numeric" value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ""))} className={field} />
+                <span className="text-muted-foreground">–</span>
+                <input aria-label="Maximum price" inputMode="numeric" value={hi} onChange={(e) => setHi(e.target.value.replace(/\D/g, ""))} className={field} />
+              </div>
+              <button className="btn btn-outline-dark mt-5 bg-porcelain">Apply</button>
+            </form>
+            <button type="button" onClick={reset} className="eyebrow mt-5 block !text-[10px] text-gold hover:text-foreground">Reset all</button>
+          </aside>
+          <div>
+            <label className="flex h-14 items-center gap-3 border border-line bg-paper px-5">
+              <Search className="h-4 w-4 text-muted-foreground" strokeWidth={1.2} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search fragrances..." aria-label="Search fragrances" className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+            </label>
+            <div className={`mt-10 transition-opacity ${visible ? "opacity-100 duration-[220ms]" : "opacity-0 duration-[120ms]"}`}>
+              {shown.length ? (
+                <div className="grid gap-x-7 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+                  {shown.map((p) => <CollectionCard key={p.name} p={p} onAdd={onAdd} />)}
+                </div>
+              ) : (
+                <p className="py-20 text-center text-sm text-muted-foreground">No fragrances match your filters.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+      {added && (
+        <div role="status" className="reveal fixed bottom-5 left-1/2 z-50 -translate-x-1/2 bg-ink px-6 py-3 text-[13px] text-cream">{added} added to your bag</div>
+      )}
+    </section>
+  );
+}
+
+export function EditorialStrip({ images }: { images: { src: string; grow: number }[] }) {
+  return (
+    <div className="flex h-[clamp(260px,26vw,380px)] overflow-x-auto border-t-2 border-gold">
+      {images.map((im, i) => (
+        <div key={i} style={{ flexGrow: im.grow }} className="h-full min-w-[40%] basis-0 overflow-hidden sm:min-w-[25%] md:min-w-0">
+          <img src={im.src} alt="VOIX editorial" loading="lazy" className="h-full w-full object-cover" />
+        </div>
+      ))}
+    </div>
+  );
+}
