@@ -95,7 +95,7 @@ export function ProductSection() {
     <section className="wrap pb-28 pt-16">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <p className="eyebrow text-gold">The Maison Collection</p>
+          <p className="eyebrow text-gold">The VOIX Collection</p>
           <h2 className="mt-4 text-[clamp(36px,3.8vw,54px)] leading-[1.05]">Bestsellers, worn by<br />icons.</h2>
         </div>
         <a href="#" className="btn btn-outline-dark">Browse all fragrances</a>
@@ -140,7 +140,7 @@ export function Discovery() {
     <section className="wrap grid items-center gap-16 py-28 lg:grid-cols-2">
       <div className="grid grid-cols-2 gap-3">
         {[img.e1, img.e3, img.e4, img.p1].map((s, k) => (
-          <img key={k} src={s} alt="Maison Yusif sample collection" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+          <img key={k} src={s} alt="VOIX sample collection" loading="lazy" className="aspect-[4/5] w-full object-cover" />
         ))}
       </div>
       <div className="max-w-lg">
@@ -148,7 +148,7 @@ export function Discovery() {
         <h2 className="mt-5 text-[clamp(34px,3.6vw,52px)] leading-[1.06]">Find your way to the<br />right fragrance.</h2>
         <p className="mt-6 text-sm font-light leading-relaxed text-muted-foreground">Our Sample Collection lets you live with each composition on your own skin — over days, not minutes — before deciding which belongs in your collection.</p>
         <ul className="mt-8 space-y-4 text-sm">
-          {["Curated selection of Maison Yusif fragrances", "Unisex scents, bold and fragrant", "An easier way to explore before choosing a full bottle"].map((l) => (
+          {["Curated selection of VOIX fragrances", "Unisex scents, bold and fragrant", "An easier way to explore before choosing a full bottle"].map((l) => (
             <li key={l} className="flex items-start gap-4"><span className="mt-2 h-1 w-1 shrink-0 bg-gold" />{l}</li>
           ))}
         </ul>
@@ -203,11 +203,11 @@ export function Mission() {
   return (
     <section className="wrap grid gap-14 py-32 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
       <div>
-        <p className="eyebrow text-gold">The Maison — Est. 2017</p>
+        <p className="eyebrow text-gold">The House — Est. 2017</p>
         <blockquote className="mt-6 font-serif text-[clamp(28px,3vw,42px)] font-light italic leading-[1.2]">“The world’s next great fragrances will carry the scent of a continent too long left out of the story.”</blockquote>
       </div>
       <div className="self-end">
-        <p className="text-sm font-light leading-relaxed text-muted-foreground">Maison Yusif is Ghana’s first niche fragrance house, and Africa’s pioneering name in artisanal perfumery. Every composition is conceived, blended and finished in Accra — premium materials, patient maceration, and artistry refined to uncompromising standards.</p>
+        <p className="text-sm font-light leading-relaxed text-muted-foreground">VOIX is Ghana’s first niche fragrance house, and Africa’s pioneering name in artisanal perfumery. Every composition is conceived, blended and finished in Accra — premium materials, patient maceration, and artistry refined to uncompromising standards.</p>
         <div className="mt-10 grid grid-cols-3 border-t border-line pt-8">
           {[["20", "Fragrances"], ["15+", "Countries"], ["2017", "Founded"]].map(([n, l]) => (
             <div key={l}><div className="font-serif text-4xl">{n}</div><div className="eyebrow mt-2 !text-[9px] text-muted-foreground">{l}</div></div>
@@ -223,9 +223,9 @@ export function Heritage() {
     <section className="bg-ink text-gold-soft">
       <div className="wrap grid items-center gap-16 py-28 lg:grid-cols-2">
         <div className="max-w-lg">
-          <p className="eyebrow text-gold">Maison Yusif</p>
+          <p className="eyebrow text-gold">VOIX</p>
           <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.06] text-cream">The Gold Coast,<br />distilled into scent.</h2>
-          <p className="mt-6 text-sm font-light leading-relaxed text-gold-soft/80">Ghana has always traded in precious things — gold, kente, cocoa, shea. Maison Yusif adds fragrance to that lineage, reimagining the Gold Coast through resins, woods and spice, and proving African luxury belongs at the very top of perfumery.</p>
+          <p className="mt-6 text-sm font-light leading-relaxed text-gold-soft/80">Ghana has always traded in precious things — gold, kente, cocoa, shea. VOIX adds fragrance to that lineage, reimagining the Gold Coast through resins, woods and spice, and proving African luxury belongs at the very top of perfumery.</p>
           <div className="mt-10 border-t border-line-dark">
             {[["Artisanal Craftsmanship", "Composed, blended and assembled by hand in Accra"], ["Cultural Authenticity", "Inspired by Ghana’s traditions, landscapes and rituals"], ["Uncompromising Materials", "Premium oils, patient maceration, small batches"]].map(([t, d]) => (
               <div key={t} className="grid gap-2 border-b border-line-dark py-5 sm:grid-cols-[1fr_1.4fr]">
@@ -235,7 +235,7 @@ export function Heritage() {
             ))}
           </div>
         </div>
-        <img src={img.man} alt="Maison Yusif campaign portrait" loading="lazy" className="aspect-[4/5] w-full object-cover grayscale" />
+        <img src={img.man} alt="VOIX campaign portrait" loading="lazy" className="aspect-[4/5] w-full object-cover grayscale" />
       </div>
     </section>
   );
@@ -248,8 +248,8 @@ export function Perfumer() {
       <div className="max-w-lg">
         <p className="eyebrow text-gold">The Perfumer</p>
         <h2 className="mt-5 text-[clamp(36px,4vw,56px)] leading-none">Yusif Meizongo Jr.</h2>
-        <blockquote className="mt-8 border-l border-gold pl-6 font-serif text-2xl italic leading-snug">“I began Maison Yusif from the trunk of my car. The dream was always larger than the road I was driving.”</blockquote>
-        <p className="mt-8 text-sm font-light leading-relaxed text-muted-foreground">Founder and in-house perfumer, Yusif composes every Maison Yusif fragrance himself. Self-taught and relentlessly exacting, he has been recognised as one of Africa’s most influential creative entrepreneurs, with awards for innovation, manufacturing and brand excellence.</p>
+        <blockquote className="mt-8 border-l border-gold pl-6 font-serif text-2xl italic leading-snug">“I began VOIX from the trunk of my car. The dream was always larger than the road I was driving.”</blockquote>
+        <p className="mt-8 text-sm font-light leading-relaxed text-muted-foreground">Founder and in-house perfumer, Yusif composes every VOIX fragrance himself. Self-taught and relentlessly exacting, he has been recognised as one of Africa’s most influential creative entrepreneurs, with awards for innovation, manufacturing and brand excellence.</p>
         <a href="#" className="btn btn-outline-dark mt-10">Meet the perfumer <ArrowRight className="h-3 w-3" /></a>
       </div>
     </section>

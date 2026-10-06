@@ -4,9 +4,8 @@ import { img } from "./data";
 
 export function Monogram({ className = "h-7 w-7" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" aria-label="Maison Yusif">
-      <path d="M6 32V8l8 12 8-12v24" />
-      <path d="M22 8l6 10 6-10M28 18v14" />
+    <svg viewBox="0 0 40 40" className={className} fill="none" stroke="currentColor" strokeWidth="1.4" aria-label="VOIX">
+      <path d="M8 8l12 24L32 8" />
     </svg>
   );
 }
@@ -74,7 +73,7 @@ export function Strip({ images, h = "h-[300px] md:h-[340px]" }: { images: string
     <div className={`flex overflow-x-auto ${h}`}>
       {images.map((src, i) => (
         <div key={i} className="h-full min-w-[45%] flex-1 overflow-hidden sm:min-w-[30%] md:min-w-0">
-          <img src={src} alt="Maison Yusif editorial" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]" />
+          <img src={src} alt="VOIX editorial" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]" />
         </div>
       ))}
     </div>
@@ -126,11 +125,11 @@ export function ChatButton() {
 export function Footer() {
   const cols = [
     ["Fragrances", ["For Her", "For Him", "Unisex", "Discovery", "All Collections"]],
-    ["The Maison", ["Homepage", "Our Story", "The Perfumer", "Our Locations", "Our Gallery"]],
+    ["The House", ["Homepage", "Our Story", "The Perfumer", "Our Locations", "Our Gallery"]],
     ["Client Care", ["Contact Us", "Track Your Order", "Write A Review", "Send Feedback", "FAQs"]],
     ["Stay Connected", ["Instagram", "Facebook", "Twitter/X", "TikTok"]],
   ] as const;
-  const word = "Maison Yusif ✦ ";
+  const word = "VOIX ✦ ";
   return (
     <footer className="overflow-hidden bg-ink text-gold-soft">
       <div className="wrap grid gap-14 pb-14 pt-24 lg:grid-cols-[1fr_1.6fr]">
@@ -161,7 +160,7 @@ export function Footer() {
       </div>
       <div className="wrap flex flex-col justify-between gap-3 border-t border-line-dark py-6 text-[11px] tracking-wider sm:flex-row">
         <div className="flex gap-6"><a href="#">Privacy Policy</a><a href="#">Terms Of Service</a></div>
-        <span>© 2026 Maison Yusif. All rights reserved.</span>
+        <span>© 2026 VOIX. All rights reserved.</span>
       </div>
     </footer>
   );
