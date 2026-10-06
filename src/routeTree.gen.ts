@@ -10,33 +10,206 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BodyCareRouteImport } from './routes/body-care'
+import { Route as CollectionsRouteImport } from './routes/collections'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FaqsRouteImport } from './routes/faqs'
+import { Route as LimitedEditionsRouteImport } from './routes/limited-editions'
+import { Route as MenRouteImport } from './routes/men'
+import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as ScentFinderRouteImport } from './routes/scent-finder'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as ThePerfumerRouteImport } from './routes/the-perfumer'
+import { Route as TrackOrderRouteImport } from './routes/track-order'
+import { Route as UnisexRouteImport } from './routes/unisex'
+import { Route as WomenRouteImport } from './routes/women'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BodyCareRoute = BodyCareRouteImport.update({
+  id: '/body-care',
+  path: '/body-care',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsRoute = CollectionsRouteImport.update({
+  id: '/collections',
+  path: '/collections',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqsRoute = FaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LimitedEditionsRoute = LimitedEditionsRouteImport.update({
+  id: '/limited-editions',
+  path: '/limited-editions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenRoute = MenRouteImport.update({
+  id: '/men',
+  path: '/men',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewsRoute = ReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScentFinderRoute = ScentFinderRouteImport.update({
+  id: '/scent-finder',
+  path: '/scent-finder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThePerfumerRoute = ThePerfumerRouteImport.update({
+  id: '/the-perfumer',
+  path: '/the-perfumer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackOrderRoute = TrackOrderRouteImport.update({
+  id: '/track-order',
+  path: '/track-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnisexRoute = UnisexRouteImport.update({
+  id: '/unisex',
+  path: '/unisex',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WomenRoute = WomenRouteImport.update({
+  id: '/women',
+  path: '/women',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/body-care': typeof BodyCareRoute
+  '/collections': typeof CollectionsRoute
+  '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
+  '/limited-editions': typeof LimitedEditionsRoute
+  '/men': typeof MenRoute
+  '/reviews': typeof ReviewsRoute
+  '/scent-finder': typeof ScentFinderRoute
+  '/shop': typeof ShopRoute
+  '/the-perfumer': typeof ThePerfumerRoute
+  '/track-order': typeof TrackOrderRoute
+  '/unisex': typeof UnisexRoute
+  '/women': typeof WomenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/body-care': typeof BodyCareRoute
+  '/collections': typeof CollectionsRoute
+  '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
+  '/limited-editions': typeof LimitedEditionsRoute
+  '/men': typeof MenRoute
+  '/reviews': typeof ReviewsRoute
+  '/scent-finder': typeof ScentFinderRoute
+  '/shop': typeof ShopRoute
+  '/the-perfumer': typeof ThePerfumerRoute
+  '/track-order': typeof TrackOrderRoute
+  '/unisex': typeof UnisexRoute
+  '/women': typeof WomenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/body-care': typeof BodyCareRoute
+  '/collections': typeof CollectionsRoute
+  '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
+  '/limited-editions': typeof LimitedEditionsRoute
+  '/men': typeof MenRoute
+  '/reviews': typeof ReviewsRoute
+  '/scent-finder': typeof ScentFinderRoute
+  '/shop': typeof ShopRoute
+  '/the-perfumer': typeof ThePerfumerRoute
+  '/track-order': typeof TrackOrderRoute
+  '/unisex': typeof UnisexRoute
+  '/women': typeof WomenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/body-care'
+    | '/collections'
+    | '/contact'
+    | '/faqs'
+    | '/limited-editions'
+    | '/men'
+    | '/reviews'
+    | '/scent-finder'
+    | '/shop'
+    | '/the-perfumer'
+    | '/track-order'
+    | '/unisex'
+    | '/women'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/body-care'
+    | '/collections'
+    | '/contact'
+    | '/faqs'
+    | '/limited-editions'
+    | '/men'
+    | '/reviews'
+    | '/scent-finder'
+    | '/shop'
+    | '/the-perfumer'
+    | '/track-order'
+    | '/unisex'
+    | '/women'
+  id:
+    | '__root__'
+    | '/'
+    | '/body-care'
+    | '/collections'
+    | '/contact'
+    | '/faqs'
+    | '/limited-editions'
+    | '/men'
+    | '/reviews'
+    | '/scent-finder'
+    | '/shop'
+    | '/the-perfumer'
+    | '/track-order'
+    | '/unisex'
+    | '/women'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BodyCareRoute: typeof BodyCareRoute
+  CollectionsRoute: typeof CollectionsRoute
+  ContactRoute: typeof ContactRoute
+  FaqsRoute: typeof FaqsRoute
+  LimitedEditionsRoute: typeof LimitedEditionsRoute
+  MenRoute: typeof MenRoute
+  ReviewsRoute: typeof ReviewsRoute
+  ScentFinderRoute: typeof ScentFinderRoute
+  ShopRoute: typeof ShopRoute
+  ThePerfumerRoute: typeof ThePerfumerRoute
+  TrackOrderRoute: typeof TrackOrderRoute
+  UnisexRoute: typeof UnisexRoute
+  WomenRoute: typeof WomenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +221,115 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/body-care': {
+      id: '/body-care'
+      path: '/body-care'
+      fullPath: '/body-care'
+      preLoaderRoute: typeof BodyCareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections': {
+      id: '/collections'
+      path: '/collections'
+      fullPath: '/collections'
+      preLoaderRoute: typeof CollectionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faqs': {
+      id: '/faqs'
+      path: '/faqs'
+      fullPath: '/faqs'
+      preLoaderRoute: typeof FaqsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/limited-editions': {
+      id: '/limited-editions'
+      path: '/limited-editions'
+      fullPath: '/limited-editions'
+      preLoaderRoute: typeof LimitedEditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/men': {
+      id: '/men'
+      path: '/men'
+      fullPath: '/men'
+      preLoaderRoute: typeof MenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviews': {
+      id: '/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scent-finder': {
+      id: '/scent-finder'
+      path: '/scent-finder'
+      fullPath: '/scent-finder'
+      preLoaderRoute: typeof ScentFinderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/the-perfumer': {
+      id: '/the-perfumer'
+      path: '/the-perfumer'
+      fullPath: '/the-perfumer'
+      preLoaderRoute: typeof ThePerfumerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track-order': {
+      id: '/track-order'
+      path: '/track-order'
+      fullPath: '/track-order'
+      preLoaderRoute: typeof TrackOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unisex': {
+      id: '/unisex'
+      path: '/unisex'
+      fullPath: '/unisex'
+      preLoaderRoute: typeof UnisexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/women': {
+      id: '/women'
+      path: '/women'
+      fullPath: '/women'
+      preLoaderRoute: typeof WomenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BodyCareRoute: BodyCareRoute,
+  CollectionsRoute: CollectionsRoute,
+  ContactRoute: ContactRoute,
+  FaqsRoute: FaqsRoute,
+  LimitedEditionsRoute: LimitedEditionsRoute,
+  MenRoute: MenRoute,
+  ReviewsRoute: ReviewsRoute,
+  ScentFinderRoute: ScentFinderRoute,
+  ShopRoute: ShopRoute,
+  ThePerfumerRoute: ThePerfumerRoute,
+  TrackOrderRoute: TrackOrderRoute,
+  UnisexRoute: UnisexRoute,
+  WomenRoute: WomenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
