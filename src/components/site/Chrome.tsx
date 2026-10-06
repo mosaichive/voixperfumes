@@ -126,7 +126,7 @@ export function ChatButton() {
 export function Footer() {
   const cols = [
     ["Fragrances", ["For Her", "For Him", "Unisex", "Discovery", "All Collections"]],
-    ["The Maison", ["Homepage", "Our Story", "The Perfumer", "Our Locations", "Our Gallery"]],
+    ["The House", ["Homepage", "Our Story", "The Perfumer", "Our Locations", "Our Gallery"]],
     ["Client Care", ["Contact Us", "Track Your Order", "Write A Review", "Send Feedback", "FAQs"]],
     ["Stay Connected", ["Instagram", "Facebook", "Twitter/X", "TikTok"]],
   ] as const;

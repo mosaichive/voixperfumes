@@ -95,7 +95,7 @@ export function ProductSection() {
     <section className="wrap pb-28 pt-16">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <p className="eyebrow text-gold">The Maison Collection</p>
+          <p className="eyebrow text-gold">The VOIX Collection</p>
           <h2 className="mt-4 text-[clamp(36px,3.8vw,54px)] leading-[1.05]">Bestsellers, worn by<br />icons.</h2>
         </div>
         <a href="#" className="btn btn-outline-dark">Browse all fragrances</a>
@@ -203,7 +203,7 @@ export function Mission() {
   return (
     <section className="wrap grid gap-14 py-32 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
       <div>
-        <p className="eyebrow text-gold">The Maison — Est. 2017</p>
+        <p className="eyebrow text-gold">The House — Est. 2017</p>
         <blockquote className="mt-6 font-serif text-[clamp(28px,3vw,42px)] font-light italic leading-[1.2]">“The world’s next great fragrances will carry the scent of a continent too long left out of the story.”</blockquote>
       </div>
       <div className="self-end">
