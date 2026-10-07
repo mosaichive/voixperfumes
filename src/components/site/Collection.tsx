@@ -1,3 +1,5 @@
+import { ProductImages } from "./ProductImages";
+import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, Star } from "lucide-react";
 
@@ -54,9 +56,9 @@ function SortMenu({ value, onChange }: { value: Sort; onChange: (s: Sort) => voi
         <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-[52px] w-[180px] items-center justify-between border border-line bg-paper px-4 text-[13px]">
           {value}<ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} strokeWidth={1.2} />
         </button>
-        <ul role="listbox" className={`absolute right-0 top-full z-20 mt-1 w-[180px] border border-line bg-paper transition-all ${open ? "visible translate-y-0 opacity-100 duration-200 ease-out" : "invisible -translate-y-1 opacity-0 duration-150"}`}>
-          {sorts.map((s) => (
-            <li key={s} role="option" aria-selected={s === value}>
+        <ul role="listbox" className={`absolute right-0 top-full z-20 mt-1 w-[180px] border border-line bg-paper motion-dropdown ${open ? "is-open" : ""}`}>
+          {sorts.map((s, index) => (
+            <li key={s} style={{ "--item-index": index } as CSSProperties} role="option" aria-selected={s === value}>
               <button type="button" onClick={() => { onChange(s); setOpen(false); }} className={`w-full px-4 py-2.5 text-left text-[13px] transition-colors hover:bg-muted hover:text-gold ${s === value ? "text-gold" : ""}`}>{s}</button>
             </li>
           ))}
@@ -68,17 +70,16 @@ function SortMenu({ value, onChange }: { value: Sort; onChange: (s: Sort) => voi
 
 function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: CollectionProduct) => void }) {
   return (
-    <article className="group">
+    <article className="group product-card">
       <div className="relative aspect-[4/5] overflow-hidden bg-porcelain">
         <a href="#" aria-label={p.name} className="absolute inset-0">
-          <img src={p.image} alt={p.name} loading="lazy" width={1024} height={1280} className={`absolute inset-0 h-full w-full object-contain p-6 mix-blend-multiply transition-opacity duration-[320ms] ${ease} group-hover:opacity-0`} />
-          <img src={p.alt} alt="" loading="lazy" className={`absolute inset-0 h-full w-full scale-[1.015] object-cover opacity-0 transition-[opacity,transform] duration-[320ms,450ms] ${ease} group-hover:scale-100 group-hover:opacity-100`} />
+          <ProductImages image={p.image} alternate={p.alt} name={p.name} contain />
         </a>
         <span className="eyebrow pointer-events-none absolute left-4 top-4 border border-gold px-2.5 py-1 !text-[9px] text-gold group-hover:bg-porcelain/80">{p.badge}</span>
         {p.soldOut ? (
-          <div className={`eyebrow pointer-events-none absolute inset-x-0 bottom-0 flex h-[70px] translate-y-2 items-center justify-center bg-ink-2 text-cream opacity-0 transition-all duration-[280ms] ${ease} group-hover:translate-y-0 group-hover:opacity-100`}>Sold out</div>
+          <div className={`eyebrow pointer-events-none absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-ink-2 text-cream opacity-0 transition-all duration-[280ms] ${ease} group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>Sold out</div>
         ) : (
-          <button type="button" onClick={() => onAdd(p)} className={`eyebrow absolute inset-x-0 bottom-0 flex h-[70px] translate-y-2 items-center justify-center bg-gold text-ink opacity-0 transition-all duration-[260ms] ${ease} hover:bg-gold-soft focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100`}>
+          <button type="button" onClick={() => onAdd(p)} className={`eyebrow absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-gold text-ink opacity-0 transition-all duration-[260ms] ${ease} hover:bg-gold-soft focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
             Add to bag · {cedi(p.min)}
           </button>
         )}

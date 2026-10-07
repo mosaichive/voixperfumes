@@ -1,3 +1,4 @@
+import { ProductImages } from "./ProductImages";
 import { Link } from "@tanstack/react-router";
 import "./scent-finder.css";
 import { useRef, useState, useEffect } from "react";
@@ -107,13 +108,13 @@ function Stars({ r, n }: { r: number; n: number }) {
 
 function ProductCard({ p }: { p: Product }) {
   return (
-    <article className="group">
+    <article className="group product-card">
       <a href="#" className={`relative block aspect-[4/5] overflow-hidden ${p.campaign ? "bg-ink" : "bg-paper"}`}>
-        <img src={p.image} alt={p.name} loading="lazy" className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${p.soldOut ? "opacity-70" : ""}`} />
+        <ProductImages image={p.image} alternate={p.alternate} name={p.name} />
         <span className={`eyebrow absolute left-4 top-4 border px-2.5 py-1 !text-[9px] ${p.campaign ? "border-cream/50 text-cream" : "border-foreground/40 text-foreground"}`}>{p.label}</span>
         {p.soldOut && <span className="eyebrow absolute right-4 top-4 bg-ink px-2.5 py-1 !text-[9px] text-cream">Sold out</span>}
         {!p.soldOut && (
-          <span className={`eyebrow absolute inset-x-0 bottom-0 bg-ink py-3.5 text-center !text-[10px] text-cream transition-transform duration-500 ${p.campaign ? "" : "translate-y-full group-hover:translate-y-0"}`}>
+          <span className={`eyebrow absolute inset-x-0 bottom-0 bg-ink py-3.5 text-center !text-[10px] text-cream transition-transform duration-500 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0`}>
             Add to bag — {p.price.split(" ")[0]}
           </span>
         )}

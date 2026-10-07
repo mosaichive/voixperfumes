@@ -1,3 +1,5 @@
+import "./interaction-motion.css";
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Search, ShoppingBag, Menu, X, MessageCircle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -82,11 +84,11 @@ function Dropdown({ item, open, active, onOpen, onClose }: { item: NavItem; open
       </button>
       {/* pt bridges the hover gap between label and panel */}
       <div
-        className={`absolute left-[-20px] top-full z-[60] pt-5 transition-all duration-200 ${open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-[3px] opacity-0"}`}
+        className={`absolute left-[-20px] top-full z-[60] pt-5 motion-dropdown ${open ? "is-open" : ""}`}
       >
-        <ul role="menu" className="w-[270px] border border-line bg-ink-2 shadow-[0_8px_24px_-12px_var(--overlay)]">
-          {item.children!.map((c) => (
-            <li key={c.l} role="none" className="border-b border-line-dark last:border-b-0">
+        <ul role="menu" className="motion-dropdown-panel w-[270px] border border-line bg-ink-2 shadow-[0_8px_24px_-12px_var(--overlay)]">
+          {item.children!.map((c, index) => (
+            <li key={c.l} style={{ "--item-index": index } as CSSProperties} role="none" className="border-b border-line-dark last:border-b-0">
               <Link
                 role="menuitem"
                 to={c.to}
@@ -161,13 +163,13 @@ export function Navbar({ activeParent }: { activeParent?: string } = {}) {
                     {n.l}
                     <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${mobileGroup === n.l ? "rotate-180" : ""}`} strokeWidth={1.2} />
                   </button>
-                  {mobileGroup === n.l && (
+                  <div className={`mobile-dropdown ${mobileGroup === n.l ? "is-expanded" : ""}`} inert={mobileGroup !== n.l}><div>
                     <ul className="mt-4 flex flex-col gap-3 border-l border-line pl-4">
                       {n.children.map((c) => (
                         <li key={c.l}><Link to={c.to} onClick={() => setOpen(false)} className="text-[13px] font-light text-cream/85">{c.l}</Link></li>
                       ))}
                     </ul>
-                  )}
+                  </div></div>
                 </div>
               ) : (
                 <Link key={n.l} to={n.to} onClick={() => setOpen(false)} className="eyebrow">{n.l}</Link>
