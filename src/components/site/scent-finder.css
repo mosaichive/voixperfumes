@@ -1,0 +1,40 @@
+.scent-finder {
+  background: #ece2ce;
+  padding: 64px 0 56px;
+  text-align: center;
+}
+.scent-finder h2 {
+  margin: 28px auto 64px;
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.2;
+  max-width: 620px;
+}
+.scent-finder__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid rgba(21, 17, 12, .22);
+  border-left: 1px solid rgba(21, 17, 12, .22);
+}
+.scent-finder__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 20px;
+  border-right: 1px solid rgba(21, 17, 12, .22);
+  border-bottom: 1px solid rgba(21, 17, 12, .22);
+  transition: background-color 300ms ease;
+}
+.scent-finder__card:hover,
+.scent-finder__card:focus-visible { background: #f3ecdd; }
+.scent-finder__card:focus-visible { outline: 2px solid #b39455; outline-offset: -3px; }
+.scent-finder__card h3 { font-size: 25px; line-height: 1.2; }
+.scent-finder__card p { color: rgba(21, 17, 12, .62); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.scent-finder__card span { color: #a88a4e; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+@media (max-width: 767px) {
+  .scent-finder__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scent-finder h2 { margin-bottom: 40px; }
+  .scent-finder__card { padding: 26px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .scent-finder__card { transition: none; } }

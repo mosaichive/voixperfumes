@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import "./scent-finder.css";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, ArrowLeft, Star } from "lucide-react";
 import { img, products, type Product } from "./data";
@@ -67,15 +69,26 @@ export function Hero() {
 }
 
 export function ScentFinder() {
-  const cats = ["For Her", "For Him", "Unisex", "Discovery Sets"];
+  const categories = [
+    { title: "For Her", notes: "Floral · Oriental", to: "/women", action: "Browse" },
+    { title: "For Him", notes: "Woody · Spice", to: "/men", action: "Browse" },
+    { title: "Unisex", notes: "Floral · Amber · Oud", to: "/unisex", action: "Browse" },
+    { title: "Discovery", notes: "Samples first", to: "/collections", action: "Get it" },
+  ] as const;
   return (
-    <section className="wrap pb-10 pt-28 text-center">
-      <p className="eyebrow text-gold">Find your scent</p>
-      <h2 className="mx-auto mt-5 max-w-2xl text-[clamp(30px,3.2vw,44px)] leading-tight">Shop by who it’s for — or start<br className="hidden sm:block" /> small with a Discovery Set.</h2>
-      <div className="mx-auto mt-12 grid max-w-3xl grid-cols-2 border-y border-line md:grid-cols-4">
-        {cats.map((c, k) => (
-          <a key={c} href="#" className={`eyebrow py-5 transition-colors hover:text-gold ${k ? "md:border-l border-line" : ""}`}>{c}</a>
-        ))}
+    <section className="scent-finder" aria-labelledby="scent-finder-title">
+      <div className="wrap">
+        <p className="eyebrow text-gold">Find your scent</p>
+        <h2 id="scent-finder-title">Shop by who it’s for — or start<br className="hidden sm:block" /> small with a Discovery Set.</h2>
+        <div className="scent-finder__grid">
+          {categories.map((category) => (
+            <Link key={category.title} to={category.to} className="scent-finder__card" aria-label={`${category.action} ${category.title}`}>
+              <h3>{category.title}</h3>
+              <p>{category.notes}</p>
+              <span>{category.action}</span>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -116,18 +129,18 @@ function ProductCard({ p }: { p: Product }) {
 
 export function ProductSection() {
   return (
-    <section className="wrap pb-28 pt-16">
+    <section className="bg-[#f3ecdd] pb-28 pt-28"><div className="wrap">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
         <div>
           <p className="eyebrow text-gold">The VOIX Collection</p>
           <h2 className="mt-4 text-[clamp(36px,3.8vw,54px)] leading-[1.05]">Bestsellers, worn by<br />icons.</h2>
         </div>
-        <a href="#" className="btn btn-outline-dark">Browse all fragrances</a>
+        <Link to="/shop" className="btn btn-outline-dark">Browse all fragrances</Link>
       </div>
       <div className="mt-14 grid gap-x-7 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => <ProductCard key={p.name} p={p} />)}
       </div>
-      <div className="mt-16 text-center"><a href="#" className="btn btn-gold">Browse all fragrances</a></div>
+      <div className="mt-16 text-center"><Link to="/shop" className="btn btn-gold">Browse all fragrances</Link></div></div>
     </section>
   );
 }
