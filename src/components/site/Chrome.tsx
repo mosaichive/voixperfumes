@@ -242,14 +242,14 @@ export function ChatButton() {
   );
 }
 
-export function Footer() {
+export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string } = {}) {
   const cols = [
     ["Fragrances", ["For Her", "For Him", "Unisex", "Discovery", "All Collections"]],
     ["The House", ["Homepage", "Our Story", "The Perfumer", "Our Locations", "Our Gallery"]],
     ["Client Care", ["Contact Us", "Track Your Order", "Write A Review", "Send Feedback", "FAQs"]],
     ["Stay Connected", ["Instagram", "Facebook", "Twitter/X", "TikTok"]],
   ] as const;
-  const word = "VOIX ✦ ";
+  const word = `VOIX ${marqueeSeparator} `;
   return (
     <footer className="overflow-hidden bg-ink text-gold-soft">
       <div className="wrap grid gap-14 pb-14 pt-24 lg:grid-cols-[1fr_1.6fr]">
