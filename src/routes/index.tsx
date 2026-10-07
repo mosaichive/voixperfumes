@@ -1,3 +1,4 @@
+import { ScrollMotion } from "@/components/site/ScrollMotion";
 import { createFileRoute } from "@tanstack/react-router";
 import { AnnouncementBar, Navbar, Strip, NewsletterModal, ChatButton, Footer } from "@/components/site/Chrome";
 import { Hero, ScentFinder, ProductSection, Recognition, Discovery, Testimonials, Mission, Heritage, Perfumer, Foundation, FinalCTA } from "@/components/site/Sections";
@@ -23,7 +24,7 @@ function Index() {
     <>
       <AnnouncementBar />
       <Navbar />
-      <main>
+      <ScrollMotion>
         <Hero />
         <Strip images={stripA} />
         <ScentFinder />
@@ -37,8 +38,8 @@ function Index() {
         <Perfumer />
         <Foundation />
         <FinalCTA />
-        <Strip images={stripC} h="h-[360px] md:h-[420px]" />
-      </main>
+        <Strip images={stripC} expandable h="h-[360px] md:h-[420px]" />
+      </ScrollMotion>
       <Footer />
       <NewsletterModal />
       <ChatButton />

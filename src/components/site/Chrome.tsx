@@ -180,14 +180,20 @@ export function Navbar({ activeParent }: { activeParent?: string } = {}) {
   );
 }
 
-export function Strip({ images, h = "h-[300px] md:h-[340px]" }: { images: string[]; h?: string }) {
+export function Strip({ images, h = "h-[300px] md:h-[340px]", expandable = false }: { images: string[]; h?: string; expandable?: boolean }) {
   return (
-    <div className={`flex overflow-x-auto ${h}`}>
-      {images.map((src, i) => (
-        <div key={i} className="h-full min-w-[45%] flex-1 overflow-hidden sm:min-w-[30%] md:min-w-0">
-          <img src={src} alt="VOIX editorial" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]" />
-        </div>
-      ))}
+    <div className={`${expandable ? "voix-gallery" : "voix-strip"} ${h}`} aria-label="VOIX editorial gallery">
+      <div className="voix-strip__track">
+        {(expandable ? [0] : [0, 1]).map(copy => (
+          <div className="voix-strip__group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
+            {images.map((src, i) => (
+              <div key={i} className="voix-strip__tile">
+                <img src={src} alt={copy === 0 ? "VOIX editorial" : ""} loading="lazy" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
