@@ -1,0 +1,192 @@
+/* Scoped to the overlay's presence; previous document/body styles remain intact. */
+html:has(.voix-intro) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+body:has(.voix-intro) {
+  overflow: hidden;
+}
+.voix-intro-page {
+  display: contents;
+}
+.voix-intro {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 99999;
+  overflow: hidden;
+  pointer-events: all;
+  touch-action: none;
+  --intro-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.voix-intro__panel {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  background: #0c0b08;
+  will-change: transform;
+}
+.voix-intro__panel--left {
+  left: 0;
+}
+.voix-intro__panel--right {
+  right: 0;
+}
+.voix-intro__axis {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  animation: voix-axis 300ms var(--intro-ease) both;
+}
+.voix-intro__axis::before,
+.voix-intro__axis::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: rgba(174, 132, 73, 0.3);
+}
+.voix-intro__axis::before {
+  top: 0;
+  bottom: calc(50% + 58px);
+}
+.voix-intro__axis::after {
+  top: calc(50% + 88px);
+  bottom: 0;
+}
+.voix-intro__identity {
+  position: absolute;
+  inset: 0;
+}
+.voix-intro__mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* The shared SVG path occupies 60% of its viewBox: 64px yields a 38px V. */
+  width: 64px;
+  height: 64px;
+  color: #d7c8ae;
+  transform: translate(-50%, -50%);
+  animation: voix-mark 1650ms var(--intro-ease) both;
+}
+.voix-intro__word {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 42px);
+  transform: translateX(-50%);
+  padding-left: 0.45em;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.45em;
+  color: #a77c48;
+  animation: voix-word 350ms 900ms var(--intro-ease) both;
+}
+.voix-intro[data-phase="exit"] .voix-intro__identity {
+  animation: voix-brand-out 250ms ease-out both;
+}
+.voix-intro[data-phase="exit"] .voix-intro__axis {
+  animation: voix-brand-out 80ms 250ms linear both;
+}
+.voix-intro[data-phase="exit"] .voix-intro__panel {
+  animation-duration: 400ms;
+  animation-delay: 250ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-fill-mode: both;
+}
+.voix-intro[data-phase="exit"] .voix-intro__panel--left {
+  animation-name: voix-curtain-left;
+}
+.voix-intro[data-phase="exit"] .voix-intro__panel--right {
+  animation-name: voix-curtain-right;
+}
+@keyframes voix-axis {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes voix-mark {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 0.35;
+  }
+  52%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes voix-word {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes voix-brand-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes voix-curtain-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes voix-curtain-right {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 640px) {
+  .voix-intro__mark {
+    width: 52px;
+    height: 52px;
+  }
+  .voix-intro__word {
+    font-size: 9px;
+    top: calc(50% + 36px);
+  }
+  .voix-intro__axis::before {
+    bottom: calc(50% + 50px);
+  }
+  .voix-intro__axis::after {
+    top: calc(50% + 76px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voix-intro__mark,
+  .voix-intro__word,
+  .voix-intro__axis {
+    animation: none;
+  }
+  .voix-intro[data-phase="exit"] {
+    animation: voix-brand-out 150ms linear both;
+  }
+  .voix-intro[data-phase="exit"] .voix-intro__panel,
+  .voix-intro[data-phase="exit"] .voix-intro__identity,
+  .voix-intro[data-phase="exit"] .voix-intro__axis {
+    animation: none;
+  }
+}

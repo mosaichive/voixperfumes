@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AnnouncementBar, Navbar, Strip, NewsletterModal, ChatButton, Footer } from "@/components/site/Chrome";
 import { Hero, ScentFinder, ProductSection, Recognition, Discovery, Testimonials, Mission, Heritage, Perfumer, Foundation, FinalCTA } from "@/components/site/Sections";
-import { stripA, stripB, stripC } from "@/components/site/data";
+import { img, stripA, stripB, stripC } from "@/components/site/data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "preload", as: "image", href: img.hero, fetchPriority: "high" }],
     meta: [
       { title: "VOIX — Niche Fragrance House, Accra" },
       { name: "description", content: "Ghana’s first niche fragrance house. Hand-blended perfumes crafted in small batches in Accra, shipped worldwide." },

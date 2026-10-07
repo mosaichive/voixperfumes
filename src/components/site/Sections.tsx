@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, ArrowLeft, Star } from "lucide-react";
 import { img, products, type Product } from "./data";
+import "./hero-transition.css";
 
 const slides = [
   { title: ["Crafted with", "intention"], body: "Hand-blended in small batches in Accra, drawing on Ghana’s heritage of materials.", image: img.hero },
@@ -9,32 +10,56 @@ const slides = [
 ];
 
 export function Hero() {
-  const [i, setI] = useState(0);
+  const [i, setRaw] = useState(0);
+  const lockedUntil = useRef(0);
+  const setI = (next: number) => {
+    if (Date.now() < lockedUntil.current || next === i) return;
+    lockedUntil.current = Date.now() + 420;
+    setRaw(next);
+  };
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % slides.length), 7000);
-    return () => clearInterval(t);
-  }, []);
-  const s = slides[i] ?? slides[0]!;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setTimeout(() => setRaw((v) => (v + 1) % slides.length), 7000);
+    return () => clearTimeout(t);
+  }, [i]);
   return (
-    <section className="relative h-[80vh] min-h-[560px] overflow-hidden bg-ink text-cream">
-      {slides.map((sl, k) => (
-        <img key={k} src={sl.image} alt="" width={1920} height={1088} className={`absolute inset-0 h-full w-full object-cover grayscale transition-opacity duration-1000 ${k === i ? "opacity-100" : "opacity-0"}`} />
-      ))}
-      <div className="absolute inset-0 bg-ink/40" />
-      <div className="relative flex h-full items-center pl-[clamp(20px,10vw,160px)] pr-6">
-        <div key={i} className="reveal max-w-md">
-          <h1 className="text-[clamp(44px,5.4vw,76px)] font-light leading-[1.02]">{s.title[0]}<br />{s.title[1]}</h1>
-          <p className="mt-6 max-w-[340px] text-sm font-light leading-relaxed text-cream/80">{s.body}</p>
-          <a href="#" className="btn btn-outline-light mt-8 h-10 px-5">Our story <ArrowRight className="h-3 w-3" /></a>
-        </div>
-      </div>
-      <div className="absolute bottom-8 left-[clamp(20px,10vw,160px)] flex items-center gap-4">
+    <section className="voix-hero relative h-[80vh] min-h-[560px] overflow-hidden bg-ink text-cream">
+      {slides.map((sl, k) => {
+        let wordIndex = 0;
+        const Heading = k === 0 ? "h1" : "h2";
+        return (
+          <div key={k} className={`voix-hero__slide ${k === i ? "is-active" : ""}`} aria-hidden={k !== i} inert={k !== i}>
+            <div className="voix-hero__media">
+              <img src={sl.image} alt="" width={1920} height={1088} className="voix-hero__image object-cover grayscale" />
+            </div>
+            <div className="absolute inset-0 bg-ink/40" />
+            <div className="relative flex h-full items-center pl-[clamp(20px,10vw,160px)] pr-6">
+              <div className="max-w-md">
+                <Heading className="text-[clamp(44px,5.4vw,76px)] font-light leading-[1.02]">
+                  {sl.title.map((line, lineIndex) => (
+                    <span className="block" key={lineIndex}>
+                      {line.split(" ").map((word, index) => (
+                        <span key={index} className="voix-hero__word"><span style={{ transitionDelay: k === i ? `${220 + wordIndex++ * 75}ms` : "0ms" }}>{word}</span></span>
+                      ))}
+                    </span>
+                  ))}
+                </Heading>
+                <p className="voix-hero__copy mt-6 max-w-[340px] text-sm font-light leading-relaxed text-cream/80">{sl.body}</p>
+                <div className="overflow-hidden mt-8">
+                  <a href="#" className="voix-hero__cta btn btn-outline-light h-10 px-5">Our story <ArrowRight className="h-3 w-3" /></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+      <div className="absolute z-10 bottom-8 left-[clamp(20px,10vw,160px)] flex items-center gap-4">
         <span className="eyebrow !text-[10px] text-cream/70">0{i + 1} / 0{slides.length}</span>
         {slides.map((_, k) => (
           <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={`h-px w-10 transition-colors ${k === i ? "bg-cream" : "bg-cream/30"}`} />
         ))}
       </div>
-      <div className="absolute bottom-6 right-8 flex gap-2 text-cream/60">
+      <div className="absolute z-10 bottom-6 right-8 flex gap-2 text-cream/60">
         <button aria-label="Previous slide" onClick={() => setI((i + slides.length - 1) % slides.length)} className="p-2 hover:text-cream"><ArrowLeft className="h-4 w-4" strokeWidth={1} /></button>
         <button aria-label="Next slide" onClick={() => setI((i + 1) % slides.length)} className="p-2 hover:text-cream"><ArrowRight className="h-4 w-4" strokeWidth={1} /></button>
       </div>
