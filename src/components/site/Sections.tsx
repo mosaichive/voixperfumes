@@ -9,23 +9,36 @@ const slides = [
 ];
 
 export function Hero() {
-  const [i, setI] = useState(0);
+  const [i, setRaw] = useState(0);
+  const busy = useRef(false);
+  // ignore requests while a 600ms crossfade is running
+  const setI = (n: number) => {
+    if (busy.current) return;
+    busy.current = true;
+    setRaw(n);
+    setTimeout(() => { busy.current = false; }, 600);
+  };
   useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % slides.length), 7000);
-    return () => clearInterval(t);
-  }, []);
-  const s = slides[i] ?? slides[0]!;
+    const t = setTimeout(() => setI((i + 1) % slides.length), 7000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i]);
+  const fade = "transition-opacity duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
   return (
     <section className="relative h-[80vh] min-h-[560px] overflow-hidden bg-ink text-cream">
       {slides.map((sl, k) => (
-        <img key={k} src={sl.image} alt="" width={1920} height={1088} className={`absolute inset-0 h-full w-full object-cover grayscale transition-opacity duration-1000 ${k === i ? "opacity-100" : "opacity-0"}`} />
+        <img key={k} src={sl.image} alt="" width={1920} height={1088} loading="eager" className={`absolute inset-0 h-full w-full object-cover grayscale ${fade} ${k === i ? "opacity-100" : "opacity-0"}`} />
       ))}
       <div className="absolute inset-0 bg-ink/40" />
       <div className="relative flex h-full items-center pl-[clamp(20px,10vw,160px)] pr-6">
-        <div key={i} className="reveal max-w-md">
-          <h1 className="text-[clamp(44px,5.4vw,76px)] font-light leading-[1.02]">{s.title[0]}<br />{s.title[1]}</h1>
-          <p className="mt-6 max-w-[340px] text-sm font-light leading-relaxed text-cream/80">{s.body}</p>
-          <a href="#" className="btn btn-outline-light mt-8 h-10 px-5">Our story <ArrowRight className="h-3 w-3" /></a>
+        <div className="grid max-w-md">
+          {slides.map((s, k) => (
+            <div key={k} aria-hidden={k !== i} className={`col-start-1 row-start-1 ${fade} ${k === i ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+              {k === 0 ? <h1 className="text-[clamp(44px,5.4vw,76px)] font-light leading-[1.02]">{s.title[0]}<br />{s.title[1]}</h1> : <h2 className="text-[clamp(44px,5.4vw,76px)] font-light leading-[1.02]">{s.title[0]}<br />{s.title[1]}</h2>}
+              <p className="mt-6 max-w-[340px] text-sm font-light leading-relaxed text-cream/80">{s.body}</p>
+              <a href="#" tabIndex={k === i ? 0 : -1} className="btn btn-outline-light mt-8 h-10 px-5">Our story <ArrowRight className="h-3 w-3" /></a>
+            </div>
+          ))}
         </div>
       </div>
       <div className="absolute bottom-8 left-[clamp(20px,10vw,160px)] flex items-center gap-4">
