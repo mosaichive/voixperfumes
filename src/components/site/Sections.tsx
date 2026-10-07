@@ -17,11 +17,6 @@ export function Hero() {
     lockedUntil.current = Date.now() + 420;
     setRaw(next);
   };
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setRaw((v) => (v + 1) % slides.length), 7000);
-    return () => clearTimeout(t);
-  }, [i]);
   return (
     <section className="voix-hero relative h-[80vh] min-h-[560px] overflow-hidden bg-ink text-cream">
       {slides.map((sl, k) => {
@@ -56,7 +51,11 @@ export function Hero() {
       <div className="absolute z-10 bottom-8 left-[clamp(20px,10vw,160px)] flex items-center gap-4">
         <span className="eyebrow !text-[10px] text-cream/70">0{i + 1} / 0{slides.length}</span>
         {slides.map((_, k) => (
-          <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={`h-px w-10 transition-colors ${k === i ? "bg-cream" : "bg-cream/30"}`} />
+          <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className="voix-hero__progress" aria-current={k === i ? "true" : undefined}>
+            {k === i && <span key={i} className="voix-hero__progress-fill" onAnimationEnd={(event) => {
+              if (event.animationName === "voix-hero-progress") setRaw((v) => (v + 1) % slides.length);
+            }} />}
+          </button>
         ))}
       </div>
       <div className="absolute z-10 bottom-6 right-8 flex gap-2 text-cream/60">

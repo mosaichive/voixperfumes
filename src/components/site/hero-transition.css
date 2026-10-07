@@ -54,3 +54,11 @@
   .voix-hero__word > span, .voix-hero__copy, .voix-hero__cta { animation: none !important; transition: none !important; }
   .voix-hero__image { transform: none; }
 }
+
+/* The fill is the autoplay clock: the next slide starts only once it is full. */
+.voix-hero__progress { position: relative; width: 40px; height: 2px; background: rgba(241,230,205,.3); }
+.voix-hero__progress-fill { position: absolute; inset: 0; background: var(--gold-soft); transform-origin: left; animation: voix-hero-progress 7s linear both; }
+@keyframes voix-hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .voix-hero__progress-fill { animation: none; transform: scaleX(1); }
+}
