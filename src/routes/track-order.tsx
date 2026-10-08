@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import { TrackOrderPage } from "@/components/site/Discover";
 
 export const Route = createFileRoute("/track-order")({
   head: () => ({
@@ -12,5 +12,5 @@ export const Route = createFileRoute("/track-order")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PlaceholderPage title="Track Your Order" />,
+  component: TrackOrderPage,
 });
