@@ -1,0 +1,11 @@
+.d-rise { animation: d-rise 420ms cubic-bezier(.22,1,.36,1) both; }
+.d-step { animation: d-rise 220ms cubic-bezier(.22,1,.36,1) both; --d-y: 6px; }
+@keyframes d-rise { from { opacity: 0; transform: translateY(var(--d-y, 8px)); } to { opacity: 1; transform: none; } }
+.d-overlay { animation: d-fade 180ms ease-out both; }
+.d-modal { animation: d-pop 220ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes d-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes d-pop { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+.d-acc { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 250ms ease-out, opacity 250ms ease-out; }
+.d-acc.is-open { grid-template-rows: 1fr; opacity: 1; }
+.d-acc > div { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .d-rise, .d-step, .d-overlay, .d-modal { animation: none; } .d-acc { transition: none; } }

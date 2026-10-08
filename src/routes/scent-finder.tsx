@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import { ScentFinderPage } from "@/components/site/Discover";
 
 export const Route = createFileRoute("/scent-finder")({
   head: () => ({
@@ -12,5 +12,5 @@ export const Route = createFileRoute("/scent-finder")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PlaceholderPage title="Scent Finder" />,
+  component: ScentFinderPage,
 });
