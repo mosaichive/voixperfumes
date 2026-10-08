@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CollectionPage } from "@/components/site/CollectionPage";
-import { catalog, byTag } from "@/components/site/catalog";
+import { byTag } from "@/components/site/catalog";
 
 export const Route = createFileRoute("/body-care")({
   head: () => ({
