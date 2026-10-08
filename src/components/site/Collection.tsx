@@ -24,7 +24,7 @@ const priceLabel = (p: CollectionProduct) => (p.max ? `${cedi(p.min)} – ${cedi
 const sorts = ["Featured first", "Newest", "Price: low to high", "Price: high to low", "Alphabetical"] as const;
 type Sort = (typeof sorts)[number];
 
-export function CollectionHero({ title, image }: { title: string; image: string }) {
+export function CollectionHero({ title, image, cta = "Shop the whole collections" }: { title: string; image: string; cta?: string }) {
   return (
     <section className="relative h-[clamp(320px,30vw,420px)] overflow-hidden bg-ink">
       <img src={image} alt="" width={1920} height={768} className="fade-in absolute inset-0 h-full w-full object-cover" />
@@ -32,7 +32,7 @@ export function CollectionHero({ title, image }: { title: string; image: string 
       <div className="relative flex h-full items-center pl-[clamp(20px,10vw,160px)] pr-6">
         <div>
           <h1 className="rise text-[clamp(44px,4.6vw,66px)] font-light leading-none text-cream [animation-delay:80ms]">{title}</h1>
-          <a href="#collection" className="rise btn btn-gold mt-8 h-14 w-[315px] max-w-full [animation-delay:140ms] hover:scale-[1.01]">Shop the whole collections</a>
+          <a href="#collection" className="rise btn btn-gold mt-8 h-14 w-[315px] max-w-full [animation-delay:140ms] hover:scale-[1.01]">{cta}</a>
         </div>
       </div>
     </section>
@@ -101,7 +101,9 @@ function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: Collect
   );
 }
 
-export function CollectionGrid({ products, floor, ceil }: { products: CollectionProduct[]; floor: number; ceil: number }) {
+const cats = ["All", "Body Care", "Collections", "Limited Editions", "Men", "New", "Unisex", "Women"];
+
+export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { products: (CollectionProduct & { tags?: string[] })[]; floor: number; ceil: number; showCategoryFilter?: boolean }) {
   const [sort, setSort] = useState<Sort>("Featured first");
   const [lo, setLo] = useState(String(floor));
   const [hi, setHi] = useState(String(ceil));
@@ -110,18 +112,19 @@ export function CollectionGrid({ products, floor, ceil }: { products: Collection
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(true);
   const [added, setAdded] = useState<string | null>(null);
+  const [cat, setCat] = useState("All");
 
   useEffect(() => { const t = setTimeout(() => setQuery(q.trim().toLowerCase()), 200); return () => clearTimeout(t); }, [q]);
 
   const list = useMemo(() => {
-    const r = products.filter((p) => (p.max ?? p.min) >= range[0] && p.min <= range[1] && p.name.toLowerCase().includes(query));
+    const r = products.filter((p) => (p.max ?? p.min) >= range[0] && p.min <= range[1] && p.name.toLowerCase().includes(query) && (cat === "All" || p.tags?.includes(cat)));
     const s = [...r];
     if (sort === "Newest") s.sort((a, b) => b.added - a.added);
     if (sort === "Price: low to high") s.sort((a, b) => a.min - b.min);
     if (sort === "Price: high to low") s.sort((a, b) => b.min - a.min);
     if (sort === "Alphabetical") s.sort((a, b) => a.name.localeCompare(b.name));
     return s;
-  }, [products, range, query, sort]);
+  }, [products, range, query, sort, cat]);
 
   // brief fade out → swap → fade in when results change
   const key = list.map((p) => p.name).join("|");
