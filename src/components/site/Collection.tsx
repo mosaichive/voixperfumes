@@ -24,7 +24,7 @@ const priceLabel = (p: CollectionProduct) => (p.max ? `${cedi(p.min)} – ${cedi
 const sorts = ["Featured first", "Newest", "Price: low to high", "Price: high to low", "Alphabetical"] as const;
 type Sort = (typeof sorts)[number];
 
-export function CollectionHero({ title, image, cta = "Shop the whole collections" }: { title: string; image: string; cta?: string }) {
+export function CollectionHero({ title, image, cta = "Shop the whole collections" }: { title: string; image: string; cta?: string | undefined }) {
   return (
     <section className="relative h-[clamp(320px,30vw,420px)] overflow-hidden bg-ink">
       <img src={image} alt="" width={1920} height={768} className="fade-in absolute inset-0 h-full w-full object-cover" />
@@ -103,7 +103,7 @@ function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: Collect
 
 const cats = ["All", "Body Care", "Collections", "Limited Editions", "Men", "New", "Unisex", "Women"];
 
-export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { products: (CollectionProduct & { tags?: string[] })[]; floor: number; ceil: number; showCategoryFilter?: boolean }) {
+export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { products: (CollectionProduct & { tags?: string[] })[]; floor: number; ceil: number; showCategoryFilter?: boolean | undefined }) {
   const [sort, setSort] = useState<Sort>("Featured first");
   const [lo, setLo] = useState(String(floor));
   const [hi, setHi] = useState(String(ceil));
