@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -104,13 +105,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const isAdmin = useRouterState({ select: state => /^\/admin(?:\/|$)/.test(state.location.pathname) });
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        <VoixIntroLoader>{children}</VoixIntroLoader>
+        {isAdmin ? children : <VoixIntroLoader>{children}</VoixIntroLoader>}
         <Scripts />
       </body>
     </html>

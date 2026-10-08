@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BodyCareRouteImport } from './routes/body-care'
 import { Route as CollectionsRouteImport } from './routes/collections'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -23,10 +24,17 @@ import { Route as ThePerfumerRouteImport } from './routes/the-perfumer'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as UnisexRouteImport } from './routes/unisex'
 import { Route as WomenRouteImport } from './routes/women'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminSectionRouteImport } from './routes/admin.$section'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BodyCareRoute = BodyCareRouteImport.update({
@@ -94,9 +102,20 @@ const WomenRoute = WomenRouteImport.update({
   path: '/women',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSectionRoute = AdminSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/body-care': typeof BodyCareRoute
   '/collections': typeof CollectionsRoute
   '/contact': typeof ContactRoute
@@ -110,6 +129,8 @@ export interface FileRoutesByFullPath {
   '/track-order': typeof TrackOrderRoute
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,10 +147,13 @@ export interface FileRoutesByTo {
   '/track-order': typeof TrackOrderRoute
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/body-care': typeof BodyCareRoute
   '/collections': typeof CollectionsRoute
   '/contact': typeof ContactRoute
@@ -143,11 +167,14 @@ export interface FileRoutesById {
   '/track-order': typeof TrackOrderRoute
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/body-care'
     | '/collections'
     | '/contact'
@@ -161,6 +188,8 @@ export interface FileRouteTypes {
     | '/track-order'
     | '/unisex'
     | '/women'
+    | '/admin/$section'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,9 +206,12 @@ export interface FileRouteTypes {
     | '/track-order'
     | '/unisex'
     | '/women'
+    | '/admin/$section'
+    | '/admin'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/body-care'
     | '/collections'
     | '/contact'
@@ -193,10 +225,13 @@ export interface FileRouteTypes {
     | '/track-order'
     | '/unisex'
     | '/women'
+    | '/admin/$section'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   BodyCareRoute: typeof BodyCareRoute
   CollectionsRoute: typeof CollectionsRoute
   ContactRoute: typeof ContactRoute
@@ -219,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/body-care': {
@@ -312,11 +354,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WomenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$section': {
+      id: '/admin/$section'
+      path: '/$section'
+      fullPath: '/admin/$section'
+      preLoaderRoute: typeof AdminSectionRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminSectionRoute: typeof AdminSectionRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminSectionRoute: AdminSectionRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   BodyCareRoute: BodyCareRoute,
   CollectionsRoute: CollectionsRoute,
   ContactRoute: ContactRoute,

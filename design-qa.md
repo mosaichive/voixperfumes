@@ -24,3 +24,15 @@ Focused evidence: desktop form screenshot confirms underlined controls, labels, 
 Interactions: internal Home → Contact returns scrollY=0 and does not mount the initial loader; hero anchor works; empty form invalid, completed form valid; no submission or external message sent during QA. No console errors observed. Heading reveals use 10px/450ms; card reveals use 8px/400ms with 75ms stagger; reduced-motion disables transitions; shared gallery is static. Existing footer reused with a backwards-compatible separator prop for Contact only.
 Follow-up: verified social profile URLs and an email delivery service are needed for live social navigation and server-delivered messages. Existing product photography is not a verified storefront photo.
 final result: passed
+
+## Super Admin — 2026-10-08
+Source: /Users/mosaic/Downloads/VOIX Luxury E-Commerce Dashboard Showcase.png (1536×1024 multi-screen reference).
+Implementation: /Users/mosaic/Documents/Codex/2026-10-06/co/outputs/admin-dashboard.png and admin-expanded.png (1440×1000 CSS viewport, 1x).
+Comparison: reference dashboard is a smaller inset in a multi-screen collage; reviewed dashboard hierarchy, cream/white/gold tokens, serif headings, light tables and restrained charts against that inset rather than claiming pixel equivalence. Product imagery reused from the existing project. All 15 requested sidebar entries preserved, extending the reference's shorter icon list. The rail is 64px collapsed/250px expanded at left 24px, top 166px, bottom 36px, with internal scrolling. Main offset 122px/306px. Capsule shape, active circle, separate toggle, tooltips and 300ms expansion verified.
+Fonts/typography: existing Cormorant and Jost reused; clean small interface labels and serif display hierarchy.
+Spacing/layout: spacious card grids and compact tables; mobile 390×844 tested with no page overflow. Sidebar overlays on mobile and table containers scroll locally.
+Colors: #f5f2eb canvas, warm white cards, #0b0a08 rail and muted gold accents. No new framework or global storefront style changes.
+Content: demo data explicitly labelled; user-approved frontend-only management persistence. Analytics remain sample data; no real payments/emails/fulfilment triggered. Single admin only; team invitations not simulated as real access grants.
+Interactions: successful login, order filter/status edit, product edit and reload persistence, sidebar expand/collapse, sign out and protected deep link verified. No browser console errors. Eleven tests pass, including server authentication failure and origin validation cases. Production build passes.
+Known limitations: per-process login throttle must become shared before connecting real customer data; sample charts are illustrative rather than live analytics. Backend adapter notes in docs/admin.md.
+final result: passed
