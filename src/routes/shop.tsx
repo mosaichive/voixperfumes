@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CollectionPage } from "@/components/site/CollectionPage";
-import { catalog } from "@/components/site/catalog";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
@@ -13,5 +12,5 @@ export const Route = createFileRoute("/shop")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <CollectionPage title="Discover Your Signature" cta="Explore fragrances" products={catalog} showCategoryFilter />,
+  component: () => <CollectionPage title="Discover Your Signature" cta="Explore fragrances"  showCategoryFilter />,
 });

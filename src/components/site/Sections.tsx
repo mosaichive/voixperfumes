@@ -1,9 +1,10 @@
+import { useProducts } from "@/lib/products/queries";
 import { ProductImages } from "./ProductImages";
 import { Link } from "@tanstack/react-router";
 import "./scent-finder.css";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, ArrowLeft, Star } from "lucide-react";
-import { img, products, type Product } from "./data";
+import { img, type Product } from "./data";
 import "./hero-transition.css";
 
 const slides = [
@@ -129,6 +130,9 @@ function ProductCard({ p }: { p: Product }) {
 }
 
 export function ProductSection() {
+  const query = useProducts();
+  const featured = ["deeper-than-words", "the-vatican", "the-apex", "a-discovery-of-self", "scent-of-a-queen", "bad-influence"];
+  const products: Product[] = (query.data ?? []).filter(p => featured.includes(p.slug)).sort((a,b) => featured.indexOf(a.slug) - featured.indexOf(b.slug)).map(p => ({ name: p.name, label: p.badge || p.name, price: `₵${p.price.toLocaleString()}${p.max_price ? ` – ₵${p.max_price.toLocaleString()}` : ""}`, rating: p.rating, reviews: p.reviews, image: p.primary_image_url, alternate: p.hover_image_url ?? "", soldOut: p.stock === 0 }));
   return (
     <section className="bg-[#f3ecdd] pb-28 pt-28"><div className="wrap">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
@@ -139,6 +143,8 @@ export function ProductSection() {
         <Link to="/shop" className="btn btn-outline-dark">Browse all fragrances</Link>
       </div>
       <div className="mt-14 grid gap-x-7 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {query.isPending && <p role="status">Loading fragrances…</p>}
+        {query.isError && <p role="alert">Fragrances could not be loaded. <button onClick={() => void query.refetch()}>Try again</button></p>}
         {products.map((p) => <ProductCard key={p.name} p={p} />)}
       </div>
       <div className="mt-16 text-center"><Link to="/shop" className="btn btn-gold">Browse all fragrances</Link></div></div>

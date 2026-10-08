@@ -1,0 +1,461 @@
+[
+  {
+    "name": "Scent of A Queen",
+    "slug": "scent-of-a-queen",
+    "category": "Women",
+    "tags": [
+      "Women"
+    ],
+    "price": 650,
+    "max_price": 1450,
+    "stock": 0,
+    "active": true,
+    "badge": "Pour Femme Icon",
+    "rating": 5,
+    "reviews": 21,
+    "sort_order": 1,
+    "primary_file": "queen.jpg",
+    "hover_file": "e1.jpg"
+  },
+  {
+    "name": "The Empress",
+    "slug": "the-empress",
+    "category": "Women",
+    "tags": [
+      "Women"
+    ],
+    "price": 1650,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Pour Femme",
+    "rating": 5,
+    "reviews": 5,
+    "sort_order": 3,
+    "primary_file": "empress.jpg",
+    "hover_file": "e2.jpg"
+  },
+  {
+    "name": "Take Me To Paris",
+    "slug": "take-me-to-paris",
+    "category": "Women",
+    "tags": [
+      "Women"
+    ],
+    "price": 1650,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Gourmand Favourite",
+    "rating": 5,
+    "reviews": 7,
+    "sort_order": 2,
+    "primary_file": "paris.jpg",
+    "hover_file": "e4.jpg"
+  },
+  {
+    "name": "Black Excellence",
+    "slug": "black-excellence",
+    "category": "Men",
+    "tags": [
+      "Limited Editions",
+      "Men"
+    ],
+    "price": 6550,
+    "max_price": null,
+    "stock": 24,
+    "active": true,
+    "badge": "Limited Edition",
+    "rating": 5,
+    "reviews": 17,
+    "sort_order": 5,
+    "primary_file": "m-black.jpg",
+    "hover_file": "man.jpg"
+  },
+  {
+    "name": "The Apex",
+    "slug": "the-apex",
+    "category": "Men",
+    "tags": [
+      "Men"
+    ],
+    "price": 2900,
+    "max_price": null,
+    "stock": 18,
+    "active": true,
+    "badge": "The Pinnacle",
+    "rating": 5,
+    "reviews": 15,
+    "sort_order": 4,
+    "primary_file": "m-apex.jpg",
+    "hover_file": "e2.jpg"
+  },
+  {
+    "name": "The Beast",
+    "slug": "the-beast",
+    "category": "Men",
+    "tags": [
+      "New",
+      "Limited Editions",
+      "Men"
+    ],
+    "price": 3000,
+    "max_price": null,
+    "stock": 12,
+    "active": true,
+    "badge": "New",
+    "rating": 5,
+    "reviews": 6,
+    "sort_order": 9,
+    "primary_file": "m-beast.jpg",
+    "hover_file": "e4.jpg"
+  },
+  {
+    "name": "Eau De Strong",
+    "slug": "eau-de-strong",
+    "category": "Men",
+    "tags": [
+      "Limited Editions",
+      "Men"
+    ],
+    "price": 1300,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Limited Edition",
+    "rating": 5,
+    "reviews": 8,
+    "sort_order": 6,
+    "primary_file": "m-strong.jpg",
+    "hover_file": "e3.jpg"
+  },
+  {
+    "name": "Deeper Than Words",
+    "slug": "deeper-than-words",
+    "category": "Men",
+    "tags": [
+      "Men"
+    ],
+    "price": 550,
+    "max_price": 1550,
+    "stock": 9,
+    "active": true,
+    "badge": "Oriental Woody",
+    "rating": 5,
+    "reviews": 12,
+    "sort_order": 1,
+    "primary_file": "p1.jpg",
+    "hover_file": "e1.jpg"
+  },
+  {
+    "name": "Another Face of OUD Elixir",
+    "slug": "another-face-of-oud-elixir",
+    "category": "Men",
+    "tags": [
+      "Men"
+    ],
+    "price": 900,
+    "max_price": 1450,
+    "stock": 1,
+    "active": true,
+    "badge": "Signature Oud",
+    "rating": 5,
+    "reviews": 4,
+    "sort_order": 3,
+    "primary_file": "m-oud.jpg",
+    "hover_file": "e4.jpg"
+  },
+  {
+    "name": "El Patron",
+    "slug": "el-patron",
+    "category": "Men",
+    "tags": [
+      "Men"
+    ],
+    "price": 2050,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Nightlife",
+    "rating": 5,
+    "reviews": 5,
+    "sort_order": 7,
+    "primary_file": "p2.jpg",
+    "hover_file": "man.jpg"
+  },
+  {
+    "name": "Leather To Excellence",
+    "slug": "leather-to-excellence",
+    "category": "Men",
+    "tags": [
+      "Men"
+    ],
+    "price": 1550,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Leather Signature",
+    "rating": 5,
+    "reviews": 13,
+    "sort_order": 2,
+    "primary_file": "m-leather.jpg",
+    "hover_file": "e3.jpg"
+  },
+  {
+    "name": "The Voyager",
+    "slug": "the-voyager",
+    "category": "Men",
+    "tags": [
+      "Limited Editions",
+      "Men"
+    ],
+    "price": 2050,
+    "max_price": null,
+    "stock": 6,
+    "active": true,
+    "badge": "Limited Edition",
+    "rating": 5,
+    "reviews": 5,
+    "sort_order": 8,
+    "primary_file": "m-voyager.jpg",
+    "hover_file": "e2.jpg"
+  },
+  {
+    "name": "Bad Influence",
+    "slug": "bad-influence",
+    "category": "Unisex",
+    "tags": [
+      "Unisex"
+    ],
+    "price": 1700,
+    "max_price": null,
+    "stock": 0,
+    "active": true,
+    "badge": "Unisex",
+    "rating": 5,
+    "reviews": 33,
+    "sort_order": 10,
+    "primary_file": "e4.jpg",
+    "hover_file": "e1.jpg"
+  },
+  {
+    "name": "The Vatican",
+    "slug": "the-vatican",
+    "category": "Unisex",
+    "tags": [
+      "Unisex"
+    ],
+    "price": 1850,
+    "max_price": 2600,
+    "stock": 1,
+    "active": true,
+    "badge": "Sacred Woods",
+    "rating": 5,
+    "reviews": 36,
+    "sort_order": 11,
+    "primary_file": "p2.jpg",
+    "hover_file": "e3.jpg"
+  },
+  {
+    "name": "Supernova",
+    "slug": "supernova",
+    "category": "Unisex",
+    "tags": [
+      "New",
+      "Unisex"
+    ],
+    "price": 1650,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "New",
+    "rating": 5,
+    "reviews": 3,
+    "sort_order": 20,
+    "primary_file": "e2.jpg",
+    "hover_file": "e4.jpg"
+  },
+  {
+    "name": "Fountain of Youth",
+    "slug": "fountain-of-youth",
+    "category": "Unisex",
+    "tags": [
+      "Limited Editions",
+      "Unisex"
+    ],
+    "price": 2400,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Limited Edition",
+    "rating": 5,
+    "reviews": 9,
+    "sort_order": 12,
+    "primary_file": "e3.jpg",
+    "hover_file": "e1.jpg"
+  },
+  {
+    "name": "If Sex Was A Perfume",
+    "slug": "if-sex-was-a-perfume",
+    "category": "Unisex",
+    "tags": [
+      "Unisex"
+    ],
+    "price": 1500,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Sensual",
+    "rating": 5,
+    "reviews": 14,
+    "sort_order": 13,
+    "primary_file": "e1.jpg",
+    "hover_file": "e2.jpg"
+  },
+  {
+    "name": "Déjà Vu",
+    "slug": "deja-vu",
+    "category": "Unisex",
+    "tags": [
+      "Limited Editions",
+      "Unisex"
+    ],
+    "price": 2200,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Limited Edition",
+    "rating": 5,
+    "reviews": 6,
+    "sort_order": 14,
+    "primary_file": "p4.jpg",
+    "hover_file": "e3.jpg"
+  },
+  {
+    "name": "Soo Much Fun",
+    "slug": "soo-much-fun",
+    "category": "Unisex",
+    "tags": [
+      "Unisex"
+    ],
+    "price": 1200,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Playful",
+    "rating": 5,
+    "reviews": 8,
+    "sort_order": 15,
+    "primary_file": "p1.jpg",
+    "hover_file": "e4.jpg"
+  },
+  {
+    "name": "Tulaale",
+    "slug": "tulaale",
+    "category": "Unisex",
+    "tags": [
+      "Limited Editions",
+      "Unisex"
+    ],
+    "price": 2500,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Limited Edition",
+    "rating": 5,
+    "reviews": 4,
+    "sort_order": 16,
+    "primary_file": "e4.jpg",
+    "hover_file": "man.jpg"
+  },
+  {
+    "name": "KENTE Collection",
+    "slug": "kente-collection",
+    "category": "Collections",
+    "tags": [
+      "Collections"
+    ],
+    "price": 3200,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Gift Set",
+    "rating": 5,
+    "reviews": 7,
+    "sort_order": 17,
+    "primary_file": "p4.jpg",
+    "hover_file": "e1.jpg"
+  },
+  {
+    "name": "Petit Atelier",
+    "slug": "petit-atelier",
+    "category": "Collections",
+    "tags": [
+      "Collections"
+    ],
+    "price": 950,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Miniatures",
+    "rating": 5,
+    "reviews": 11,
+    "sort_order": 18,
+    "primary_file": "e2.jpg",
+    "hover_file": "e3.jpg"
+  },
+  {
+    "name": "A Discovery Of Self",
+    "slug": "a-discovery-of-self",
+    "category": "Collections",
+    "tags": [
+      "Collections"
+    ],
+    "price": 1450,
+    "max_price": 2100,
+    "stock": 1,
+    "active": true,
+    "badge": "Discovery",
+    "rating": 5,
+    "reviews": 29,
+    "sort_order": 19,
+    "primary_file": "p4.jpg",
+    "hover_file": "e3.jpg"
+  },
+  {
+    "name": "Discovery Collection",
+    "slug": "discovery-collection",
+    "category": "Collections",
+    "tags": [
+      "Collections"
+    ],
+    "price": 600,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Sample Set",
+    "rating": 5,
+    "reviews": 18,
+    "sort_order": 21,
+    "primary_file": "e3.jpg",
+    "hover_file": "e2.jpg"
+  },
+  {
+    "name": "Parfum Shea Butter",
+    "slug": "parfum-shea-butter",
+    "category": "Body Care",
+    "tags": [
+      "Body Care"
+    ],
+    "price": 450,
+    "max_price": null,
+    "stock": 1,
+    "active": true,
+    "badge": "Body Care",
+    "rating": 5,
+    "reviews": 10,
+    "sort_order": 22,
+    "primary_file": "e1.jpg",
+    "hover_file": "e4.jpg"
+  }
+]

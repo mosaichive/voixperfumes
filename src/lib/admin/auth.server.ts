@@ -45,3 +45,8 @@ export async function authenticate(email: string, password: string) {
   return { ok: true, error: "" };
 }
 export async function signOut() { sameOrigin(); await (await session()).clear(); return { ok: true }; }
+
+export async function requireAdminWrite() {
+  sameOrigin();
+  if (!(await currentAdmin()).user) throw new Error("Please sign in as Super Admin.");
+}

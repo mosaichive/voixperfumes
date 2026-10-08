@@ -61,7 +61,7 @@ function AdminShell({ email, children }: { email: string; children: ReactNode })
         {panel && <div className="admin-header-popover">{panel === "profile" ? <><strong>Super Admin</strong><small>{email}</small><Link to="/admin/$section" params={{ section: "settings" }}><Settings size={15} />Settings</Link><Link to="/"><ExternalLink size={15} />View website</Link><button onClick={async () => { await logoutAdmin(); await router.invalidate(); }}><LogOut size={15} />Sign out</button></> : <><strong>Recent activity</strong><small>Sample store notifications</small>{data.activity.slice(0, 4).map((text, i) => <p key={i}>{text}</p>)}</>}</div>}
       </div>
     </header>
-    <div className="admin-demo"><span />Demo workspace <span className="admin-demo-note">Sample data · edits saved in this browser only</span></div>
+    <div className="admin-demo"><span />Live products <span className="admin-demo-note">Catalog syncs with storefront · other sections use sample data</span></div>
     {children}<footer className="admin-bottom">VOIX administration<span>Considered in every detail.</span></footer>
     </div>
   </div>;

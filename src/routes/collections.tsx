@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CollectionPage } from "@/components/site/CollectionPage";
-import { byTag } from "@/components/site/catalog";
 
 export const Route = createFileRoute("/collections")({
   head: () => ({
@@ -13,5 +12,5 @@ export const Route = createFileRoute("/collections")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <CollectionPage title="Collections" products={byTag("Collections")} />,
+  component: () => <CollectionPage title="Collections" category="Collections" />,
 });

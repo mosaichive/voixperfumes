@@ -4,7 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { Plus, Search, Star, User, Venus, Mars, X, Loader2 } from "lucide-react";
 import { AnnouncementBar, Navbar, Footer, ChatButton } from "./Chrome";
 import { CollectionCard, EditorialStrip } from "./Collection";
-import { catalog, type Tag } from "./catalog";
+type Tag = "Body Care" | "Collections" | "Limited Editions" | "Men" | "New" | "Unisex" | "Women";
+import { useCatalog } from "@/lib/products/queries";
 import { img } from "./data";
 import heroImg from "@/assets/men-hero.jpg";
 
@@ -45,6 +46,7 @@ const steps: { q: string; key: string; opts: { l: string; icon?: ReactNode; v: s
 ];
 
 export function ScentFinderPage() {
+  const { data: catalog } = useCatalog();
   const [step, setStep] = useState(0);
   const [ans, setAns] = useState<Record<string, string>>({});
   const done = step >= steps.length;
@@ -52,7 +54,7 @@ export function ScentFinderPage() {
     const t = (ans["who"] ?? "Unisex") as Tag;
     const list = catalog.filter((p) => p.tags.includes(t) && !p.tags.includes("Body Care"));
     return (ans["when"] === "special" ? [...list].sort((a, b) => b.min - a.min) : list).slice(0, 3);
-  }, [ans]);
+  }, [ans, catalog]);
   const cur = steps[step];
   return (
     <Shell>
@@ -169,6 +171,7 @@ export function PerfumerPage() {
 const field = "h-12 w-full border border-line bg-paper px-4 text-sm outline-none focus:border-gold";
 
 export function ReviewPage() {
+  const { data: catalog } = useCatalog();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [rating, setRating] = useState(5);

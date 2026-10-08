@@ -1,17 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AnnouncementBar, Navbar, Footer, ChatButton } from "@/components/site/Chrome";
-import { CollectionHero, CollectionGrid, EditorialStrip, type CollectionProduct } from "@/components/site/Collection";
+import { CollectionHero, EditorialStrip } from "@/components/site/Collection";
 import { img } from "@/components/site/data";
 import hero from "@/assets/women-hero.jpg";
-import queen from "@/assets/queen.jpg";
-import empress from "@/assets/empress.jpg";
-import paris from "@/assets/paris.jpg";
 
-const products: CollectionProduct[] = [
-  { name: "Scent of A Queen", category: "Women", badge: "Pour Femme Icon", min: 650, max: 1450, rating: 5, reviews: 21, image: queen, alt: img.e1, soldOut: true, added: 1 },
-  { name: "The Empress", category: "Women", badge: "Pour Femme", min: 1650, rating: 5, reviews: 5, image: empress, alt: img.e2, added: 3 },
-  { name: "Take Me To Paris", category: "Women", badge: "Gourmand Favourite", min: 1650, rating: 5, reviews: 7, image: paris, alt: img.e4, added: 2 },
-];
+
+import { LiveCollectionGrid } from "@/components/site/LiveCollectionGrid";
 
 export const Route = createFileRoute("/women")({
   head: () => ({
@@ -34,7 +28,7 @@ function WomenPage() {
       <Navbar activeParent="Fragrance" />
       <main>
         <CollectionHero title="Women" image={hero} />
-        <CollectionGrid products={products} floor={300} ceil={6550} />
+        <LiveCollectionGrid category="Women" />
         <EditorialStrip images={[{ src: img.e1, grow: 1.1 }, { src: img.e3, grow: 0.9 }, { src: img.e2, grow: 1.2 }, { src: img.e4, grow: 0.9 }, { src: img.man, grow: 1 }]} />
       </main>
       <Footer />
