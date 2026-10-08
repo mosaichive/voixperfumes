@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import { CollectionPage } from "@/components/site/CollectionPage";
+import { catalog, byTag } from "@/components/site/catalog";
 
 export const Route = createFileRoute("/body-care")({
   head: () => ({
@@ -12,5 +13,5 @@ export const Route = createFileRoute("/body-care")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PlaceholderPage title="Body Care" />,
+  component: () => <CollectionPage title="Body Care" products={byTag("Body Care")} />,
 });
