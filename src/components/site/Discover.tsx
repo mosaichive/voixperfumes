@@ -49,9 +49,9 @@ export function ScentFinderPage() {
   const [ans, setAns] = useState<Record<string, string>>({});
   const done = step >= steps.length;
   const picks = useMemo(() => {
-    const t = (ans.who ?? "Unisex") as Tag;
+    const t = (ans["who"] ?? "Unisex") as Tag;
     const list = catalog.filter((p) => p.tags.includes(t) && !p.tags.includes("Body Care"));
-    return (ans.when === "special" ? [...list].sort((a, b) => b.min - a.min) : list).slice(0, 3);
+    return (ans["when"] === "special" ? [...list].sort((a, b) => b.min - a.min) : list).slice(0, 3);
   }, [ans]);
   const cur = steps[step];
   return (
