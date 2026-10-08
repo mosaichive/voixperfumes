@@ -142,7 +142,7 @@ export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { 
     const a = Number(lo) || floor, b = Number(hi) || ceil;
     setRange([Math.min(a, b), Math.max(a, b)]);
   };
-  const reset = () => { setLo(String(floor)); setHi(String(ceil)); setRange([floor, ceil]); setQ(""); setSort("Featured first"); };
+  const reset = () => { setLo(String(floor)); setHi(String(ceil)); setRange([floor, ceil]); setQ(""); setSort("Featured first"); setCat("All"); };
   const onAdd = (p: CollectionProduct) => { setAdded(p.name); setTimeout(() => setAdded(null), 2500); };
 
   const field = "h-12 w-full max-w-[115px] border border-line bg-paper px-3 text-sm outline-none focus:border-gold";
@@ -156,6 +156,16 @@ export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { 
         </div>
         <div className="mt-12 grid gap-12 lg:grid-cols-[19%_1fr] lg:gap-[4%]">
           <aside>
+            {showCategoryFilter && (
+              <div className="mb-10">
+                <h2 className="font-serif text-2xl tracking-[0.2em]">CATEGORY</h2>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {cats.map((c) => (
+                    <button key={c} type="button" aria-pressed={c === cat} onClick={() => setCat(c)} className={`eyebrow border px-3 py-2 !text-[10px] transition-colors ${c === cat ? "border-gold text-gold" : "border-line text-foreground hover:border-gold hover:text-gold"}`}>{c}</button>
+                  ))}
+                </div>
+              </div>
+            )}
             <h2 className="font-serif text-2xl tracking-[0.2em]">PRICE (₵)</h2>
             <form className="mt-6" onSubmit={(e) => { e.preventDefault(); apply(); }}>
               <div className="flex items-center gap-2">
