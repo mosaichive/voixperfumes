@@ -1,3 +1,4 @@
+import { Strip } from "./Chrome";
 import { ProductImages } from "./ProductImages";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -202,13 +203,5 @@ export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { 
 }
 
 export function EditorialStrip({ images }: { images: { src: string; grow: number }[] }) {
-  return (
-    <div className="flex h-[clamp(260px,26vw,380px)] overflow-x-auto border-t-2 border-gold">
-      {images.map((im, i) => (
-        <div key={i} style={{ flexGrow: im.grow }} className="h-full min-w-[40%] basis-0 overflow-hidden sm:min-w-[25%] md:min-w-0">
-          <img src={im.src} alt="VOIX editorial" loading="lazy" className="h-full w-full object-cover" />
-        </div>
-      ))}
-    </div>
-  );
+  return <div className="border-t-2 border-gold"><Strip images={images.map(image => image.src)} expandable h="h-[clamp(220px,26vw,380px)]" /></div>;
 }

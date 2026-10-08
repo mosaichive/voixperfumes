@@ -1,3 +1,4 @@
+import "./scroll-motion.css";
 import "./interaction-motion.css";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
