@@ -68,7 +68,7 @@ function SortMenu({ value, onChange }: { value: Sort; onChange: (s: Sort) => voi
   );
 }
 
-function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: CollectionProduct) => void }) {
+export function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: CollectionProduct) => void }) {
   return (
     <article className="group product-card">
       <div className="relative aspect-[4/5] overflow-hidden bg-porcelain">

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import { ReviewPage } from "@/components/site/Discover";
 
 export const Route = createFileRoute("/reviews")({
   head: () => ({
@@ -12,5 +12,5 @@ export const Route = createFileRoute("/reviews")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PlaceholderPage title="Leave a Review" />,
+  component: ReviewPage,
 });
