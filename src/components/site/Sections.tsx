@@ -115,7 +115,7 @@ function ProductCard({ p }: { p: Product }) {
         <span className={`eyebrow absolute left-4 top-4 border px-2.5 py-1 !text-[9px] ${p.campaign ? "border-cream/50 text-cream" : "border-foreground/40 text-foreground"}`}>{p.label}</span>
         {p.soldOut && <span className="eyebrow absolute right-4 top-4 bg-ink px-2.5 py-1 !text-[9px] text-cream">Sold out</span>}
         {!p.soldOut && (
-          <span className={`eyebrow absolute inset-x-0 bottom-0 bg-ink py-3.5 text-center !text-[10px] text-cream transition-transform duration-500 translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0`}>
+          <span className={`eyebrow absolute inset-x-0 bottom-0 bg-ink py-3.5 text-center !text-[10px] text-cream transition-transform duration-[350ms] ease-[cubic-bezier(.22,.61,.36,1)] translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0`}>
             Add to bag — {p.price.split(" ")[0]}
           </span>
         )}
@@ -214,7 +214,7 @@ const reviews = [
 export function Testimonials() {
   const ref = useRef<HTMLDivElement>(null);
   const [prog, setProg] = useState(0);
-  const scroll = (d: number) => ref.current?.scrollBy({ left: d * 340, behavior: "smooth" });
+  const scroll = (d: number) => ref.current?.scrollBy({ left: d * 340, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return (
     <section className="overflow-hidden bg-ink py-32 text-gold-soft">
       <div className="wrap text-center">

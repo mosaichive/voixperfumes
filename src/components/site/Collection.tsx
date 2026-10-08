@@ -77,9 +77,9 @@ export function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: 
         </a>
         <span className="eyebrow pointer-events-none absolute left-4 top-4 border border-gold px-2.5 py-1 !text-[9px] text-gold group-hover:bg-porcelain/80">{p.badge}</span>
         {p.soldOut ? (
-          <div className={`eyebrow pointer-events-none absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-ink-2 text-cream opacity-0 transition-all duration-[280ms] ${ease} group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>Sold out</div>
+          <div className={`eyebrow pointer-events-none absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-ink-2 text-cream opacity-0 transition-all duration-[350ms] ${ease} group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>Sold out</div>
         ) : (
-          <button type="button" onClick={() => onAdd(p)} className={`eyebrow absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-gold text-ink opacity-0 transition-all duration-[260ms] ${ease} hover:bg-gold-soft focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
+          <button type="button" onClick={() => onAdd(p)} className={`eyebrow absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-gold text-ink opacity-0 transition-all duration-[350ms] ${ease} hover:bg-gold-soft focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
             Add to bag · {cedi(p.min)}
           </button>
         )}

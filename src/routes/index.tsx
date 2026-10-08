@@ -30,7 +30,7 @@ function Index() {
         <ScentFinder />
         <ProductSection />
         <Recognition />
-        <Strip images={stripB} />
+        <Strip images={stripB} speed={50} />
         <Discovery />
         <Testimonials />
         <Mission />

@@ -182,14 +182,36 @@ export function Navbar({ activeParent }: { activeParent?: string } = {}) {
   );
 }
 
-export function Strip({ images, h = "h-[300px] md:h-[340px]", expandable = false }: { images: string[]; h?: string; expandable?: boolean }) {
+export function Strip({ images, h = "h-[300px] md:h-[340px]", expandable = false, speed = 80 }: { images: string[]; h?: string; expandable?: boolean; speed?: number }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  useEffect(() => {
+    const element = track.current;
+    if (!element || expandable) return;
+    const measure = () => element.style.setProperty('--strip-duration', `${element.scrollWidth / 2 / speed}s`);
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(element);
+    const observer = new IntersectionObserver(([entry]) => {
+      element.style.animationPlayState = entry?.isIntersecting ? 'running' : 'paused';
+    });
+    observer.observe(element);
+    return () => { resize.disconnect(); observer.disconnect(); };
+  }, [expandable, speed, images.length]);
   return (
     <div className={`${expandable ? "voix-gallery" : "voix-strip"} ${h}`} aria-label="VOIX editorial gallery">
-      <div className="voix-strip__track">
+      <div ref={track} className="voix-strip__track">
         {(expandable ? [0] : [0, 1]).map(copy => (
           <div className="voix-strip__group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
             {images.map((src, i) => (
-              <div key={i} className="voix-strip__tile">
+              <div key={i} className={`voix-strip__tile ${expanded === i ? "is-expanded" : ""}`}
+                onMouseEnter={expandable ? () => setExpanded(i) : undefined}
+                onMouseLeave={expandable ? () => setExpanded(null) : undefined}
+                role={expandable ? "button" : undefined} tabIndex={expandable ? 0 : undefined}
+                aria-label={expandable ? `Expand editorial image ${i + 1}` : undefined}
+                aria-expanded={expandable ? expanded === i : undefined}
+                onClick={expandable ? () => setExpanded(expanded === i ? null : i) : undefined}
+                onKeyDown={expandable ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setExpanded(expanded === i ? null : i); } if (event.key === "Escape") setExpanded(null); } : undefined}>
                 <img src={src} alt={copy === 0 ? "VOIX editorial" : ""} loading="lazy" />
               </div>
             ))}

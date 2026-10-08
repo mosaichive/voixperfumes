@@ -7,12 +7,12 @@ export function ScrollMotion({ children }: { children: ReactNode }) {
     if (!root.current || !('IntersectionObserver' in window)) return;
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const nodes = Array.from(root.current.querySelectorAll<HTMLElement>('section:not(.voix-hero) h2, section:not(.voix-hero) h3, section:not(.voix-hero) p, section:not(.voix-hero) blockquote, section:not(.voix-hero) .btn, section:not(.voix-hero) article, section:not(.voix-hero) img'))
-      .filter(node => !node.closest('article') || node.matches('article'));
+      .filter(node => (!node.closest('article') || node.matches('article')) && !node.closest('.product-images, .voix-strip, .voix-gallery'));
     if (media.matches) return;
     const observer = new IntersectionObserver(entries => {
       entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
         const node = entry.target as HTMLElement;
-        node.style.setProperty('--reveal-delay', `${Math.min(index % 5, 4) * 90}ms`);
+        node.style.setProperty('--reveal-delay', `${Math.min(index % 5, 4) * 80}ms`);
         node.classList.add('voix-in-view');
         observer.unobserve(node);
       });

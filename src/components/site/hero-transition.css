@@ -62,3 +62,12 @@
 @media (prefers-reduced-motion: reduce) {
   .voix-hero__progress-fill { animation: none; transform: scaleX(1); }
 }
+
+/* Fill and slide advance pause together during deliberate interaction. */
+.voix-hero:focus-within .voix-hero__progress-fill { animation-play-state: paused; }
+.voix-hero__cta { position: relative; isolation: isolate; overflow: hidden; }
+.voix-hero__cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gold); transform: translateY(101%); transition: transform .5s var(--hero-ease); }
+.voix-hero__cta:is(:hover,:focus-visible)::before { transform: none; }
+.voix-hero__cta svg { transition: transform .4s var(--hero-ease); }
+.voix-hero__cta:is(:hover,:focus-visible) svg { transform: translateX(5px); }
+@media (prefers-reduced-motion:reduce) { .voix-hero__cta::before, .voix-hero__cta svg { transition:none; } }
