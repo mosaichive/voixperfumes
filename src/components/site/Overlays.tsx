@@ -2,7 +2,7 @@ import "./overlays.css";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Search, X, Minus, Plus } from "lucide-react";
-import { catalog } from "./catalog";
+import { useCatalog } from "@/lib/products/queries";
 
 /* ---------- tiny shared store: which overlay is open + persisted cart ---------- */
 export type CartItem = { name: string; price: number; image: string; qty: number };
@@ -67,6 +67,7 @@ function SearchOverlay({ open }: { open: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const nav = useNavigate();
+  const { data: catalog } = useCatalog();
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   useModal(open, panel);
