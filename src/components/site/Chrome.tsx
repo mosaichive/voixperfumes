@@ -268,12 +268,12 @@ export function ChatButton() {
 }
 
 export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string } = {}) {
-  const cols = [
-    ["Fragrances", ["For Her", "For Him", "Unisex", "Discovery", "All Collections"]],
-    ["The House", ["Homepage", "Our Story", "The Perfumer", "Our Locations", "Our Gallery"]],
-    ["Client Care", ["Contact Us", "Track Your Order", "Write A Review", "Send Feedback", "FAQs"]],
-    ["Stay Connected", ["Instagram", "Facebook", "Twitter/X", "TikTok"]],
-  ] as const;
+  const cols: [string, [string, string][]][] = [
+    ["Fragrances", [["For Her", "/women"], ["For Him", "/men"], ["Unisex", "/unisex"], ["Discovery", "/collections"], ["All Collections", "/collections"]]],
+    ["The House", [["Homepage", "/"], ["Our Story", "/the-perfumer"], ["The Perfumer", "/the-perfumer"], ["Our Locations", "/contact"], ["Our Gallery", "/"]]],
+    ["Client Care", [["Contact Us", "/contact"], ["Track Your Order", "/track-order"], ["Write A Review", "/reviews"], ["Send Feedback", "/contact"], ["FAQs", "/faqs"]]],
+    ["Stay Connected", [["Instagram", "https://instagram.com"], ["Facebook", "https://facebook.com"], ["Twitter/X", "https://x.com"], ["TikTok", "https://tiktok.com"]]],
+  ];
   const word = `VOIX ${marqueeSeparator} `;
   return (
     <footer className="overflow-hidden bg-ink text-gold-soft">
@@ -291,7 +291,7 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
             <div key={t}>
               <h3 className="eyebrow font-sans text-gold">{t}</h3>
               <ul className="mt-6 space-y-3 text-[13px] font-light">
-                {ls.map((l) => <li key={l}><a href="#" className="transition-colors hover:text-cream">{l}</a></li>)}
+                {ls.map(([l, to]) => <li key={l}>{to.startsWith("http") ? <a href={to} target="_blank" rel="noreferrer" className="transition-colors hover:text-cream">{l}</a> : <Link to={to} className="transition-colors hover:text-cream">{l}</Link>}</li>)}
               </ul>
             </div>
           ))}
@@ -304,7 +304,7 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
         </div>
       </div>
       <div className="wrap flex flex-col justify-between gap-3 border-t border-line-dark py-6 text-[11px] tracking-wider sm:flex-row">
-        <div className="flex gap-6"><a href="#">Privacy Policy</a><a href="#">Terms Of Service</a></div>
+        <div className="flex gap-6"><Link to="/faqs">Privacy Policy</Link><Link to="/faqs">Terms Of Service</Link></div>
         <span>© 2026 VOIX. All rights reserved.</span>
       </div>
     </footer>
