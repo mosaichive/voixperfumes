@@ -1,5 +1,6 @@
 import { Strip } from "./Chrome";
 import { ProductImages } from "./ProductImages";
+import { addToCart } from "./Overlays";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, Star } from "lucide-react";
@@ -144,7 +145,7 @@ export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { 
     setRange([Math.min(a, b), Math.max(a, b)]);
   };
   const reset = () => { setLo(String(floor)); setHi(String(ceil)); setRange([floor, ceil]); setQ(""); setSort("Featured first"); setCat("All"); };
-  const onAdd = (p: CollectionProduct) => { setAdded(p.name); setTimeout(() => setAdded(null), 2500); };
+  const onAdd = (p: CollectionProduct) => { addToCart(p); setAdded(p.name); setTimeout(() => setAdded(null), 2500); };
 
   const field = "h-12 w-full max-w-[115px] border border-line bg-paper px-3 text-sm outline-none focus:border-gold";
 
