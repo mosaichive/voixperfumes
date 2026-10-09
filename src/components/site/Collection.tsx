@@ -1,3 +1,6 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { productPath } from "@/lib/products/model";
+import { useCommerce } from "./StorefrontCommerce";
 import { Strip } from "./Chrome";
 import { ProductImages } from "./ProductImages";
 import type { CSSProperties } from "react";
@@ -5,6 +8,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, Star } from "lucide-react";
 
 export type CollectionProduct = {
+  id: string;
+  slug: string;
+  has_sizes: boolean;
   name: string;
   category: string;
   badge: string;
@@ -70,24 +76,29 @@ function SortMenu({ value, onChange }: { value: Sort; onChange: (s: Sort) => voi
 }
 
 export function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: CollectionProduct) => void }) {
+  const commerce=useCommerce();
+  const navigate=useNavigate();
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function add(){if(p.has_sizes){void navigate({to:productPath(p.slug)});return;}setBusy(true);setError("");try{await commerce.add(p.id);}catch(e){setError(e instanceof Error?e.message:"Could not add to bag.");}finally{setBusy(false);}}
   return (
     <article className="group product-card">
       <div className="relative aspect-[4/5] overflow-hidden bg-porcelain">
-        <a href="#" aria-label={p.name} className="absolute inset-0">
+        <Link to={productPath(p.slug)} aria-label={p.name} className="absolute inset-0">
           <ProductImages image={p.image} alternate={p.alt} name={p.name} contain />
-        </a>
+        </Link>
         <span className="eyebrow pointer-events-none absolute left-4 top-4 border border-gold px-2.5 py-1 !text-[9px] text-gold group-hover:bg-porcelain/80">{p.badge}</span>
         {p.soldOut ? (
           <div className={`eyebrow pointer-events-none absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-ink-2 text-cream opacity-0 transition-all duration-[350ms] ${ease} group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>Sold out</div>
         ) : (
-          <button type="button" onClick={() => onAdd(p)} className={`eyebrow absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-gold text-ink opacity-0 transition-all duration-[350ms] ${ease} hover:bg-gold-soft focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
-            Add to bag · {cedi(p.min)}
+          <button type="button" disabled={busy} onClick={() => void add()} className={`eyebrow absolute inset-x-0 bottom-0 flex h-[70px] translate-y-full items-center justify-center bg-gold text-ink opacity-0 transition-all duration-[350ms] ${ease} hover:bg-gold-soft focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
+            {p.has_sizes ? "Select size" : busy ? "Adding…" : `Add to bag · ${cedi(p.min)}`}
           </button>
         )}
       </div>
       <div className="mt-5 border-t border-line pt-5">
         <div className="flex items-baseline justify-between gap-4">
-          <h3 className="text-[clamp(22px,2vw,30px)] leading-tight"><a href="#">{p.name}</a></h3>
+          <h3 className="text-[clamp(22px,2vw,30px)] leading-tight"><Link to={productPath(p.slug)}>{p.name}</Link></h3>
           <span className="shrink-0 text-[13px] text-muted-foreground">{priceLabel(p)}</span>
         </div>
         <p className="eyebrow mt-1 !text-[10px] text-gold">{p.category}</p>
@@ -98,6 +109,7 @@ export function CollectionCard({ p, onAdd }: { p: CollectionProduct; onAdd: (p: 
           ({p.reviews})
         </div>
       </div>
+      {error&&<p role="alert" className="text-xs py-2">{error}</p>}
     </article>
   );
 }
@@ -128,7 +140,7 @@ export function CollectionGrid({ products, floor, ceil, showCategoryFilter }: { 
   }, [products, range, query, sort, cat]);
 
   // brief fade out → swap → fade in when results change
-  const key = list.map((p) => p.name).join("|");
+  const key = JSON.stringify(list);
   const [shown, setShown] = useState(list);
   const first = useRef(true);
   useEffect(() => {

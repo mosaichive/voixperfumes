@@ -12,6 +12,9 @@ import hero from "@/assets/hero.jpg";
 export const img = { p1, p2, p4, e1, e2, e3, e4, man, founder, hero };
 
 export type Product = {
+  id: string;
+  slug: string;
+  has_sizes: boolean;
   name: string;
   label: string;
   price: string;

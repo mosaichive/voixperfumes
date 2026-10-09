@@ -6,6 +6,7 @@ import {
   imageTypes,
   MAX_IMAGE_BYTES,
   productInput,
+  productPricing,
   type LiveProduct,
   type ProductInput,
 } from "./model";
@@ -21,18 +22,44 @@ export async function listProducts(admin = false): Promise<LiveProduct[]> {
   if (admin && !(await currentAdmin()).user) throw new Error("Please sign in as Super Admin.");
   let query = productDatabase(admin)
     .from("products")
-    .select("*")
+    .select("*, images:product_images(*), variants:product_variants(*)")
     .is("archived_at", null)
     .order("sort_order")
     .order("created_at");
   if (!admin) query = query.eq("active", true);
   const { data, error } = await query;
   if (error) throw new Error("Products could not be loaded. Please try again.");
-  return data as LiveProduct[];
+  return (data ?? []).map(normalizeProduct);
+}
+export function normalizeProduct(row: LiveProduct): LiveProduct {
+  const product = {
+    ...row,
+    images: (row.images ?? []).sort((a, b) => a.sort_order - b.sort_order),
+    variants: (row.variants ?? [])
+      .filter((v) => !(v as typeof v & { archived_at?: string }).archived_at)
+      .sort((a, b) => a.sort_order - b.sort_order),
+  };
+  return { ...product, ...productPricing(product) };
+}
+export async function findProduct(slug: string) {
+  setResponseHeader("Cache-Control", "no-store");
+  const { data, error } = await productDatabase()
+    .from("products")
+    .select("*, images:product_images(*), variants:product_variants(*)")
+    .eq("slug", slug)
+    .eq("active", true)
+    .is("archived_at", null)
+    .maybeSingle();
+  if (error) throw new Error("Product could not be loaded.");
+  return data ? normalizeProduct(data as LiveProduct) : null;
 }
 const bucket = "product-images";
-const safePath = /^[0-9a-f-]{36}\/(primary|hover)-[0-9a-f-]{36}\.(jpg|png|webp)$/;
-export async function prepareImage(id: string, slot: "primary" | "hover", type: string) {
+const safePath = /^[0-9a-f-]{36}\/(primary|hover|gallery)-[0-9a-f-]{36}\.(jpg|png|webp)$/;
+export async function prepareImage(
+  id: string,
+  slot: "primary" | "hover" | "gallery",
+  type: string,
+) {
   await requireAdminWrite();
   if (!(imageTypes as readonly string[]).includes(type))
     throw new Error("Choose a JPG, PNG, or WEBP image.");
@@ -53,13 +80,13 @@ export function imageSignature(bytes: Uint8Array, type: string) {
     Buffer.from(bytes.slice(8, 12)).toString() === "WEBP"
   );
 }
-async function verifyImage(url: string, id: string, slot: "primary" | "hover") {
+async function verifyImage(url: string, id: string, slot: "primary" | "hover" | "gallery") {
   const storage = productDatabase(true).storage.from(bucket);
   const prefix = storage.getPublicUrl("").data.publicUrl;
   if (!url.startsWith(prefix)) throw new Error(`${slot} image must be uploaded to VOIX storage.`);
   const path = url.slice(prefix.length);
   // Migrated image objects also use generated per-product keys.
-  if (!safePath.test(path) || !path.startsWith(`${id}/${slot}-`))
+  if (!safePath.test(path) || !path.startsWith(`${id}/`))
     throw new Error(`Invalid ${slot} image path.`);
   const { data, error } = await storage.download(path);
   if (error || !data || data.size <= 0 || data.size > MAX_IMAGE_BYTES)
@@ -90,26 +117,34 @@ export async function saveProduct(input: ProductInput, existingUpdatedAt?: strin
     throw new Error(
       "This product changed in another session. Close the form and refresh before editing.",
     );
-  if (product.primary_image_url !== existing?.primary_image_url)
-    await verifyImage(product.primary_image_url, product.id, "primary");
-  if (product.hover_image_url && product.hover_image_url !== existing?.hover_image_url)
-    await verifyImage(product.hover_image_url, product.id, "hover");
-  const result = existing
-    ? await db
-        .from("products")
-        .update(product)
-        .eq("id", product.id)
-        .eq("updated_at", existingUpdatedAt!)
-        .select()
-        .single()
-    : await db.from("products").insert(product).select().single();
-  if (result.error)
+  if (!product.images.length) throw new Error("Choose a primary product image.");
+  const { data: savedImages, error: imageError } = await db
+    .from("product_images")
+    .select("image_url")
+    .eq("product_id", product.id);
+  if (imageError) throw new Error("Product media could not be checked.");
+  const known = new Set((savedImages ?? []).map((i) => i.image_url));
+  for (const image of product.images)
+    if (!known.has(image.image_url)) await verifyImage(image.image_url, product.id, "gallery");
+  const { error } = await db.rpc("save_product_detail", {
+    payload: product,
+    expected_updated_at: existingUpdatedAt ?? null,
+  });
+  if (error)
     throw new Error(
-      result.error.code === "23505"
-        ? "A product with that slug already exists."
-        : "Product was not saved. Refresh and try again.",
+      error.code === "23505"
+        ? "A product with that slug or media ID already exists."
+        : error.code === "P0001"
+          ? error.message
+          : "Product was not saved. Refresh and try again.",
     );
-  return result.data as LiveProduct;
+  const { data: saved, error: savedError } = await db
+    .from("products")
+    .select("*, images:product_images(*), variants:product_variants(*)")
+    .eq("id", product.id)
+    .single();
+  if (savedError) throw new Error("Product saved. Refresh the catalog to view it.");
+  return normalizeProduct(saved as LiveProduct);
 }
 export async function changeProduct(id: string, action: "activate" | "deactivate" | "archive") {
   await requireAdminWrite();
@@ -129,17 +164,8 @@ export async function changeProduct(id: string, action: "activate" | "deactivate
 }
 export async function cleanupImages(paths: string[]) {
   await requireAdminWrite();
-  const db = productDatabase(true);
-  for (const path of paths) {
-    if (!safePath.test(path)) throw new Error("Invalid image path.");
-    const url = db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-    const { data, error } = await db
-      .from("products")
-      .select("id")
-      .or(`primary_image_url.eq.${url},hover_image_url.eq.${url}`)
-      .limit(1);
-    // Keep objects whenever their safety cannot be established, including archived products.
-    if (!error && data?.length === 0) await db.storage.from(bucket).remove([path]);
-  }
+  for (const path of paths) if (!safePath.test(path)) throw new Error("Invalid image path.");
+  // Retain upload objects on ambiguous save failures: another request may be committing them.
+  // Media removal changes gallery records, never historical storage URLs.
   return { ok: true };
 }

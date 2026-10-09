@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   current: vi.fn(),
   client: vi.fn(),
   header: vi.fn(),
+  rpc: vi.fn(),
 }));
 vi.mock("../admin/auth.server", () => ({
   requireAdminWrite: mocks.write,
@@ -19,12 +20,12 @@ import {
   prepareImage,
   saveProduct,
 } from "./store.server";
-import type { ProductInput } from "./model";
+import { productInput, type ProductInput } from "./model";
 const id = "00000000-0000-4000-8000-000000000001";
 const base = "https://example.supabase.co/storage/v1/object/public/product-images/";
 const primary = `${id}/primary-${id}.jpg`;
 const hover = `${id}/hover-${id}.png`;
-const product: ProductInput = {
+const product: ProductInput = productInput.parse({
   id,
   name: "Test",
   slug: "test",
@@ -40,7 +41,25 @@ const product: ProductInput = {
   rating: 0,
   reviews: 0,
   sort_order: 1,
-};
+  images: [
+    {
+      id,
+      image_url: base + primary,
+      sort_order: 0,
+      is_primary: true,
+      is_hover: false,
+      alt_text: "",
+    },
+    {
+      id: "00000000-0000-4000-8000-000000000002",
+      image_url: base + hover,
+      sort_order: 1,
+      is_primary: false,
+      is_hover: true,
+      alt_text: "",
+    },
+  ],
+});
 let chain: Record<string, ReturnType<typeof vi.fn>>;
 let storage: {
   createSignedUploadUrl: ReturnType<typeof vi.fn>;
@@ -85,7 +104,15 @@ beforeEach(() => {
     ),
     remove: vi.fn().mockResolvedValue({ error: null }),
   };
-  mocks.client.mockReturnValue({ from: () => chain, storage: { from: () => storage } });
+  mocks.rpc.mockResolvedValue({ error: null });
+  mocks.client.mockReturnValue({
+    from: (table: string) =>
+      table === "product_images"
+        ? { select: () => ({ eq: async () => ({ data: [], error: null }) }) }
+        : chain,
+    rpc: mocks.rpc,
+    storage: { from: () => storage },
+  });
 });
 describe("product server authorization and writes", () => {
   it("rejects unauthenticated mutations and uploads before touching the database", async () => {
@@ -112,19 +139,28 @@ describe("product server authorization and writes", () => {
     await expect(saveProduct(product)).resolves.toEqual(product);
     expect(storage.download).toHaveBeenCalledWith(primary);
     expect(storage.download).toHaveBeenCalledWith(hover);
-    expect(chain["insert"]).toHaveBeenCalledWith(product);
+    expect(mocks.rpc).toHaveBeenCalledWith("save_product_detail", {
+      payload: product,
+      expected_updated_at: null,
+    });
   });
   it("does not persist a product when its alternate upload is broken", async () => {
     storage.download.mockResolvedValueOnce({ data: null, error: { message: "missing" } });
     await expect(saveProduct(product)).rejects.toThrow("verification");
-    expect(chain["insert"]).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
   it("rejects external URLs and path traversal", async () => {
     await expect(
-      saveProduct({ ...product, primary_image_url: "https://other.example/test.jpg" }),
+      saveProduct({
+        ...product,
+        images: [{ ...product.images[0]!, image_url: "https://other.example/test.jpg" }],
+      }),
     ).rejects.toThrow("VOIX storage");
     await expect(
-      saveProduct({ ...product, primary_image_url: base + "../image.jpg" }),
+      saveProduct({
+        ...product,
+        images: [{ ...product.images[0]!, image_url: base + "../image.jpg" }],
+      }),
     ).rejects.toThrow("path");
     expect(storage.download).not.toHaveBeenCalled();
   });
@@ -140,9 +176,11 @@ describe("product server authorization and writes", () => {
     });
     await expect(saveProduct(product, "version0")).rejects.toThrow("another session");
     await saveProduct(product, "version1");
-    expect(chain["update"]).toHaveBeenCalledWith(product);
+    expect(mocks.rpc).toHaveBeenCalledWith("save_product_detail", {
+      payload: product,
+      expected_updated_at: "version1",
+    });
     expect(storage.download).toHaveBeenCalledTimes(2);
-    expect(chain["eq"]).toHaveBeenCalledWith("updated_at", "version1");
   });
   it("archives without deleting the record", async () => {
     await changeProduct(id, "archive");

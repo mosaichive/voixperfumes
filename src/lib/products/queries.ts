@@ -15,6 +15,8 @@ export function useProducts(admin = false) {
 export function toCollectionProduct(p: LiveProduct) {
   return {
     id: p.id,
+    slug: p.slug,
+    has_sizes: p.has_sizes,
     name: p.name,
     category: p.tags.join(" · "),
     tags: p.tags,

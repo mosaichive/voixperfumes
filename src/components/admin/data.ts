@@ -1,7 +1,8 @@
+import type { OrderLine } from "@/lib/products/cart";
 export const money = (value: number) => `₵${value.toLocaleString("en-GH", { maximumFractionDigits: 0 })}`;
 export const categories = ["Men", "Women", "Unisex", "Limited Editions", "Collections", "Body Care"];
 export type Product = { id: string; name: string; category: string; price: number; stock: number; active: boolean; image: string; sales: number; revenue: number };
-export type Order = { id: string; customer: string; email: string; total: number; status: string; date: string; image: string };
+export type Order = { items?: OrderLine[]; id: string; customer: string; email: string; total: number; status: string; date: string; image: string };
 export const seedProducts: Product[] = [];
 export const seedOrders: Order[] = [];
 export const seedCustomers: { id: string; name: string; email: string; orders: number; spent: number; date: string; status: string }[] = [];

@@ -1,6 +1,8 @@
+import { productPath } from "@/lib/products/model";
+import { useCommerce } from "./StorefrontCommerce";
 import { useProducts } from "@/lib/products/queries";
 import { ProductImages } from "./ProductImages";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import "./scent-finder.css";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, ArrowLeft, Star } from "lucide-react";
@@ -108,23 +110,28 @@ function Stars({ r, n }: { r: number; n: number }) {
 }
 
 function ProductCard({ p }: { p: Product }) {
+  const commerce=useCommerce();
+  const navigate=useNavigate();
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function add(){setBusy(true);setError("");try{await commerce.add(p.id);}catch(e){setError(e instanceof Error?e.message:"Could not add to bag.");}finally{setBusy(false);}}
   return (
     <article className="group product-card">
-      <a href="#" className={`relative block aspect-[4/5] overflow-hidden ${p.campaign ? "bg-ink" : "bg-paper"}`}>
-        <ProductImages image={p.image} alternate={p.alternate} name={p.name} />
+      <div className={`relative block aspect-[4/5] overflow-hidden ${p.campaign ? "bg-ink" : "bg-paper"}`}>
+        <Link to={productPath(p.slug)} aria-label={p.name} className="absolute inset-0"><ProductImages image={p.image} alternate={p.alternate} name={p.name} /></Link>
         <span className={`eyebrow absolute left-4 top-4 border px-2.5 py-1 !text-[9px] ${p.campaign ? "border-cream/50 text-cream" : "border-foreground/40 text-foreground"}`}>{p.label}</span>
         {p.soldOut && <span className="eyebrow absolute right-4 top-4 bg-ink px-2.5 py-1 !text-[9px] text-cream">Sold out</span>}
         {!p.soldOut && (
-          <span className={`eyebrow absolute inset-x-0 bottom-0 bg-ink py-3.5 text-center !text-[10px] text-cream transition-transform duration-[350ms] ease-[cubic-bezier(.22,.61,.36,1)] translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0`}>
-            Add to bag — {p.price.split(" ")[0]}
-          </span>
+          <button disabled={busy} onClick={()=>{if(p.has_sizes)void navigate({to:productPath(p.slug)});else void add();}} className={`eyebrow absolute inset-x-0 bottom-0 bg-ink py-3.5 text-center !text-[10px] text-cream transition-transform duration-[350ms] ease-[cubic-bezier(.22,.61,.36,1)] translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0`}>
+            {p.has_sizes ? "Select size" : busy ? "Adding…" : `Add to bag — ${p.price.split(" ")[0]}`}
+          </button>
         )}
-      </a>
+      </div>
       <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-lg">{p.name}</h3>
+        <h3 className="text-lg"><Link to={productPath(p.slug)}>{p.name}</Link></h3>
         <span className="text-[13px] text-muted-foreground">{p.price}</span>
       </div>
-      <Stars r={p.rating} n={p.reviews} />
+      <Stars r={p.rating} n={p.reviews} />{error&&<p role="alert" className="text-xs">{error}</p>}
     </article>
   );
 }
@@ -132,7 +139,7 @@ function ProductCard({ p }: { p: Product }) {
 export function ProductSection() {
   const query = useProducts();
   const featured = ["deeper-than-words", "the-vatican", "the-apex", "a-discovery-of-self", "scent-of-a-queen", "bad-influence"];
-  const products: Product[] = (query.data ?? []).filter(p => featured.includes(p.slug)).sort((a,b) => featured.indexOf(a.slug) - featured.indexOf(b.slug)).map(p => ({ name: p.name, label: p.badge || p.name, price: `₵${p.price.toLocaleString()}${p.max_price ? ` – ₵${p.max_price.toLocaleString()}` : ""}`, rating: p.rating, reviews: p.reviews, image: p.primary_image_url, alternate: p.hover_image_url ?? "", soldOut: p.stock === 0 }));
+  const products: Product[] = (query.data ?? []).filter(p => featured.includes(p.slug)).sort((a,b) => featured.indexOf(a.slug) - featured.indexOf(b.slug)).map(p => ({ id:p.id, slug:p.slug, has_sizes:p.has_sizes, name: p.name, label: p.badge || p.name, price: `₵${p.price.toLocaleString()}${p.max_price ? ` – ₵${p.max_price.toLocaleString()}` : ""}`, rating: p.rating, reviews: p.reviews, image: p.primary_image_url, alternate: p.hover_image_url ?? "", soldOut: p.stock === 0 }));
   return (
     <section className="bg-[#f3ecdd] pb-28 pt-28"><div className="wrap">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">

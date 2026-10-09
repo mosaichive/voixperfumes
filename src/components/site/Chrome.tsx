@@ -1,3 +1,4 @@
+import { useCommerce } from "./StorefrontCommerce";
 import "./scroll-motion.css";
 import "./interaction-motion.css";
 import type { CSSProperties } from "react";
@@ -107,6 +108,7 @@ function Dropdown({ item, open, active, onOpen, onClose }: { item: NavItem; open
 }
 
 export function Navbar({ activeParent }: { activeParent?: string } = {}) {
+  const commerce=useCommerce();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
@@ -140,12 +142,12 @@ export function Navbar({ activeParent }: { activeParent?: string } = {}) {
             ),
           )}
           <div className="ml-4 flex items-center gap-6">
-            <button aria-label="Search" className="transition-colors duration-[250ms] hover:text-gold"><Search className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
-            <button aria-label="Shopping bag" className="transition-colors duration-[250ms] hover:text-gold"><ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
+            <button onClick={commerce.openSearch} aria-label="Search" className="transition-colors duration-[250ms] hover:text-gold"><Search className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
+            <button onClick={commerce.openBag} aria-label="Shopping bag" className="transition-colors duration-[250ms] hover:text-gold"><ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
           </div>
         </nav>
         <div className="flex items-center gap-5 lg:hidden">
-          <button aria-label="Shopping bag"><ShoppingBag className="h-4 w-4" strokeWidth={1.2} /></button>
+          <button onClick={commerce.openBag} aria-label="Shopping bag"><ShoppingBag className="h-4 w-4" strokeWidth={1.2} /></button>
           <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" strokeWidth={1.2} /> : <Menu className="h-5 w-5" strokeWidth={1.2} />}</button>
         </div>
       </div>

@@ -23,7 +23,7 @@ export const prepareProductImage = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
       id: z.string().uuid(),
-      slot: z.enum(["primary", "hover"]),
+      slot: z.enum(["primary", "hover", "gallery"]),
       type: z.enum(imageTypes),
     }),
   )
@@ -31,5 +31,26 @@ export const prepareProductImage = createServerFn({ method: "POST" })
     (await import("./store.server")).prepareImage(data.id, data.slot, data.type),
   );
 export const removeUnusedImages = createServerFn({ method: "POST" })
-  .inputValidator(z.array(z.string().max(160)).max(2))
+  .inputValidator(z.array(z.string().max(160)).max(50))
   .handler(async ({ data }) => (await import("./store.server")).cleanupImages(data));
+
+export const getProduct = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ slug: z.string().min(1).max(180) }))
+  .handler(async ({ data }) => (await import("./store.server")).findProduct(data.slug));
+
+export const quoteCart = createServerFn({ method: "POST" })
+  .inputValidator(
+    z
+      .array(
+        z.object({
+          product_id: z.string().uuid(),
+          variant_id: z.string().uuid().nullable(),
+          quantity: z.number().int().min(1).max(1000000),
+        }),
+      )
+      .max(100),
+  )
+  .handler(async ({ data }) => {
+    const products = await (await import("./store.server")).listProducts();
+    return (await import("./cart")).resolveCart(products, data);
+  });

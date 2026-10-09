@@ -7,11 +7,11 @@ import {
   visibleProducts,
   type LiveProduct,
 } from "./model";
-const product: LiveProduct = {
+const input = {
   id: "00000000-0000-4000-8000-000000000001",
   name: "VOIX",
   slug: "voix",
-  category: "Men",
+  category: "Men" as const,
   tags: ["Men", "Limited Editions"],
   price: 500,
   max_price: null,
@@ -23,6 +23,12 @@ const product: LiveProduct = {
   rating: 5,
   reviews: 2,
   sort_order: 1,
+  created_at: "",
+  updated_at: "",
+  archived_at: null,
+};
+const product: LiveProduct = {
+  ...productInput.parse(input),
   created_at: "",
   updated_at: "",
   archived_at: null,
