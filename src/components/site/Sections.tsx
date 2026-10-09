@@ -160,20 +160,20 @@ export function ProductSection() {
 }
 
 export function Recognition() {
-  const awards = [
-    ["2023", "Best Niche Fragrance", "Ghana Beauty Awards"],
-    ["2023", "Fragrance Innovation Brand", "Africa Luxury Awards"],
-    ["2024", "Best Perfume Brand of the Year", "Global Brands Magazine"],
-    ["2024", "Manufacturer of the Year", "Ghana Manufacturing Awards"],
+  const impressions = [
+    ["FRESHNESS", "The stillness of water", "A quiet moment. A clear beginning. A fresh perspective."],
+    ["MOVEMENT", "A scent that unfolds", "Discover the changing character of fragrance as you wear it."],
+    ["DEPTH", "Beneath the surface", "Explore the layers that give a fragrance its individual character."],
+    ["MEMORY", "An impression that stays", "Find a scent that becomes part of your own story."],
   ];
   return (
     <section className="bg-ink py-32 text-gold-soft">
       <div className="wrap text-center">
-        <p className="eyebrow text-gold">Recognition</p>
-        <h2 className="mx-auto mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.08] text-cream">From Accra, acclaimed across<br className="hidden sm:block" /> continents.</h2>
-        <p className="mx-auto mt-6 max-w-lg text-sm font-light leading-relaxed text-gold-soft/80">Honoured by juries across Africa and beyond for craft, innovation and an uncompromising standard of perfumery.</p>
+        <p className="eyebrow text-gold">The language of scent</p>
+        <h2 className="mx-auto mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.08] text-cream">Like water, fragrance<br className="hidden sm:block" /> moves us.</h2>
+        <p className="mx-auto mt-6 max-w-lg text-sm font-light leading-relaxed text-gold-soft/80">Water offers a way to think about scent: freshness at the surface, depth beneath it, and a movement that is always personal. Explore a different side of VOIX.</p>
         <div className="mx-auto mt-16 grid max-w-4xl border-l border-t border-line-dark sm:grid-cols-2">
-          {awards.map(([y, t, o]) => (
+          {impressions.map(([y, t, o]) => (
             <div key={t} className="border-b border-r border-line-dark px-8 py-10 text-left">
               <span className="eyebrow text-gold">{y}</span>
               <h3 className="mt-3 text-2xl text-cream">{t}</h3>
@@ -295,37 +295,13 @@ export function Heritage() {
 export function Perfumer() {
   return (
     <section className="wrap grid items-center gap-16 py-32 lg:grid-cols-2">
-      <img src={img.founder} alt="Yusif Meizongo Jr., founder and perfumer" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+      <img src={img.founder} alt="Maxwell Arthur Jr., founder and perfumer" loading="lazy" className="aspect-[4/5] w-full object-cover" />
       <div className="max-w-lg">
         <p className="eyebrow text-gold">The Perfumer</p>
-        <h2 className="mt-5 text-[clamp(36px,4vw,56px)] leading-none">Yusif Meizongo Jr.</h2>
+        <h2 className="mt-5 text-[clamp(36px,4vw,56px)] leading-none">Maxwell Arthur Jr.</h2>
         <blockquote className="mt-8 border-l border-gold pl-6 font-serif text-2xl italic leading-snug">“I began VOIX from the trunk of my car. The dream was always larger than the road I was driving.”</blockquote>
-        <p className="mt-8 text-sm font-light leading-relaxed text-muted-foreground">Founder and in-house perfumer, Yusif composes every VOIX fragrance himself. Self-taught and relentlessly exacting, he has been recognised as one of Africa’s most influential creative entrepreneurs, with awards for innovation, manufacturing and brand excellence.</p>
+        <p className="mt-8 text-sm font-light leading-relaxed text-muted-foreground">Founder and in-house perfumer, Maxwell composes every VOIX fragrance himself. Self-taught and relentlessly exacting, he has been recognised as one of Africa’s most influential creative entrepreneurs, with awards for innovation, manufacturing and brand excellence.</p>
         <a href="#" className="btn btn-outline-dark mt-10">Meet the perfumer <ArrowRight className="h-3 w-3" /></a>
-      </div>
-    </section>
-  );
-}
-
-export function Foundation() {
-  const stats = [["30+", "Children supported through education"], ["5", "Clean water projects delivered"], ["10", "Communities reached across Ghana"], ["∞", "Commitment to giving back"], ["1", "Purpose behind every bottle"]];
-  return (
-    <section className="border-t border-line">
-      <div className="wrap grid gap-16 py-32 lg:grid-cols-[45%_1fr]">
-        <div>
-          <p className="eyebrow text-gold">Beyond the bottle</p>
-          <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.06]">The Home of Humanity<br />Foundation.</h2>
-          <p className="mt-6 max-w-md text-sm font-light leading-relaxed text-muted-foreground">A portion of every purchase supports the Home of Humanity Foundation, funding education, clean water and care for children and communities across Ghana.</p>
-          <a href="#" className="btn btn-outline-dark mt-10">More on our purpose</a>
-        </div>
-        <div className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-3">
-          {stats.map(([n, l]) => (
-            <div key={l} className="border-t border-line pt-5">
-              <div className="font-serif text-6xl font-light">{n}</div>
-              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{l}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

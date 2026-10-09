@@ -115,12 +115,12 @@ export function PerfumerPage() {
         <div className="wrap py-24 text-center">
           <p className="eyebrow text-gold">Meet the Perfumer</p>
           <h1 className="d-rise mt-4 text-[clamp(44px,5vw,76px)] leading-none">The Heart Behind VOIX</h1>
-          <p className="mt-5 font-serif text-2xl text-gold">Yusif Meizongo Jr.</p>
-          <p className="mx-auto mt-6 max-w-xl text-sm font-light leading-relaxed text-muted-foreground">Founder and in-house perfumer, Yusif composes every VOIX fragrance himself, blending in small batches in Accra.</p>
+          <p className="mt-5 font-serif text-2xl text-gold">Maxwell Arthur Jr.</p>
+          <p className="mx-auto mt-6 max-w-xl text-sm font-light leading-relaxed text-muted-foreground">Founder and in-house perfumer, Maxwell composes every VOIX fragrance himself, blending in small batches in Accra.</p>
         </div>
       </section>
       <Split image={img.founder} eyebrow="Biography" title="From the road to the atelier">
-        <p>Before perfume, there was the road. Yusif’s fascination with scent grew into a craft he pursued with relentless discipline, studying the art from first principles.</p>
+        <p>Before perfume, there was the road. Maxwell’s fascination with scent grew into a craft he pursued with relentless discipline, studying the art from first principles.</p>
         <p>Today every VOIX composition passes through his hands, from first accord to final bottle.</p>
       </Split>
       <section className="bg-ink"><blockquote className="wrap py-24 text-center font-serif text-[clamp(28px,3.2vw,46px)] font-light italic leading-snug text-cream">“The dream was always larger than the road I was driving.”</blockquote></section>
@@ -151,7 +151,7 @@ export function PerfumerPage() {
         </div>
       </section>
       <Split dark image={img.e1} eyebrow="Mentors & Influences" title="Learning from the masters">
-        <p>Yusif credits master perfumers across three continents for shaping his eye for structure, balance and restraint.</p>
+        <p>Maxwell credits master perfumers across three continents for shaping his eye for structure, balance and restraint.</p>
       </Split>
       <Split image={img.e2} flip eyebrow="Philosophy" title="Intention in every drop">
         <p>Fewer, finer ingredients. Small batches. No shortcuts. Each fragrance is built to be remembered.</p>
@@ -160,7 +160,7 @@ export function PerfumerPage() {
         <p>A portion of every VOIX purchase supports education and creative opportunity for young people in Ghana.</p>
       </Split>
       <Split eyebrow="A Word from the Founder" title="Thank you for wearing our story.">
-        <p>“Every bottle carries a piece of Accra. When you wear VOIX, you carry it with you.” — Yusif Meizongo Jr.</p>
+        <p>“Every bottle carries a piece of Accra. When you wear VOIX, you carry it with you.” — Maxwell Arthur Jr.</p>
       </Split>
       <section className="bg-ink"><div className="wrap py-20 text-center"><h2 className="text-[clamp(32px,3.4vw,50px)] text-cream">Explore the collection</h2><Link to="/shop" className="btn btn-gold mt-8">Shop all fragrance</Link></div></section>
     </Shell>
@@ -266,7 +266,7 @@ export function TrackOrderPage() {
 
 /* ---------------- FAQs ---------------- */
 const faqs: [string, [string, string][]][] = [
-  ["About VOIX", [["Who is behind VOIX?", "VOIX was founded by perfumer Yusif Meizongo Jr., who composes every fragrance in-house."], ["Where are your perfumes made?", "Every VOIX fragrance is hand-blended in small batches in Accra, Ghana."]]],
+  ["About VOIX", [["Who is behind VOIX?", "VOIX was founded by perfumer Maxwell Arthur Jr., who composes every fragrance in-house."], ["Where are your perfumes made?", "Every VOIX fragrance is hand-blended in small batches in Accra, Ghana."]]],
   ["Orders & Payments", [["Which payment methods do you accept?", "We accept major cards and mobile money at checkout."], ["Can I change my order?", "Contact us as soon as possible and we’ll do our best before it ships."]]],
   ["Shipping & Delivery", [["Do you ship worldwide?", "Yes, we ship to most countries. Delivery times vary by destination."], ["How long does delivery take?", "Orders within Accra usually arrive in 1–3 days; international orders take longer."]]],
   ["Returns & Refunds", [["Can I return a fragrance?", "Unopened items can be returned within 14 days. Contact us to arrange it."]]],
