@@ -143,11 +143,11 @@ export function Navbar({ activeParent }: { activeParent?: string } = {}) {
           )}
           <div className="ml-4 flex items-center gap-6">
             <button onClick={commerce.openSearch} aria-label="Search" className="transition-colors duration-[250ms] hover:text-gold"><Search className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
-            <button onClick={commerce.openBag} aria-label="Shopping bag" className="transition-colors duration-[250ms] hover:text-gold"><ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.2} /></button>
+            <button onClick={commerce.openBag} aria-label={`Shopping bag, ${commerce.count} items`} className="relative transition-colors duration-[250ms] hover:text-gold"><ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.2} />{commerce.count > 0 && <span key={commerce.count} className="d-badge absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] leading-none text-ink">{commerce.count}</span>}</button>
           </div>
         </nav>
         <div className="flex items-center gap-5 lg:hidden">
-          <button onClick={commerce.openBag} aria-label="Shopping bag"><ShoppingBag className="h-4 w-4" strokeWidth={1.2} /></button>
+          <button onClick={commerce.openBag} aria-label={`Shopping bag, ${commerce.count} items`} className="relative"><ShoppingBag className="h-4 w-4" strokeWidth={1.2} />{commerce.count > 0 && <span key={commerce.count} className="d-badge absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[9px] leading-none text-ink">{commerce.count}</span>}</button>
           <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X className="h-5 w-5" strokeWidth={1.2} /> : <Menu className="h-5 w-5" strokeWidth={1.2} />}</button>
         </div>
       </div>

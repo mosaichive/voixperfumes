@@ -199,7 +199,7 @@ export function Overlays(p: Props) {
                             <button
                               type="button"
                               aria-label={`Decrease ${i.name} ${i.size_label}`}
-                              disabled={p.busy || i.quantity <= 1}
+                              disabled={p.busy}
                               onClick={() => void p.changeQuantity(i, i.quantity - 1)}
                               className="px-2 py-1 disabled:opacity-40"
                             >
@@ -234,8 +234,8 @@ export function Overlays(p: Props) {
                     <span>Subtotal</span>
                     <span>{cedi(p.lines.reduce((n, i) => n + i.quantity * i.unit_price, 0))}</span>
                   </div>
-                  <Link to="/shop" onClick={p.closeBag} className="btn btn-gold mt-5 h-12 w-full">
-                    Continue shopping
+                  <Link to="/checkout" onClick={p.closeBag} className="btn btn-gold mt-5 h-12 w-full">
+                    Checkout
                   </Link>
                 </div>
               </>

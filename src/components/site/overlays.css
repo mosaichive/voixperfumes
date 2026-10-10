@@ -80,3 +80,5 @@
     animation: none;
   }
 }
+.d-badge { animation: d-badge 170ms ease-out both; }
+@keyframes d-badge { from { opacity: 0; transform: scale(.7); } }

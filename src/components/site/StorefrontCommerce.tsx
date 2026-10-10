@@ -18,6 +18,8 @@ type Commerce = {
   openBag: () => void;
   openSearch: () => void;
   count: number;
+  lines: CartLine[];
+  ready: boolean;
 };
 const Context = createContext<Commerce | null>(null);
 export function useCommerce() {
@@ -106,7 +108,8 @@ export function StorefrontCommerce({ children }: { children: ReactNode }) {
     }
   }
   async function quantity(item: CartLine, next: number) {
-    if (next < 1 || lock.current) return;
+    if (next < 1) { setItems((c) => c.filter((i) => cartKey(i) !== cartKey(item))); return; }
+    if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -136,6 +139,8 @@ export function StorefrontCommerce({ children }: { children: ReactNode }) {
         },
         openSearch: () => setSearch(true),
         count: items.reduce((n, i) => n + i.quantity, 0),
+        lines,
+        ready: ready && catalog.isSuccess,
       }}
     >
       {children}
