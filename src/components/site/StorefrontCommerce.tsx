@@ -18,12 +18,15 @@ type Commerce = {
   openBag: () => void;
   openSearch: () => void;
   count: number;
+  lines: CartLine[];
+  ready: boolean;
 };
 const Context = createContext<Commerce | null>(null);
+const fallback: Commerce = { add: async () => {}, openBag: () => {}, openSearch: () => {}, count: 0, lines: [], ready: false };
 export function useCommerce() {
   const value = useContext(Context);
-  if (!value) throw new Error("Storefront provider missing");
-  return value;
+  // Pages rendered outside the storefront (admin, error screens) get an inert bag.
+  return value ?? fallback;
 }
 export function StorefrontCommerce({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartSelection[]>([]),
@@ -106,7 +109,8 @@ export function StorefrontCommerce({ children }: { children: ReactNode }) {
     }
   }
   async function quantity(item: CartLine, next: number) {
-    if (next < 1 || lock.current) return;
+    if (next < 1) { setItems((c) => c.filter((i) => cartKey(i) !== cartKey(item))); return; }
+    if (lock.current) return;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -136,6 +140,8 @@ export function StorefrontCommerce({ children }: { children: ReactNode }) {
         },
         openSearch: () => setSearch(true),
         count: items.reduce((n, i) => n + i.quantity, 0),
+        lines,
+        ready: ready && catalog.isSuccess,
       }}
     >
       {children}
