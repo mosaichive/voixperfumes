@@ -1,0 +1,11 @@
+.ck-field { display: block; width: 100%; height: 54px; padding: 0 18px; background: var(--paper); border: 1px solid var(--line); font-size: 14px; outline: none; }
+.ck-field::placeholder { color: var(--muted-foreground); }
+.ck-field:focus { border-color: var(--gold); }
+.ck-fade { animation: ck-fade 160ms ease-out both; }
+@keyframes ck-fade { from { opacity: 0; } }
+.ck-alert { animation: ck-alert 200ms ease-out both; }
+@keyframes ck-alert { from { opacity: 0; transform: translateY(-4px); } }
+.ck-acc { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease-out, opacity 200ms ease-out; }
+.ck-acc.is-open { grid-template-rows: 1fr; opacity: 1; }
+.ck-acc > div { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .ck-fade, .ck-alert { animation: none; } .ck-acc { transition: none; } }
