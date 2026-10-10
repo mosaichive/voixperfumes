@@ -22,10 +22,11 @@ type Commerce = {
   ready: boolean;
 };
 const Context = createContext<Commerce | null>(null);
+const fallback: Commerce = { add: async () => {}, openBag: () => {}, openSearch: () => {}, count: 0, lines: [], ready: false };
 export function useCommerce() {
   const value = useContext(Context);
-  if (!value) throw new Error("Storefront provider missing");
-  return value;
+  // Pages rendered outside the storefront (admin, error screens) get an inert bag.
+  return value ?? fallback;
 }
 export function StorefrontCommerce({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartSelection[]>([]),
