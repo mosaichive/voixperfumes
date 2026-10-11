@@ -14,13 +14,113 @@ export type Database = {
   }
   public: {
     Tables: {
+      product_images: {
+        Row: {
+          alt_text: string
+          created_at: string
+          id: string
+          image_url: string
+          is_hover: boolean
+          is_primary: boolean
+          product_id: string
+          sort_order: number
+        }
+        Insert: {
+          alt_text?: string
+          created_at?: string
+          id?: string
+          image_url: string
+          is_hover?: boolean
+          is_primary?: boolean
+          product_id: string
+          sort_order?: number
+        }
+        Update: {
+          alt_text?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          is_hover?: boolean
+          is_primary?: boolean
+          product_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_variants: {
+        Row: {
+          active: boolean
+          archived_at: string | null
+          badge: string
+          created_at: string
+          id: string
+          price: number
+          product_id: string
+          size_label: string
+          sku: string
+          sort_order: number
+          stock: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          archived_at?: string | null
+          badge?: string
+          created_at?: string
+          id?: string
+          price: number
+          product_id: string
+          size_label: string
+          sku?: string
+          sort_order?: number
+          stock?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          archived_at?: string | null
+          badge?: string
+          created_at?: string
+          id?: string
+          price?: number
+          product_id?: string
+          size_label?: string
+          sku?: string
+          sort_order?: number
+          stock?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           active: boolean
           archived_at: string | null
           badge: string
+          base_notes: string
+          care_instructions: string
           category: string
           created_at: string
+          description: string
+          fragrance_type: string
+          has_sizes: boolean
+          heart_notes: string
           hover_image_url: string | null
           id: string
           max_price: number | null
@@ -29,18 +129,28 @@ export type Database = {
           primary_image_url: string
           rating: number
           reviews: number
+          short_tagline: string
+          show_notes: boolean
+          sku: string
           slug: string
           sort_order: number
           stock: number
           tags: string[]
+          top_notes: string
           updated_at: string
         }
         Insert: {
           active?: boolean
           archived_at?: string | null
           badge?: string
+          base_notes?: string
+          care_instructions?: string
           category: string
           created_at?: string
+          description?: string
+          fragrance_type?: string
+          has_sizes?: boolean
+          heart_notes?: string
           hover_image_url?: string | null
           id?: string
           max_price?: number | null
@@ -49,18 +159,28 @@ export type Database = {
           primary_image_url: string
           rating?: number
           reviews?: number
+          short_tagline?: string
+          show_notes?: boolean
+          sku?: string
           slug: string
           sort_order?: number
           stock?: number
           tags: string[]
+          top_notes?: string
           updated_at?: string
         }
         Update: {
           active?: boolean
           archived_at?: string | null
           badge?: string
+          base_notes?: string
+          care_instructions?: string
           category?: string
           created_at?: string
+          description?: string
+          fragrance_type?: string
+          has_sizes?: boolean
+          heart_notes?: string
           hover_image_url?: string | null
           id?: string
           max_price?: number | null
@@ -69,10 +189,14 @@ export type Database = {
           primary_image_url?: string
           rating?: number
           reviews?: number
+          short_tagline?: string
+          show_notes?: boolean
+          sku?: string
           slug?: string
           sort_order?: number
           stock?: number
           tags?: string[]
+          top_notes?: string
           updated_at?: string
         }
         Relationships: []
@@ -82,7 +206,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      save_product_detail: {
+        Args: { expected_updated_at?: string; payload: Json }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
