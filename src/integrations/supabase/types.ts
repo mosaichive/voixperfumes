@@ -14,7 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          active: boolean
+          archived_at: string | null
+          badge: string
+          category: string
+          created_at: string
+          hover_image_url: string | null
+          id: string
+          max_price: number | null
+          name: string
+          price: number
+          primary_image_url: string
+          rating: number
+          reviews: number
+          slug: string
+          sort_order: number
+          stock: number
+          tags: string[]
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          archived_at?: string | null
+          badge?: string
+          category: string
+          created_at?: string
+          hover_image_url?: string | null
+          id?: string
+          max_price?: number | null
+          name: string
+          price: number
+          primary_image_url: string
+          rating?: number
+          reviews?: number
+          slug: string
+          sort_order?: number
+          stock?: number
+          tags: string[]
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          archived_at?: string | null
+          badge?: string
+          category?: string
+          created_at?: string
+          hover_image_url?: string | null
+          id?: string
+          max_price?: number | null
+          name?: string
+          price?: number
+          primary_image_url?: string
+          rating?: number
+          reviews?: number
+          slug?: string
+          sort_order?: number
+          stock?: number
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
