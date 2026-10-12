@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertCircle, Lock, MapPin, Store, Truck } from "lucide-react";
-import { AnnouncementBar, Navbar, Footer } from "@/components/site/Chrome";
+import { AlertCircle, ChevronDown, Lock, MapPin, Store, Truck } from "lucide-react";
+import { AnnouncementBar, Navbar, Footer, Strip } from "@/components/site/Chrome";
 import { useCommerce, ghs } from "@/components/site/StorefrontCommerce";
 import { cartKey } from "@/lib/products/cart";
 import { quoteCart } from "@/lib/products/api";
-import { useProducts } from "@/lib/products/queries";
+import { stripC } from "@/components/site/data";
 import "@/components/site/checkout.css";
 
 export const Route = createFileRoute("/checkout")({
@@ -23,43 +23,187 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
-const countries = ["Ghana", "Nigeria", "Côte d'Ivoire", "Togo", "Burkina Faso", "South Africa", "Kenya", "United Kingdom", "United States", "Canada", "France", "Germany", "United Arab Emirates", "Other"];
-const ghRegions = ["Ahafo", "Ashanti", "Bono", "Bono East", "Central", "Eastern", "Greater Accra", "North East", "Northern", "Oti", "Savannah", "Upper East", "Upper West", "Volta", "Western", "Western North"];
+const countries = [
+  "Ghana",
+  "Nigeria",
+  "Côte d'Ivoire",
+  "Togo",
+  "Burkina Faso",
+  "South Africa",
+  "Kenya",
+  "United Kingdom",
+  "United States",
+  "Canada",
+  "France",
+  "Germany",
+  "United Arab Emirates",
+  "Other",
+];
+const ghRegions = [
+  "Ahafo",
+  "Ashanti",
+  "Bono",
+  "Bono East",
+  "Central",
+  "Eastern",
+  "Greater Accra",
+  "North East",
+  "Northern",
+  "Oti",
+  "Savannah",
+  "Upper East",
+  "Upper West",
+  "Volta",
+  "Western",
+  "Western North",
+];
 // Real VOIX pickup points. Add more entries here as locations open.
-const pickups = [{ id: "madina", name: "Accra — Madina", address: "Ontario Street, Madina-Accra", phone: "+233 (0) 54 490 9011" }];
+const pickups = [
+  {
+    id: "madina",
+    name: "Accra — Madina",
+    address: "Ontario Street, Madina-Accra",
+    phone: "+233 (0) 54 490 9011",
+  },
+];
 
-type Address = Record<"country" | "first" | "last" | "address" | "apt" | "city" | "region" | "postal" | "phone", string>;
-const blank: Address = { country: "Ghana", first: "", last: "", address: "", apt: "", city: "", region: "", postal: "", phone: "" };
+type Address = Record<
+  "country" | "first" | "last" | "address" | "apt" | "city" | "region" | "postal" | "phone",
+  string
+>;
+const blank: Address = {
+  country: "Ghana",
+  first: "",
+  last: "",
+  address: "",
+  apt: "",
+  city: "",
+  region: "",
+  postal: "",
+  phone: "",
+};
 
 /** One place for the totals so the summary and the button always agree. */
 export function checkoutTotals(subtotal: number, shipping: number | null, discount = 0) {
-  return { subtotal, discount, shipping: shipping ?? 0, total: Math.max(0, subtotal - discount) + (shipping ?? 0) };
+  return {
+    subtotal,
+    discount,
+    shipping: shipping ?? 0,
+    total: Math.max(0, subtotal - discount) + (shipping ?? 0),
+  };
 }
 
 const field = "ck-field";
 
-function AddressFields({ v, set, prefix }: { v: Address; set: (a: Address) => void; prefix: string }) {
+function AddressFields({
+  v,
+  set,
+  prefix,
+}: {
+  v: Address;
+  set: (a: Address) => void;
+  prefix: string;
+}) {
   const [apt, setApt] = useState(!!v.apt);
-  const on = (k: keyof Address) => (e: { target: { value: string } }) => set({ ...v, [k]: e.target.value });
+  const on = (k: keyof Address) => (e: { target: { value: string } }) =>
+    set({ ...v, [k]: e.target.value });
   return (
     <div className="space-y-3">
-      <select aria-label="Country/Region" value={v.country} onChange={(e) => set({ ...v, country: e.target.value, region: "" })} className={field}>{countries.map((c) => <option key={c}>{c}</option>)}</select>
+      <label className="ck-select-label">
+        Country/Region
+        <select
+          aria-label="Country/Region"
+          value={v.country}
+          onChange={(e) => set({ ...v, country: e.target.value, region: "" })}
+          className={field}
+        >
+          {countries.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </label>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input aria-label="First name" placeholder="First name" value={v.first} onChange={on("first")} className={field} />
-        <input aria-label="Last name" placeholder="Last name" value={v.last} onChange={on("last")} className={field} />
+        <input
+          aria-label="First name"
+          placeholder="First name"
+          value={v.first}
+          onChange={on("first")}
+          className={field}
+        />
+        <input
+          aria-label="Last name"
+          placeholder="Last name"
+          value={v.last}
+          onChange={on("last")}
+          className={field}
+        />
       </div>
-      <input aria-label="Address" placeholder="Address" value={v.address} onChange={on("address")} className={field} />
-      {apt ? <input id={`${prefix}-apt`} aria-label="Apartment, suite, etc." placeholder="Apartment, suite, etc." value={v.apt} onChange={on("apt")} className={field} />
-        : <button type="button" onClick={() => setApt(true)} className="text-[13px] text-gold hover:text-foreground">+ Add apartment, suite, etc.</button>}
+      <input
+        aria-label="Address"
+        placeholder="Address"
+        value={v.address}
+        onChange={on("address")}
+        className={field}
+      />
+      {apt ? (
+        <input
+          id={`${prefix}-apt`}
+          aria-label="Apartment, suite, etc."
+          placeholder="Apartment, suite, etc."
+          value={v.apt}
+          onChange={on("apt")}
+          className={field}
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setApt(true)}
+          className="text-[13px] text-gold hover:text-foreground"
+        >
+          + Add apartment, suite, etc.
+        </button>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <input aria-label="City" placeholder="City" value={v.city} onChange={on("city")} className={field} />
-        {v.country === "Ghana"
-          ? <select aria-label="Region" value={v.region} onChange={on("region")} className={field}><option value="">Region</option>{ghRegions.map((r) => <option key={r}>{r}</option>)}</select>
-          : <input aria-label="Region" placeholder="Region / State" value={v.region} onChange={on("region")} className={field} />}
+        <input
+          aria-label="City"
+          placeholder="City"
+          value={v.city}
+          onChange={on("city")}
+          className={field}
+        />
+        {v.country === "Ghana" ? (
+          <select aria-label="Region" value={v.region} onChange={on("region")} className={field}>
+            <option value="">Select a region</option>
+            {ghRegions.map((r) => (
+              <option key={r}>{r}</option>
+            ))}
+          </select>
+        ) : (
+          <input
+            aria-label="Region"
+            placeholder="Region / State"
+            value={v.region}
+            onChange={on("region")}
+            className={field}
+          />
+        )}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <input aria-label="Postal code (optional)" placeholder="Postal code (optional)" value={v.postal} onChange={on("postal")} className={field} />
-        <input aria-label="Phone" type="tel" placeholder="Phone" value={v.phone} onChange={on("phone")} className={field} />
+        <input
+          aria-label="Postal code (optional)"
+          placeholder="Postal code (optional)"
+          value={v.postal}
+          onChange={on("postal")}
+          className={field}
+        />
+        <input
+          aria-label="Phone"
+          type="tel"
+          placeholder="Phone"
+          value={v.phone}
+          onChange={on("phone")}
+          className={field}
+        />
       </div>
     </div>
   );
@@ -67,8 +211,11 @@ function AddressFields({ v, set, prefix }: { v: Address; set: (a: Address) => vo
 
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <section className="ck-fade">
-      <h2 className="eyebrow flex gap-4 !text-[12px] text-foreground"><span className="-ml-1 w-4 text-muted-foreground">{n}.</span>{title}</h2>
+    <section className="ck-fade ck-section">
+      <h2 className="eyebrow flex gap-4 !text-[12px] text-foreground">
+        <span className="-ml-1 w-4 text-muted-foreground">{n}.</span>
+        {title}
+      </h2>
       <div className="ml-1 mt-5 border-l border-line pl-6">{children}</div>
     </section>
   );
@@ -87,7 +234,9 @@ function addressErrors(a: Address, label: string) {
 
 function CheckoutPage() {
   const { lines, ready, openBag } = useCommerce();
-  const products = useProducts();
+  const [couponOpen, setCouponOpen] = useState(false);
+  const [coupon, setCoupon] = useState("");
+  const [couponMessage, setCouponMessage] = useState("");
   const [mode, setMode] = useState<"ship" | "pickup">("ship");
   const [email, setEmail] = useState("");
   const [ship, setShip] = useState(blank);
@@ -99,26 +248,57 @@ function CheckoutPage() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const alertRef = useRef<HTMLDivElement>(null);
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
-  const t = checkoutTotals(lines.reduce((n, i) => n + i.quantity * i.unit_price, 0), mode === "pickup" ? 0 : null);
+  const t = checkoutTotals(
+    lines.reduce((n, i) => n + i.quantity * i.unit_price, 0),
+    mode === "pickup" ? 0 : null,
+  );
   const place = pickups.find((p) => p.id === pickup);
-  const desc = (id: string) => products.data?.find((p) => p.id === id)?.description ?? "";
 
   async function submit() {
     const e: string[] = [];
-    if (!/^\S+@\S+\.\S+$/.test(email)) e.push(email ? "Please enter a valid email address." : "Email address is required.");
-    if (mode === "ship") { e.push(...addressErrors(ship, "Shipping address")); if (!same) e.push(...addressErrors(bill, "Billing address")); }
-    else { if (!place) e.push("Please select a pickup location."); e.push(...addressErrors(bill, "Billing address")); }
+    if (!/^\S+@\S+\.\S+$/.test(email))
+      e.push(email ? "Please enter a valid email address." : "Email address is required.");
+    if (mode === "ship") {
+      e.push(...addressErrors(ship, "Shipping address"));
+      if (!same) e.push(...addressErrors(bill, "Billing address"));
+    } else {
+      if (!place) e.push("Please select a pickup location.");
+      e.push(...addressErrors(bill, "Billing address"));
+    }
     setErrors(e);
     setMsg("");
-    if (e.length) { setTimeout(() => alertRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0); return; }
+    if (e.length) {
+      setTimeout(
+        () => alertRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        0,
+      );
+      return;
+    }
     setBusy(true);
     try {
-      const checked = await quoteCart({ data: lines.map(({ product_id, variant_id, quantity }) => ({ product_id, variant_id, quantity })) });
+      const checked = await quoteCart({
+        data: lines.map(({ product_id, variant_id, quantity }) => ({
+          product_id,
+          variant_id,
+          quantity,
+        })),
+      });
       const bad = checked.filter((i) => !i.available);
-      if (bad.length) setErrors(bad.map((b) => `${`${b.name} ${b.size_label}`.trim()} is no longer available in this quantity. Please update your cart.`));
-      else setMsg("Online payment isn't connected yet, so your order hasn't been placed. Please contact us on +233 (0) 54 490 9011 to complete it.");
+      if (bad.length)
+        setErrors(
+          bad.map(
+            (b) =>
+              `${`${b.name} ${b.size_label}`.trim()} is no longer available in this quantity. Please update your cart.`,
+          ),
+        );
+      else
+        setMsg(
+          "Online payment isn't connected yet, so your order hasn't been placed. Please contact us on +233 (0) 54 490 9011 to complete it.",
+        );
     } catch {
       setErrors(["We couldn't check your order just now. Please try again."]);
     } finally {
@@ -130,125 +310,349 @@ function CheckoutPage() {
     <>
       <AnnouncementBar message="✦ Award-winning perfumery" />
       <Navbar />
-      <main className="bg-porcelain">
-        <div className="py-16 text-center">
+      <main className="checkout-page">
+        <div className="ck-heading text-center">
           <p className="eyebrow !text-[10px] text-gold">VOIX</p>
           <h1 className="mt-3 text-[clamp(32px,3vw,44px)]">Secure checkout</h1>
           <span className="mx-auto mt-4 block h-10 w-px bg-gold" />
-          <p className="mt-4 font-serif text-lg italic text-muted-foreground">Be felt before you are seen. Remembered after you're gone.</p>
+          <p className="mt-4 font-serif text-lg italic text-muted-foreground">
+            Be felt before you are seen. Remembered after you're gone.
+          </p>
         </div>
-        <div className="mx-auto w-full max-w-[1280px] px-[clamp(20px,5vw,64px)] pb-28">
+        <div className="ck-container">
           {!ready ? (
             <p className="py-20 text-center text-sm text-muted-foreground">Loading your cart…</p>
           ) : !lines.length ? (
             <div className="flex flex-col items-center gap-6 py-16 text-center">
               <p className="font-serif text-4xl">Your cart is empty.</p>
-              <Link to="/shop" className="btn btn-outline-dark">Explore the collection</Link>
+              <Link to="/shop" className="btn btn-outline-dark">
+                Explore the collection
+              </Link>
             </div>
           ) : (
             <>
               {errors.length > 0 && (
-                <div ref={alertRef} role="alert" className="ck-alert mb-10 flex gap-3 border border-destructive/40 bg-destructive/5 p-5 text-sm">
+                <div
+                  ref={alertRef}
+                  role="alert"
+                  className="ck-alert mb-10 flex gap-3 border border-destructive/40 bg-destructive/5 p-5 text-sm"
+                >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                  <div><p className="font-medium">Please fix the following error before continuing</p><ul className="mt-2 list-disc space-y-1 pl-4">{errors.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                  <div>
+                    <p className="font-medium">Please fix the following error before continuing</p>
+                    <ul className="mt-2 list-disc space-y-1 pl-4">
+                      {errors.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
-              <button type="button" onClick={openBag} className="eyebrow mb-8 !text-[10px] text-gold hover:text-foreground">← Return to cart</button>
-              <div className="grid gap-12 lg:grid-cols-[65fr_31fr] lg:gap-[48px]">
-                <div className="space-y-12">
+              <button type="button" onClick={openBag} className="ck-return">
+                ← Return to cart
+              </button>
+              <div className="ck-columns">
+                <div className="ck-sections">
                   <Section n={1} title="Contact information">
-                    <input type="email" aria-label="Email address" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
-                    <p className="mt-3 text-[13px] text-muted-foreground">You are currently checking out as a guest.</p>
+                    <input
+                      type="email"
+                      aria-label="Email address"
+                      placeholder="Email address"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className={field}
+                    />
+                    <p className="mt-3 text-[13px] text-muted-foreground">
+                      You are currently checking out as a guest.
+                    </p>
                   </Section>
                   <Section n={2} title="Delivery">
-                    <div role="radiogroup" aria-label="Delivery method" className="grid grid-cols-2 gap-1 bg-muted/50 p-1">
-                      {([["ship", "Ship", Truck], ["pickup", "Pickup", Store]] as const).map(([k, l, Icon]) => (
-                        <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)} className={`flex h-[60px] items-center justify-center gap-3 eyebrow transition-colors ${mode === k ? "border-2 border-foreground bg-paper text-foreground" : "text-muted-foreground"}`}>
-                          <Icon className="h-4 w-4" strokeWidth={1.4} />{l}
+                    <div
+                      role="radiogroup"
+                      aria-label="Delivery method"
+                      className="ck-delivery-options grid grid-cols-2 gap-1 p-1"
+                    >
+                      {(
+                        [
+                          ["ship", "Ship", Truck],
+                          ["pickup", "Pickup", Store],
+                        ] as const
+                      ).map(([k, l, Icon]) => (
+                        <button
+                          key={k}
+                          type="button"
+                          role="radio"
+                          aria-checked={mode === k}
+                          onClick={() => setMode(k)}
+                          className={`ck-delivery flex items-center justify-center gap-3 transition-colors ${mode === k ? "border-2 border-foreground bg-paper text-foreground" : "text-muted-foreground"}`}
+                        >
+                          <Icon className="h-4 w-4" strokeWidth={1.4} />
+                          {l}
                         </button>
                       ))}
                     </div>
                   </Section>
                   {mode === "ship" ? (
-                    <div key="ship" className="space-y-12">
+                    <div key="ship" className="ck-sections">
                       <Section n={3} title="Shipping address">
                         <AddressFields v={ship} set={setShip} prefix="ship" />
-                        <label className="mt-5 flex items-center gap-3 text-[13px]"><input type="checkbox" checked={same} onChange={(e) => setSame(e.target.checked)} className="accent-[var(--ink)]" />Use same address for billing</label>
-                        {!same && <div className="mt-8"><p className="eyebrow mb-4 !text-[11px]">Billing address</p><AddressFields v={bill} set={setBill} prefix="bill" /></div>}
+                        <label className="mt-5 flex items-center gap-3 text-[13px]">
+                          <input
+                            type="checkbox"
+                            checked={same}
+                            onChange={(e) => setSame(e.target.checked)}
+                            className="accent-[var(--ink)]"
+                          />
+                          Use same address for billing
+                        </label>
+                        {!same && (
+                          <div className="mt-8">
+                            <p className="eyebrow mb-4 !text-[11px]">Billing address</p>
+                            <AddressFields v={bill} set={setBill} prefix="bill" />
+                          </div>
+                        )}
                       </Section>
                       <Section n={4} title="Shipping options">
                         <div className="flex min-h-[80px] items-center gap-4 border-2 border-foreground bg-paper px-5">
                           <span className="h-3.5 w-3.5 bg-foreground" />
-                          <div className="flex-1"><p className="text-[15px]">Local Shipping</p><p className="text-[13px] text-muted-foreground">Delivery within Ghana</p></div>
-                          <span className="text-[13px] text-muted-foreground">Confirmed with your order</span>
+                          <div className="flex-1">
+                            <p className="text-[15px]">Local Shipping</p>
+                            <p className="text-[13px] text-muted-foreground">
+                              {ship.country === "Ghana"
+                                ? "Delivery within Ghana"
+                                : `Delivery to ${ship.country}`}
+                            </p>
+                          </div>
+                          <span className="text-[13px] text-muted-foreground">
+                            Confirmed with your order
+                          </span>
                         </div>
                       </Section>
                     </div>
                   ) : (
-                    <div key="pickup" className="space-y-12">
+                    <div key="pickup" className="ck-sections">
                       <Section n={3} title="Pickup locations">
-                        <div role="radiogroup" aria-label="Pickup location" className="border border-line bg-paper">
+                        <div
+                          role="radiogroup"
+                          aria-label="Pickup location"
+                          className="border border-line bg-paper"
+                        >
                           {pickups.map((p) => (
-                            <button key={p.id} type="button" role="radio" aria-checked={pickup === p.id} onClick={() => setPickup(p.id)} className={`flex w-full items-start gap-4 border-b border-line p-5 text-left last:border-b-0 ${pickup === p.id ? "outline outline-2 -outline-offset-2 outline-foreground" : ""}`}>
-                              <span className={`mt-1 h-3.5 w-3.5 border border-foreground ${pickup === p.id ? "bg-foreground" : ""}`} />
-                              <span className="flex-1"><span className="block text-[15px]">{p.name}</span><span className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground"><MapPin className="h-3.5 w-3.5" strokeWidth={1.4} />{p.address}</span><span className="mt-1 block text-[12px] text-muted-foreground">{p.phone}</span></span>
+                            <button
+                              key={p.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={pickup === p.id}
+                              onClick={() => setPickup(p.id)}
+                              className={`flex w-full items-start gap-4 border-b border-line p-5 text-left last:border-b-0 ${pickup === p.id ? "outline outline-2 -outline-offset-2 outline-foreground" : ""}`}
+                            >
+                              <span
+                                className={`mt-1 h-3.5 w-3.5 border border-foreground ${pickup === p.id ? "bg-foreground" : ""}`}
+                              />
+                              <span className="flex-1">
+                                <span className="block text-[15px]">{p.name}</span>
+                                <span className="mt-1 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                                  <MapPin className="h-3.5 w-3.5" strokeWidth={1.4} />
+                                  {p.address}
+                                </span>
+                                <span className="mt-1 block text-[12px] text-muted-foreground">
+                                  {p.phone}
+                                </span>
+                              </span>
                               <span className="eyebrow !text-[11px]">Free</span>
                             </button>
                           ))}
                         </div>
                       </Section>
-                      <Section n={4} title="Billing address"><AddressFields v={bill} set={setBill} prefix="pbill" /></Section>
+                      <Section n={4} title="Billing address">
+                        <AddressFields v={bill} set={setBill} prefix="pbill" />
+                      </Section>
                     </div>
                   )}
                   <Section n={5} title="Payment options">
                     <div className="flex gap-4 border-2 border-foreground bg-paper p-5">
                       <span className="mt-1 h-3.5 w-3.5 shrink-0 bg-foreground" />
-                      <div><p className="text-[15px]">Cards &amp; Mobile Money</p><p className="mt-2 text-[13px] text-muted-foreground">Secure online payment is being set up. You'll be able to pay by card or mobile money soon.</p></div>
+                      <div>
+                        <p className="text-[15px]">Cards &amp; Mobile Money</p>
+                        <p className="mt-2 text-[13px] text-muted-foreground">
+                          Secure online payment is being set up. You'll be able to pay by card or
+                          mobile money soon.
+                        </p>
+                      </div>
                     </div>
-                    <label className="mt-6 flex items-center gap-3 text-[13px]"><input type="checkbox" checked={note !== null} onChange={(e) => setNote(e.target.checked ? "" : null)} className="accent-[var(--ink)]" />Add a note to your order</label>
-                    <div className={`ck-acc ${note !== null ? "is-open" : ""}`}><div>
-                      <textarea aria-label="Order note" rows={4} value={note ?? ""} onChange={(e) => setNote(e.target.value)} placeholder="Notes about your order, e.g. special notes for delivery." className="ck-field mt-4 !h-auto py-3" />
-                    </div></div>
+                    <label className="mt-6 flex items-center gap-3 text-[13px]">
+                      <input
+                        type="checkbox"
+                        checked={note !== null}
+                        onChange={(e) => setNote(e.target.checked ? "" : null)}
+                        className="accent-[var(--ink)]"
+                      />
+                      Add a note to your order
+                    </label>
+                    <div
+                      inert={note === null}
+                      className={`ck-acc ${note !== null ? "is-open" : ""}`}
+                    >
+                      <div>
+                        <textarea
+                          aria-label="Order note"
+                          rows={4}
+                          value={note ?? ""}
+                          onChange={(e) => setNote(e.target.value)}
+                          placeholder="Notes about your order, e.g. special notes for delivery."
+                          className="ck-field mt-4 !h-auto py-3"
+                        />
+                      </div>
+                    </div>
                   </Section>
                   <div className="border-t border-line pt-8">
-                    <p className="text-[13px] text-muted-foreground">By proceeding with your purchase you agree to our <Link to="/faqs" className="text-gold">Terms and Conditions</Link> and <Link to="/faqs" className="text-gold">Privacy Policy</Link></p>
-                    {msg && <p role="status" className="mt-6 border border-line bg-paper p-4 text-sm">{msg}</p>}
-                    <button type="button" disabled={busy} onClick={() => void submit()} className="eyebrow mt-6 h-[62px] w-full bg-ink text-cream transition-colors duration-200 hover:bg-gold hover:text-ink disabled:opacity-60">
+                    <p className="text-[13px] text-muted-foreground">
+                      By proceeding with your purchase you agree to our{" "}
+                      <Link to="/faqs" className="text-gold">
+                        Terms and Conditions
+                      </Link>{" "}
+                      and{" "}
+                      <Link to="/faqs" className="text-gold">
+                        Privacy Policy
+                      </Link>
+                    </p>
+                    {msg && (
+                      <p role="status" className="mt-6 border border-line bg-paper p-4 text-sm">
+                        {msg}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void submit()}
+                      className="eyebrow mt-6 h-[62px] w-full bg-ink text-cream transition-colors duration-200 hover:bg-gold hover:text-ink disabled:opacity-60"
+                    >
                       {busy ? "Processing..." : `Place order · ${ghs(t.total)}`}
                     </button>
-                    <p className="eyebrow mt-4 flex items-center justify-center gap-2 !text-[9px] text-muted-foreground"><Lock className="h-3 w-3" />Your payment is encrypted and secure</p>
+                    <p className="eyebrow mt-4 flex items-center justify-center gap-2 !text-[9px] text-muted-foreground">
+                      <Lock className="h-3 w-3" />
+                      Online payment is not available yet
+                    </p>
                   </div>
                 </div>
-                <aside className="h-fit border border-line bg-paper p-7 lg:sticky lg:top-[96px]">
+                <aside className="ck-summary">
                   <h2 className="font-sans text-xl font-medium">Order summary</h2>
                   <ul className="mt-6 space-y-6">
                     {lines.map((i) => (
                       <li key={cartKey(i)} className="flex gap-4">
                         <div className="relative shrink-0">
-                          {i.primary_image ? <img src={i.primary_image} alt="" className="h-20 w-16 bg-porcelain object-contain" /> : <div className="h-20 w-16 bg-porcelain" />}
-                          <span className="absolute -left-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-ink px-1 text-[10px] text-cream">{i.quantity}</span>
+                          {i.primary_image ? (
+                            <img
+                              src={i.primary_image}
+                              alt=""
+                              className="h-20 w-16 bg-porcelain object-contain"
+                            />
+                          ) : (
+                            <div className="h-20 w-16 bg-porcelain" />
+                          )}
+                          <span className="absolute -left-2 -top-2 flex h-5 min-w-5 items-center justify-center bg-ink px-1 text-[10px] text-cream">
+                            {i.quantity}
+                          </span>
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-serif text-lg leading-tight">{i.name}</p>
-                          {i.size_label && <p className="text-[12px]">{i.size_label}</p>}
+                          <p className="font-sans text-sm font-medium leading-tight">{i.name}</p>
+                          {i.size_label && <p className="text-[12px]">Size: {i.size_label}</p>}
                           <p className="text-[12px] text-muted-foreground">{ghs(i.unit_price)}</p>
-                          {desc(i.product_id) && <p className="mt-1 line-clamp-2 text-[12px] text-muted-foreground">{desc(i.product_id)}</p>}
-                          {!i.available && <p className="text-[12px] text-destructive">Unavailable in this quantity</p>}
+                          {!i.available && (
+                            <p className="text-[12px] text-destructive">
+                              Unavailable in this quantity
+                            </p>
+                          )}
                         </div>
                         <span className="text-[13px]">{ghs(i.quantity * i.unit_price)}</span>
                       </li>
                     ))}
                   </ul>
-                  <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
-                    <div className="flex justify-between eyebrow !text-[11px]"><dt>Subtotal</dt><dd>{ghs(t.subtotal)}</dd></div>
+                  <div className="ck-coupon">
+                    <button
+                      type="button"
+                      aria-expanded={couponOpen}
+                      aria-controls="checkout-coupon"
+                      onClick={() => setCouponOpen(!couponOpen)}
+                    >
+                      Add coupons
+                      <ChevronDown size={16} className={couponOpen ? "rotate-180" : ""} />
+                    </button>
+                    <div
+                      id="checkout-coupon"
+                      inert={!couponOpen}
+                      className={`ck-acc ${couponOpen ? "is-open" : ""}`}
+                    >
+                      <div>
+                        <div className="ck-coupon-fields">
+                          <input
+                            aria-label="Coupon code"
+                            placeholder="Coupon code"
+                            className="ck-field"
+                            value={coupon}
+                            onChange={(e) => {
+                              setCoupon(e.target.value);
+                              setCouponMessage("");
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCouponMessage(
+                                coupon.trim()
+                                  ? "Coupon redemption is not available yet. No discount has been applied."
+                                  : "Enter a coupon code.",
+                              )
+                            }
+                          >
+                            Apply
+                          </button>
+                        </div>
+                        {couponMessage && (
+                          <p role="status" className="px-5 pb-4 text-xs">
+                            {couponMessage}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <dl className="ck-totals space-y-3 text-sm">
+                    <div className="flex justify-between eyebrow !text-[11px]">
+                      <dt>Subtotal</dt>
+                      <dd>{ghs(t.subtotal)}</dd>
+                    </div>
                     {mode === "ship" ? (
-                      <div><div className="flex justify-between eyebrow !text-[11px]"><dt>Local shipping</dt><dd className="normal-case tracking-normal text-muted-foreground">Confirmed with order</dd></div>
-                        <p className="eyebrow mt-1 flex items-center gap-1.5 !text-[9px] text-muted-foreground"><Truck className="h-3 w-3" />Delivery within Ghana</p></div>
+                      <div>
+                        <div className="flex justify-between eyebrow !text-[11px]">
+                          <dt>Local shipping</dt>
+                          <dd className="normal-case tracking-normal text-muted-foreground">
+                            Confirmed with order
+                          </dd>
+                        </div>
+                        <p className="eyebrow mt-1 flex items-center gap-1.5 !text-[9px] text-muted-foreground">
+                          <Truck className="h-3 w-3" />
+                          {ship.country === "Ghana"
+                            ? "Delivery within Ghana"
+                            : `Delivery to ${ship.country}`}
+                        </p>
+                      </div>
                     ) : (
-                      <div><div className="flex justify-between eyebrow !text-[11px]"><dt>Pickup</dt><dd>Free</dd></div>
-                        {place && <p className="mt-1 text-[12px] text-muted-foreground">Pickup ({place.name})</p>}</div>
+                      <div>
+                        <div className="flex justify-between eyebrow !text-[11px]">
+                          <dt>Pickup</dt>
+                          <dd>Free</dd>
+                        </div>
+                        {place && (
+                          <p className="mt-1 text-[12px] text-muted-foreground">
+                            Pickup ({place.name})
+                          </p>
+                        )}
+                      </div>
                     )}
-                    <div className="flex items-baseline justify-between border-t border-line pt-4"><dt className="eyebrow !text-[13px] font-medium">Total</dt><dd className="font-serif text-[28px] text-gold">{ghs(t.total)}</dd></div>
+                    <div className="flex items-baseline justify-between border-t border-line pt-4">
+                      <dt className="eyebrow !text-[13px] font-medium">Total</dt>
+                      <dd className="font-serif text-[28px] text-gold">{ghs(t.total)}</dd>
+                    </div>
                   </dl>
                 </aside>
               </div>
@@ -256,6 +660,7 @@ function CheckoutPage() {
           )}
         </div>
       </main>
+      <Strip images={stripC} expandable />
       <Footer />
     </>
   );
