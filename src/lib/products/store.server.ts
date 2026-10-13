@@ -29,7 +29,8 @@ export async function listProducts(admin = false): Promise<LiveProduct[]> {
   if (!admin) query = query.eq("active", true);
   const { data, error } = await query;
   if (error) throw new Error("Products could not be loaded. Please try again.");
-  return (data ?? []).map(normalizeProduct);
+  const products=(data ?? []).map(normalizeProduct);
+  return admin ? products : withLiveRatings(products);
 }
 export function normalizeProduct(row: LiveProduct): LiveProduct {
   const product = {
@@ -51,7 +52,7 @@ export async function findProduct(slug: string) {
     .is("archived_at", null)
     .maybeSingle();
   if (error) throw new Error("Product could not be loaded.");
-  return data ? normalizeProduct(data as LiveProduct) : null;
+  return data ? (await withLiveRatings([normalizeProduct(data as LiveProduct)]))[0] ?? null : null;
 }
 const bucket = "product-images";
 const safePath = /^[0-9a-f-]{36}\/(primary|hover|gallery)-[0-9a-f-]{36}\.(jpg|png|webp)$/;
@@ -168,4 +169,10 @@ export async function cleanupImages(paths: string[]) {
   // Retain upload objects on ambiguous save failures: another request may be committing them.
   // Media removal changes gallery records, never historical storage URLs.
   return { ok: true };
+}
+
+async function withLiveRatings(products:LiveProduct[]){
+ const {data,error}=await productDatabase(true).from("store_entries").select("data").eq("section","reviews").eq("status","Approved");
+ if(error)throw new Error("Reviews could not be loaded. Please try again.");
+ return products.map(p=>{const ratings=(data??[]).filter(r=>r.data.product_id===p.id).map(r=>Number(r.data.rating));return {...p,reviews:ratings.length,rating:ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0};});
 }

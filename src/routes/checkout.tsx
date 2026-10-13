@@ -4,7 +4,8 @@ import { AlertCircle, ChevronDown, Lock, MapPin, Store, Truck } from "lucide-rea
 import { AnnouncementBar, Navbar, Footer, Strip } from "@/components/site/Chrome";
 import { useCommerce, ghs } from "@/components/site/StorefrontCommerce";
 import { cartKey } from "@/lib/products/cart";
-import { quoteCart } from "@/lib/products/api";
+import { submitStoreOrder, checkStoreCoupon } from "@/lib/commerce/api";
+import { useStorePublic } from "@/lib/commerce/queries";
 import { stripC } from "@/components/site/data";
 import "@/components/site/checkout.css";
 
@@ -234,6 +235,24 @@ function addressErrors(a: Address, label: string) {
 
 function CheckoutPage() {
   const { lines, ready, openBag } = useCommerce();
+  const { data: store } = useStorePublic();
+  const requestKey = useRef<string>("");
+  const [receipt, setReceipt] = useState("");
+  const [discount, setDiscount] = useState(0);
+  const [appliedCoupon, setAppliedCoupon] = useState("");
+  const selection = JSON.stringify(
+    lines.map((i) => ({
+      product_id: i.product_id,
+      variant_id: i.variant_id,
+      quantity: i.quantity,
+      price: i.unit_price,
+    })),
+  );
+  useEffect(() => {
+    setDiscount(0);
+    setAppliedCoupon("");
+    setCouponMessage("");
+  }, [selection]);
   const [couponOpen, setCouponOpen] = useState(false);
   const [coupon, setCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
@@ -254,7 +273,8 @@ function CheckoutPage() {
 
   const t = checkoutTotals(
     lines.reduce((n, i) => n + i.quantity * i.unit_price, 0),
-    mode === "pickup" ? 0 : null,
+    mode === "pickup" ? 0 : ship.country === "Ghana" ? (store?.settings.shippingFee ?? null) : null,
+    discount,
   );
   const place = pickups.find((p) => p.id === pickup);
 
@@ -280,27 +300,40 @@ function CheckoutPage() {
     }
     setBusy(true);
     try {
-      const checked = await quoteCart({
-        data: lines.map(({ product_id, variant_id, quantity }) => ({
-          product_id,
-          variant_id,
-          quantity,
-        })),
+      if (!requestKey.current) requestKey.current = crypto.randomUUID();
+      const address = mode === "ship" ? ship : bill;
+      const result = await submitStoreOrder({
+        data: {
+          request_key: requestKey.current,
+          email,
+          mode,
+          address: { ...address, apartment: address.apt },
+          billing: {
+            ...(mode === "ship" && same ? ship : bill),
+            apartment: (mode === "ship" && same ? ship : bill).apt,
+          },
+          items: lines.map(({ product_id, variant_id, quantity }) => ({
+            product_id,
+            variant_id,
+            quantity,
+          })),
+          note: note ?? "",
+          coupon: appliedCoupon,
+          expected_total: t.total,
+        },
       });
-      const bad = checked.filter((i) => !i.available);
-      if (bad.length)
-        setErrors(
-          bad.map(
-            (b) =>
-              `${`${b.name} ${b.size_label}`.trim()} is no longer available in this quantity. Please update your cart.`,
-          ),
-        );
-      else
-        setMsg(
-          "Online payment isn't connected yet, so your order hasn't been placed. Please contact us on +233 (0) 54 490 9011 to complete it.",
-        );
-    } catch {
-      setErrors(["We couldn't check your order just now. Please try again."]);
+      setReceipt(result.reference);
+      if (result.paymentUrl) {
+        window.location.assign(result.paymentUrl);
+        return;
+      }
+      setMsg(
+        `Order request ${result.reference} received. Payment is not yet collected.${result.shipping === null ? " Delivery charges will be confirmed by VOIX." : ""} ${result.paymentMessage || "Our team will contact you to arrange payment and fulfilment."}`,
+      );
+    } catch (error) {
+      setErrors([
+        error instanceof Error ? error.message : "Your order could not be saved. Please try again.",
+      ]);
     } finally {
       setBusy(false);
     }
@@ -424,7 +457,9 @@ function CheckoutPage() {
                             </p>
                           </div>
                           <span className="text-[13px] text-muted-foreground">
-                            Confirmed with your order
+                            {store?.settings.shippingFee != null && ship.country === "Ghana"
+                              ? ghs(store.settings.shippingFee)
+                              : "Confirmed with your order"}
                           </span>
                         </div>
                       </Section>
@@ -475,8 +510,9 @@ function CheckoutPage() {
                       <div>
                         <p className="text-[15px]">Cards &amp; Mobile Money</p>
                         <p className="mt-2 text-[13px] text-muted-foreground">
-                          Secure online payment is being set up. You'll be able to pay by card or
-                          mobile money soon.
+                          {store?.paymentReady
+                            ? "Continue to Flutterwave to pay securely by card or mobile money. Delivery charges must be confirmed before payment."
+                            : "Submit your order request. VOIX will contact you to arrange payment. No payment is collected on this page yet."}
                         </p>
                       </div>
                     </div>
@@ -523,15 +559,23 @@ function CheckoutPage() {
                     )}
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy || !!receipt || !store}
                       onClick={() => void submit()}
                       className="eyebrow mt-6 h-[62px] w-full bg-ink text-cream transition-colors duration-200 hover:bg-gold hover:text-ink disabled:opacity-60"
                     >
-                      {busy ? "Processing..." : `Place order · ${ghs(t.total)}`}
+                      {busy
+                        ? "Processing..."
+                        : receipt
+                          ? "Order request received"
+                          : store?.paymentReady
+                            ? `Continue to payment · ${ghs(t.total)}`
+                            : `Request order · ${ghs(t.total)}`}
                     </button>
                     <p className="eyebrow mt-4 flex items-center justify-center gap-2 !text-[9px] text-muted-foreground">
                       <Lock className="h-3 w-3" />
-                      Online payment is not available yet
+                      {store?.paymentReady
+                        ? "Payments verified securely through Flutterwave"
+                        : "No payment is collected until confirmed by VOIX"}
                     </p>
                   </div>
                 </div>
@@ -592,18 +636,39 @@ function CheckoutPage() {
                             value={coupon}
                             onChange={(e) => {
                               setCoupon(e.target.value);
+                              setDiscount(0);
+                              setAppliedCoupon("");
                               setCouponMessage("");
                             }}
                           />
                           <button
                             type="button"
-                            onClick={() =>
-                              setCouponMessage(
-                                coupon.trim()
-                                  ? "Coupon redemption is not available yet. No discount has been applied."
-                                  : "Enter a coupon code.",
-                              )
-                            }
+                            onClick={async () => {
+                              try {
+                                if (!coupon.trim()) throw new Error("Enter a coupon code.");
+                                const result = await checkStoreCoupon({
+                                  data: {
+                                    code: coupon,
+                                    items: lines.map(({ product_id, variant_id, quantity }) => ({
+                                      product_id,
+                                      variant_id,
+                                      quantity,
+                                    })),
+                                  },
+                                });
+                                setDiscount(result.discount);
+                                setAppliedCoupon(result.code);
+                                setCouponMessage(
+                                  `${result.code} applied · ${ghs(result.discount)} off`,
+                                );
+                              } catch (e) {
+                                setDiscount(0);
+                                setAppliedCoupon("");
+                                setCouponMessage(
+                                  e instanceof Error ? e.message : "Coupon unavailable.",
+                                );
+                              }
+                            }}
                           >
                             Apply
                           </button>
@@ -621,12 +686,20 @@ function CheckoutPage() {
                       <dt>Subtotal</dt>
                       <dd>{ghs(t.subtotal)}</dd>
                     </div>
+                    {discount > 0 && (
+                      <div className="flex justify-between">
+                        <dt>Discount ({appliedCoupon})</dt>
+                        <dd>−{ghs(discount)}</dd>
+                      </div>
+                    )}
                     {mode === "ship" ? (
                       <div>
                         <div className="flex justify-between eyebrow !text-[11px]">
                           <dt>Local shipping</dt>
                           <dd className="normal-case tracking-normal text-muted-foreground">
-                            Confirmed with order
+                            {store?.settings.shippingFee != null && ship.country === "Ghana"
+                              ? ghs(store.settings.shippingFee)
+                              : "Confirmed with order"}
                           </dd>
                         </div>
                         <p className="eyebrow mt-1 flex items-center gap-1.5 !text-[9px] text-muted-foreground">

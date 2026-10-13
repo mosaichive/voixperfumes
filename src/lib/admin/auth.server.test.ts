@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { scryptSync } from "node:crypto";
+vi.mock("../commerce/store.server", () => ({ throttle: vi.fn().mockResolvedValue(undefined) }));
 const mocks = vi.hoisted(() => ({ data: {} as Record<string,string>, update: vi.fn(), clear: vi.fn(), origin: "https://voix.test" }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequestHeader: () => mocks.origin, getRequestUrl: () => new URL("https://voix.test/admin"), setResponseHeader: vi.fn(), useSession: async () => ({ data: mocks.data, update: mocks.update, clear: mocks.clear }) }));
 beforeEach(() => { vi.resetModules(); mocks.data = {}; mocks.origin = "https://voix.test"; vi.clearAllMocks(); process.env["ADMIN_EMAIL"] = "admin@example.com"; process.env["ADMIN_PASSWORD_HASH"] = `test-salt:${scryptSync("test-only-password", "test-salt", 64).toString("hex")}`; process.env["ADMIN_SESSION_SECRET"] = "test-only-session-secret-32-characters-long"; });

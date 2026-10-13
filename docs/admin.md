@@ -2,18 +2,19 @@
 
 Routes: `/admin`, `/admin/orders`, and the remaining named admin sections.
 
-Products use the live Supabase catalog and Storage. Sales and visitor metrics start at zero. Orders, customers, reviews, campaigns, discounts, drafts, and activity start empty. Non-product management remains browser-local and is not connected to a transactional backend. Product edits immediately affect the storefront; no payment, email, fulfilment or team invitation is triggered.
+Products, orders, customers derived from orders, reviews, subscribers, contact messages, discounts, published content, settings, activity and aggregate visits now use Supabase. No demo fallback or browser-local management data is used. See [live commerce](live-commerce.md) for activation and operational details.
 
 ## Authentication
 
 Server-only environment variables:
+
 - `ADMIN_EMAIL`
 - `ADMIN_PASSWORD_HASH`: `salt:hex` using Node scrypt, 64-byte output
 - `ADMIN_SESSION_SECRET`: at least 32 random characters
 
 Never add these values to tracked files or `VITE_*` variables. Local development uses ignored `.env.local`; start with `node --env-file=.env.local node_modules/vite/bin/vite.js --host 127.0.0.1`.
 
-Authentication verifies the password on the server and stores an eight-hour encrypted HttpOnly, SameSite=Strict session cookie (Secure in production). Mutations validate origin. Missing configuration fails closed. The basic attempt throttle is per server process; before real customer data, add a persistent identity provider, shared rate limiting, MFA, session revocation and audit storage.
+Authentication verifies the password on the server and stores an eight-hour encrypted HttpOnly, SameSite=Strict session cookie (Secure in production). Mutations validate origin. Missing configuration fails closed. Login uses shared database rate limiting plus a per-process throttle. This remains a single Super Admin identity; MFA, per-member roles and session revocation are not implemented.
 
 ## Live products
 
@@ -27,7 +28,7 @@ Supabase project: `dmipppurqwbijjfwcrkn`. Server-only environment variables:
 
 The editor validates details first, uploads both images, then saves a single record. Failed saves attempt cleanup only for unreferenced new objects. Existing/replaced images are retained to avoid breaking in-flight customers and permit recovery; abandoned browser uploads may require periodic manual storage cleanup. Edit conflicts are detected using updated_at. Deletion archives products, retaining records and assets for recovery.
 
-All storefront listings, recommendations, reviews' product selection, and admin product displays query the same catalog. TanStack Query invalidates after saves and refreshes every 30 seconds and on focus. Public reads use no-store. No deployment is required for product edits. Cart/payment processing remains outside this change; the existing storefront Add to Bag behavior is preserved and hidden for stock zero.
+All storefront listings, recommendations, reviews' product selection, and admin product displays query the same catalog. TanStack Query invalidates after saves and refreshes every 30 seconds and on focus. Public reads use no-store. No deployment is required for product edits. Checkout validates prices and inventory against the database; Add to Bag remains hidden for stock zero.
 
 ## Catalog migration
 
@@ -43,6 +44,6 @@ Automated coverage includes auth rejection before database access, upload key se
 
 The document shell bypasses the storefront intro only for `/admin` paths. The approved admin and storefront layouts are retained.
 
-## Fresh workspace reset
+## Data state
 
-The admin reset clears the legacy `voix-admin-demo-v1` browser cache on the next admin visit and starts `voix-admin-workspace-v2` empty. Sample revenue, sales, orders, customer records, reviews, marketing, discounts, content, blogs, pages and activity were removed. Supabase products, images, inventory, storefront content and admin credentials are preserved. New local drafts can still be created; resetting local drafts never resets the live catalog.
+Legacy browser-local demo records are no longer read. Live tables began empty; the existing product catalog is preserved. New storefront submissions and admin changes persist in Supabase across browsers and deployments.

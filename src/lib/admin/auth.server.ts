@@ -26,6 +26,7 @@ function sameOrigin() {
 export async function authenticate(email: string, password: string) {
   sameOrigin();
   if (!configured()) return { ok: false, error: "Admin access has not been configured." };
+  await (await import("../commerce/store.server")).throttle("admin-login",8,900);
   // A single-account, per-process throttle. Deploy behind platform rate limiting for multi-instance protection.
   const key = "admin";
   const now = Date.now();

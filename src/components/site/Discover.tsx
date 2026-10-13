@@ -1,4 +1,6 @@
 import "./discover.css";
+import {sendStoreForm,trackStoreOrder} from "@/lib/commerce/api";
+import {useStorePublic} from "@/lib/commerce/queries";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Plus, Search, Star, User, Venus, Mars, X, Loader2 } from "lucide-react";
@@ -176,6 +178,8 @@ export function ReviewPage() {
   const [open, setOpen] = useState<string | null>(null);
   const [rating, setRating] = useState(5);
   const [sent, setSent] = useState(false);
+  const [reviewMessage,setReviewMessage]=useState(""); const [reviewBusy,setReviewBusy]=useState(false);
+  const {data:store}=useStorePublic();
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
@@ -202,12 +206,13 @@ export function ReviewPage() {
                 <img src={p.image} alt={p.name} loading="lazy" className="aspect-[4/5] w-full object-contain p-6 mix-blend-multiply" />
                 <div className="border-t border-line p-5">
                   <h3 className="text-2xl leading-tight">{p.name}</h3>
-                  <p className="mt-1 text-[12px] text-muted-foreground">{p.reviews} reviews</p>
+                  <p className="mt-1 text-[12px] text-muted-foreground">{store?.entries.filter(e=>e.section==="reviews"&&e.data.product_id===p.id).length??0} reviews</p>
                   <button type="button" onClick={() => { setOpen(p.name); setSent(false); setRating(5); }} className="btn btn-outline-dark mt-4 w-full">Write a review</button>
                 </div>
               </article>
             ))}
           </div>
+          {store?.entries.filter(e=>e.section==="reviews").map(e=><article key={e.id} className="mt-6 border border-line p-6"><h3 className="text-xl">{e.name} · {e.data.rating}/5</h3><p className="mt-2 whitespace-pre-wrap">{e.detail}</p><small>{e.data.reviewer}</small></article>)}
           {!list.length && <p className="py-16 text-center text-sm text-muted-foreground">No fragrances match your search.</p>}
         </div>
       </section>
@@ -218,18 +223,18 @@ export function ReviewPage() {
             <p className="eyebrow text-gold">{open}</p>
             <h2 id="rv-title" className="mt-3 text-4xl">Write a review</h2>
             {sent ? (
-              <p className="mt-8 text-sm text-muted-foreground">Thank you — your review has been received.</p>
+              <p className="mt-8 text-sm text-muted-foreground">Thank you — your review has been received and is awaiting approval.</p>
             ) : (
-              <form className="mt-8 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
+              <form className="mt-8 flex flex-col gap-3" onSubmit={async(e)=>{e.preventDefault();const f=new FormData(e.currentTarget);setReviewBusy(true);setReviewMessage("");try{await sendStoreForm({data:{kind:"review",product_id:catalog.find(p=>p.name===open)!.id,name:String(f.get("name")),email:String(f.get("email")),detail:String(f.get("review")),rating}});setSent(true);}catch(err){setReviewMessage(err instanceof Error?err.message:"Unable to save review.");}finally{setReviewBusy(false);}}}>
                 <div className="flex gap-1" role="radiogroup" aria-label="Rating">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} stars`} onClick={() => setRating(n)} className={n <= rating ? "text-gold" : "text-line"}><Star className="h-5 w-5" fill="currentColor" strokeWidth={0} /></button>
                   ))}
                 </div>
-                <textarea required placeholder="Your review" rows={4} className="w-full border border-line bg-paper p-4 text-sm outline-none focus:border-gold" />
-                <input required placeholder="Name" className={field} />
-                <input required type="email" placeholder="Email" className={field} />
-                <button className="btn btn-gold mt-2 h-12 w-full">Send review</button>
+                <textarea name="review" required placeholder="Your review" rows={4} className="w-full border border-line bg-paper p-4 text-sm outline-none focus:border-gold" />
+                <input name="name" required placeholder="Name" className={field} />
+                <input name="email" required type="email" placeholder="Email" className={field} />
+                <button disabled={reviewBusy} className="btn btn-gold mt-2 h-12 w-full">{reviewBusy?"Sending…":"Send review"}</button>{reviewMessage&&<p role="status">{reviewMessage}</p>}
               </form>
             )}
           </div>
@@ -242,6 +247,7 @@ export function ReviewPage() {
 /* ---------------- Track Order ---------------- */
 export function TrackOrderPage() {
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
+  const [trackingMessage,setTrackingMessage]=useState("");
   const dark = "h-12 w-full border border-line-dark bg-transparent px-4 text-sm text-cream outline-none placeholder:text-gold-soft/50 focus:border-gold";
   return (
     <Shell>
@@ -251,11 +257,11 @@ export function TrackOrderPage() {
             <p className="eyebrow text-gold">Order status</p>
             <h1 className="mt-4 text-[clamp(36px,4vw,52px)] leading-none">Track your order.</h1>
             <p className="mt-5 text-sm font-light text-gold-soft">Enter your order number and billing email. We'll pull everything up.</p>
-            <form className="mt-8 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setState("loading"); setTimeout(() => setState("done"), 900); }}>
-              <label className="eyebrow !text-[10px] text-gold-soft">Order Number<input required placeholder="e.g. VX1188" className={`${dark} mt-2`} /></label>
-              <label className="eyebrow !text-[10px] text-gold-soft">Billing Email<input required type="email" placeholder="you@example.com" className={`${dark} mt-2`} /></label>
+            <form className="mt-8 flex flex-col gap-4" onSubmit={async(e)=>{e.preventDefault();const f=new FormData(e.currentTarget);setState("loading");try{const result=await trackStoreOrder({data:{reference:String(f.get("reference")),email:String(f.get("email"))}});setTrackingMessage(result?`${result.reference}: ${result.status} · Payment: ${result.payment_status}`:"No order matches those details.");}catch(err){setTrackingMessage(err instanceof Error?err.message:"Unable to track order.");}finally{setState("done");}}}>
+              <label className="eyebrow !text-[10px] text-gold-soft">Order Number<input name="reference" required placeholder="e.g. VX1188" className={`${dark} mt-2`} /></label>
+              <label className="eyebrow !text-[10px] text-gold-soft">Billing Email<input name="email" required type="email" placeholder="you@example.com" className={`${dark} mt-2`} /></label>
               <button disabled={state === "loading"} className="btn btn-gold mt-2 h-12 w-full">{state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Track order"}</button>
-              {state === "done" && <p role="status" className="text-sm text-gold-soft">Online tracking is coming soon. For now, please contact us with your order number and we’ll update you directly.</p>}
+              {state === "done" && <p role="status" className="text-sm text-gold-soft">{trackingMessage}</p>}
             </form>
           </div>
         </div>
@@ -267,7 +273,7 @@ export function TrackOrderPage() {
 /* ---------------- FAQs ---------------- */
 const faqs: [string, [string, string][]][] = [
   ["About VOIX", [["Who is behind VOIX?", "VOIX was founded by perfumer Maxwell Arthur Jr., who composes every fragrance in-house."], ["Where are your perfumes made?", "Every VOIX fragrance is hand-blended in small batches in Accra, Ghana."]]],
-  ["Orders & Payments", [["Which payment methods do you accept?", "We accept major cards and mobile money at checkout."], ["Can I change my order?", "Contact us as soon as possible and we’ll do our best before it ships."]]],
+  ["Orders & Payments", [["Which payment methods do you accept?", "Card and mobile-money payments will be available through Flutterwave once activated. You can currently submit an order request for our team to confirm."], ["Can I change my order?", "Contact us as soon as possible and we’ll do our best before it ships."]]],
   ["Shipping & Delivery", [["Do you ship worldwide?", "Yes, we ship to most countries. Delivery times vary by destination."], ["How long does delivery take?", "Orders within Accra usually arrive in 1–3 days; international orders take longer."]]],
   ["Returns & Refunds", [["Can I return a fragrance?", "Unopened items can be returned within 14 days. Contact us to arrange it."]]],
   ["Fragrance Information", [["How long does the scent last?", "Our extraits are concentrated and typically last 8–12 hours on skin."], ["How should I store my perfume?", "Keep it away from heat and direct sunlight, with the cap on."]]],

@@ -1,0 +1,59 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { entrySchema, settingsSchema, publicFormSchema, orderSchema } from "./model";
+export const getStoreAdmin = createServerFn({ method: "GET" }).handler(async () =>
+  (await import("./store.server")).adminData(),
+);
+export const getStorePublic = createServerFn({ method: "GET" }).handler(async () =>
+  (await import("./store.server")).publicData(),
+);
+export const saveStoreEntry = createServerFn({ method: "POST" })
+  .inputValidator(entrySchema)
+  .handler(async ({ data }) => (await import("./store.server")).saveEntry(data));
+export const saveStoreSettings = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ value: settingsSchema, version: z.number().int() }))
+  .handler(async ({ data }) => (await import("./store.server")).saveSettings(data));
+export const updateStoreOrder = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      id: z.string().uuid(),
+      version: z.number().int(),
+      status: z.enum(["Pending", "Processing", "Shipped", "Completed", "Cancelled"]),
+      payment: z.enum(["Unpaid", "Paid", "Refunded"]),
+      shipping: z.number().min(0).max(10000).optional(),
+    }),
+  )
+  .handler(async ({ data }) => (await import("./store.server")).updateOrder(data));
+export const sendStoreForm = createServerFn({ method: "POST" })
+  .inputValidator(publicFormSchema)
+  .handler(async ({ data }) => (await import("./store.server")).submitForm(data));
+export const submitStoreOrder = createServerFn({ method: "POST" })
+  .inputValidator(orderSchema)
+  .handler(async ({ data }) => (await import("./store.server")).submitOrder(data));
+export const checkStoreCoupon = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ code: z.string().max(80), items: orderSchema.shape.items }))
+  .handler(async ({ data }) => (await import("./store.server")).couponQuote(data));
+export const trackStoreOrder = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      reference: z.string().trim().min(4).max(40),
+      email: z.string().trim().email().max(180),
+    }),
+  )
+  .handler(async ({ data }) => (await import("./store.server")).trackOrder(data));
+export const recordStoreVisit = createServerFn({ method: "POST" }).handler(async () =>
+  (await import("./store.server")).visit(),
+);
+export const confirmStorePayment = createServerFn({ method: "POST" })
+  .inputValidator(
+    z.object({
+      id: z.string().regex(/^\d{1,30}$/),
+      reference: z.string().regex(/^VX[A-F0-9]{16}$/),
+    }),
+  )
+  .handler(async ({ data }) => {
+    const server = await import("./store.server");
+    server.publicWrite();
+    await server.throttle("verify-payment", 20);
+    return (await import("./payments.server")).verifyPayment(data.id, data.reference);
+  });

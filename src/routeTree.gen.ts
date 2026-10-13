@@ -18,6 +18,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as LimitedEditionsRouteImport } from './routes/limited-editions'
 import { Route as MenRouteImport } from './routes/men'
+import { Route as PaymentReturnRouteImport } from './routes/payment-return'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ScentFinderRouteImport } from './routes/scent-finder'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -27,7 +28,10 @@ import { Route as UnisexRouteImport } from './routes/unisex'
 import { Route as WomenRouteImport } from './routes/women'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
+import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as ApiFlutterwaveWebhookRouteImport } from './routes/api.flutterwave.webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,6 +76,11 @@ const LimitedEditionsRoute = LimitedEditionsRouteImport.update({
 const MenRoute = MenRouteImport.update({
   id: '/men',
   path: '/men',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentReturnRoute = PaymentReturnRouteImport.update({
+  id: '/payment-return',
+  path: '/payment-return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReviewsRoute = ReviewsRouteImport.update({
@@ -119,9 +128,24 @@ const AdminSectionRoute = AdminSectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => AdminRoute,
 } as any)
+const JournalSlugRoute = JournalSlugRouteImport.update({
+  id: '/journal/$slug',
+  path: '/journal/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagesSlugRoute = PagesSlugRouteImport.update({
+  id: '/pages/$slug',
+  path: '/pages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsSlugRoute = ProductsSlugRouteImport.update({
   id: '/products/$slug',
   path: '/products/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFlutterwaveWebhookRoute = ApiFlutterwaveWebhookRouteImport.update({
+  id: '/api/flutterwave/webhook',
+  path: '/api/flutterwave/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -135,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/faqs': typeof FaqsRoute
   '/limited-editions': typeof LimitedEditionsRoute
   '/men': typeof MenRoute
+  '/payment-return': typeof PaymentReturnRoute
   '/reviews': typeof ReviewsRoute
   '/scent-finder': typeof ScentFinderRoute
   '/shop': typeof ShopRoute
@@ -143,8 +168,11 @@ export interface FileRoutesByFullPath {
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/journal/$slug': typeof JournalSlugRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -155,6 +183,7 @@ export interface FileRoutesByTo {
   '/faqs': typeof FaqsRoute
   '/limited-editions': typeof LimitedEditionsRoute
   '/men': typeof MenRoute
+  '/payment-return': typeof PaymentReturnRoute
   '/reviews': typeof ReviewsRoute
   '/scent-finder': typeof ScentFinderRoute
   '/shop': typeof ShopRoute
@@ -163,8 +192,11 @@ export interface FileRoutesByTo {
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/journal/$slug': typeof JournalSlugRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -177,6 +209,7 @@ export interface FileRoutesById {
   '/faqs': typeof FaqsRoute
   '/limited-editions': typeof LimitedEditionsRoute
   '/men': typeof MenRoute
+  '/payment-return': typeof PaymentReturnRoute
   '/reviews': typeof ReviewsRoute
   '/scent-finder': typeof ScentFinderRoute
   '/shop': typeof ShopRoute
@@ -185,8 +218,11 @@ export interface FileRoutesById {
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/journal/$slug': typeof JournalSlugRoute
+  '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -200,6 +236,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/limited-editions'
     | '/men'
+    | '/payment-return'
     | '/reviews'
     | '/scent-finder'
     | '/shop'
@@ -208,8 +245,11 @@ export interface FileRouteTypes {
     | '/unisex'
     | '/women'
     | '/admin/$section'
+    | '/journal/$slug'
+    | '/pages/$slug'
     | '/products/$slug'
     | '/admin/'
+    | '/api/flutterwave/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -220,6 +260,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/limited-editions'
     | '/men'
+    | '/payment-return'
     | '/reviews'
     | '/scent-finder'
     | '/shop'
@@ -228,8 +269,11 @@ export interface FileRouteTypes {
     | '/unisex'
     | '/women'
     | '/admin/$section'
+    | '/journal/$slug'
+    | '/pages/$slug'
     | '/products/$slug'
     | '/admin'
+    | '/api/flutterwave/webhook'
   id:
     | '__root__'
     | '/'
@@ -241,6 +285,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/limited-editions'
     | '/men'
+    | '/payment-return'
     | '/reviews'
     | '/scent-finder'
     | '/shop'
@@ -249,8 +294,11 @@ export interface FileRouteTypes {
     | '/unisex'
     | '/women'
     | '/admin/$section'
+    | '/journal/$slug'
+    | '/pages/$slug'
     | '/products/$slug'
     | '/admin/'
+    | '/api/flutterwave/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -263,6 +311,7 @@ export interface RootRouteChildren {
   FaqsRoute: typeof FaqsRoute
   LimitedEditionsRoute: typeof LimitedEditionsRoute
   MenRoute: typeof MenRoute
+  PaymentReturnRoute: typeof PaymentReturnRoute
   ReviewsRoute: typeof ReviewsRoute
   ScentFinderRoute: typeof ScentFinderRoute
   ShopRoute: typeof ShopRoute
@@ -270,7 +319,10 @@ export interface RootRouteChildren {
   TrackOrderRoute: typeof TrackOrderRoute
   UnisexRoute: typeof UnisexRoute
   WomenRoute: typeof WomenRoute
+  JournalSlugRoute: typeof JournalSlugRoute
+  PagesSlugRoute: typeof PagesSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  ApiFlutterwaveWebhookRoute: typeof ApiFlutterwaveWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -338,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment-return': {
+      id: '/payment-return'
+      path: '/payment-return'
+      fullPath: '/payment-return'
+      preLoaderRoute: typeof PaymentReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reviews': {
       id: '/reviews'
       path: '/reviews'
@@ -401,11 +460,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSectionRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/journal/$slug': {
+      id: '/journal/$slug'
+      path: '/journal/$slug'
+      fullPath: '/journal/$slug'
+      preLoaderRoute: typeof JournalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pages/$slug': {
+      id: '/pages/$slug'
+      path: '/pages/$slug'
+      fullPath: '/pages/$slug'
+      preLoaderRoute: typeof PagesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/$slug': {
       id: '/products/$slug'
       path: '/products/$slug'
       fullPath: '/products/$slug'
       preLoaderRoute: typeof ProductsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/flutterwave/webhook': {
+      id: '/api/flutterwave/webhook'
+      path: '/api/flutterwave/webhook'
+      fullPath: '/api/flutterwave/webhook'
+      preLoaderRoute: typeof ApiFlutterwaveWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -433,6 +513,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqsRoute: FaqsRoute,
   LimitedEditionsRoute: LimitedEditionsRoute,
   MenRoute: MenRoute,
+  PaymentReturnRoute: PaymentReturnRoute,
   ReviewsRoute: ReviewsRoute,
   ScentFinderRoute: ScentFinderRoute,
   ShopRoute: ShopRoute,
@@ -440,7 +521,10 @@ const rootRouteChildren: RootRouteChildren = {
   TrackOrderRoute: TrackOrderRoute,
   UnisexRoute: UnisexRoute,
   WomenRoute: WomenRoute,
+  JournalSlugRoute: JournalSlugRoute,
+  PagesSlugRoute: PagesSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  ApiFlutterwaveWebhookRoute: ApiFlutterwaveWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

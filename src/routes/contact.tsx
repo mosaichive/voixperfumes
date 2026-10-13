@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnnouncementBar, Navbar, Footer, ChatButton } from "@/components/site/Chrome";
 import { EditorialStrip } from "@/components/site/Collection";
 import { img, stripC } from "@/components/site/data";
+import {sendStoreForm} from "@/lib/commerce/api";
 import hero from "@/assets/women-hero.jpg";
 import "@/components/site/contact.css";
 
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   const page = useRef<HTMLElement>(null);
-  const [draft, setDraft] = useState(false);
+  const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) return;
@@ -27,13 +28,7 @@ function ContactPage() {
     nodes.forEach(node => { if (node.getBoundingClientRect().top >= innerHeight) { node.classList.add("contact-pending"); observer.observe(node); } });
     return () => observer.disconnect();
   }, []);
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const values = new FormData(event.currentTarget);
-    const body = `Name: ${values.get("name")}\nEmail: ${values.get("email")}\nPhone: ${values.get("phone")}\n\n${values.get("message")}`;
-    window.location.href = `mailto:customerservice@voixperfumes.com?subject=${encodeURIComponent(String(values.get("topic")))}&body=${encodeURIComponent(body)}`;
-    setDraft(true);
-  }
+  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();const form=event.currentTarget;const f=new FormData(form);setBusy(true);setMessage("");try{await sendStoreForm({data:{kind:"contact",name:String(f.get("name")),email:String(f.get("email")),phone:String(f.get("phone")),topic:String(f.get("topic")),detail:String(f.get("message"))}});setMessage("Your message has been received. Our team will respond by email.");form.reset();}catch(e){setMessage(e instanceof Error?e.message:"Message could not be sent.");}finally{setBusy(false);}}
   return <>
     <AnnouncementBar /><Navbar activeParent="Contact" />
     <main ref={page} className="contact-page">
@@ -55,8 +50,8 @@ function ContactPage() {
             <label>Phone Number<input name="phone" type="tel" autoComplete="tel" /></label>
             <label>How can we help?<select name="topic" required defaultValue=""><option value="" disabled>Select an enquiry</option>{["Fragrance guidance", "Order support", "Private appointment", "Press & partnerships", "Wholesale", "Other"].map(topic => <option key={topic}>{topic}</option>)}</select></label>
             <label>Message<textarea name="message" rows={4} required /></label>
-            <div className="contact-form__actions"><label className="contact-terms"><input type="checkbox" required />Accept our terms</label><button className="btn btn-gold" type="submit">Submit now</button></div>
-            <p className="contact-form__note" role="status">{draft ? "Your email draft is ready in your mail app. Please send it there, or email customerservice@voixperfumes.com directly." : "Submitting opens your email app with your message ready to send."}</p>
+            <div className="contact-form__actions"><label className="contact-terms"><input type="checkbox" required />Accept our terms</label><button disabled={busy} className="btn btn-gold" type="submit">{busy?"Sending…":"Submit now"}</button></div>
+            <p className="contact-form__note" role="status">{message || "Your message goes directly to VOIX client care."}</p>
           </form>
         </div>
         <aside className="contact-details" aria-label="Contact information">

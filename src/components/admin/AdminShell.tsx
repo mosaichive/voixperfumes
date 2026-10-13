@@ -42,7 +42,7 @@ function AdminShell({ email, children }: { email: string; children: ReactNode })
   useEffect(() => { const key = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key === "k") { event.preventDefault(); search.current?.focus(); } if (event.key === "Escape") { setQuery(""); setPanel(null); } }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, []);
   useEffect(() => { setQuery(""); setPanel(null); }, [pathname]);
   const results = query.trim() ? [
-    ...data.orders.filter(o => `${o.id} ${o.customer}`.toLowerCase().includes(query.toLowerCase())).map(o => ({ label: `#${o.id} · ${o.customer}`, detail: money(o.total), section: "orders" })),
+    ...data.orders.filter(o => `${o.reference} ${o.customer}`.toLowerCase().includes(query.toLowerCase())).map(o => ({ label: `${o.reference} · ${o.customer}`, detail: money(o.total), section: "orders" })),
     ...data.products.filter(p => p.name.toLowerCase().includes(query.toLowerCase())).map(p => ({ label: p.name, detail: p.category, section: "products" })),
     ...data.orders.filter(o => `${o.customer} ${o.email}`.toLowerCase().includes(query.toLowerCase())).map(o => ({ label: o.customer, detail: o.email, section: "customers" })),
   ].slice(0, 7) : [];
@@ -61,7 +61,7 @@ function AdminShell({ email, children }: { email: string; children: ReactNode })
         {panel && <div className="admin-header-popover">{panel === "profile" ? <><strong>Super Admin</strong><small>{email}</small><Link to="/admin/$section" params={{ section: "settings" }}><Settings size={15} />Settings</Link><Link to="/"><ExternalLink size={15} />View website</Link><button onClick={async () => { await logoutAdmin(); await router.invalidate(); }}><LogOut size={15} />Sign out</button></> : <><strong>Recent activity</strong>{data.activity.length === 0 && <small>No notifications yet.</small>}{data.activity.slice(0, 4).map((text, i) => <p key={i}>{text}</p>)}</>}</div>}
       </div>
     </header>
-    <div className="admin-demo"><span />Live products <span className="admin-demo-note">Catalog syncs with storefront · no sales or order data yet</span></div>
+    <div className="admin-demo"><span />Live store <span className="admin-demo-note">Orders, content and catalog synced with storefront</span></div>
     {children}<footer className="admin-bottom">VOIX administration<span>Considered in every detail.</span></footer>
     </div>
   </div>;

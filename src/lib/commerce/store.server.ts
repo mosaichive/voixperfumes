@@ -1,0 +1,305 @@
+import { createHash, createHmac } from "node:crypto";
+import { getRequestHeader, getRequestUrl, setResponseHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { currentAdmin, requireAdminWrite } from "../admin/auth.server";
+import { productDatabase, listProducts } from "../products/store.server";
+import { resolveCart } from "../products/cart";
+import {
+  defaultSettings,
+  entrySchema,
+  settingsSchema,
+  publicFormSchema,
+  orderSchema,
+  discountAmount,
+  type StoreEntry,
+  type StoreOrder,
+} from "./model";
+const db = () => productDatabase(true);
+function fail(error: unknown) {
+  if (error) throw new Error("Store data could not be saved or loaded. Please try again.");
+}
+export function publicWrite() {
+  setResponseHeader("Cache-Control", "no-store");
+  if (getRequestHeader("origin") !== getRequestUrl().origin)
+    throw new Error("Invalid request origin.");
+}
+export async function throttle(action: string, limit = 12, seconds = 3600) {
+  const ip =
+    getRequestHeader("x-vercel-forwarded-for") || getRequestHeader("x-forwarded-for") || "local";
+  const key = createHmac("sha256", process.env["ADMIN_SESSION_SECRET"]!)
+    .update(action + ":" + ip.split(",")[0])
+    .digest("hex");
+  const { data, error } = await db().rpc("store_rate_limit", {
+    p_key: key,
+    p_limit: limit,
+    p_seconds: seconds,
+  });
+  fail(error);
+  if (!data) throw new Error("Too many requests. Please try again later.");
+}
+async function all(table: string) {
+  let rows: any[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await db()
+      .from(table)
+      .select("*")
+      .order("created_at", { ascending: false })
+      .range(offset, offset + 999);
+    fail(error);
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < 1000) return rows;
+  }
+}
+export async function adminData() {
+  setResponseHeader("Cache-Control", "no-store");
+  if (!(await currentAdmin()).user) throw new Error("Please sign in as Super Admin.");
+  const [orders, entries, activity, settings, visits] = await Promise.all([
+    all("store_orders"),
+    all("store_entries"),
+    db().from("store_activity").select("*").order("id", { ascending: false }).limit(100),
+    db().from("store_settings").select("*").single(),
+    db()
+      .from("store_visits")
+      .select("*")
+      .gte("day", new Date(Date.now() - 366 * 86400000).toISOString().slice(0, 10)),
+  ]);
+  fail(activity.error);
+  fail(settings.error);
+  fail(visits.error);
+  return {
+    orders: orders as StoreOrder[],
+    entries: entries as StoreEntry[],
+    activity: activity.data ?? [],
+    settings: settingsSchema.parse(settings.data.value),
+    settingsVersion: settings.data.version as number,
+    visits: visits.data ?? [],
+  };
+}
+export async function publicData() {
+  setResponseHeader("Cache-Control", "no-store");
+  const [settings, entries] = await Promise.all([
+    db().from("store_settings").select("value").single(),
+    db()
+      .from("store_entries")
+      .select("id,section,name,detail,data,created_at")
+      .in("section", ["content", "blog", "pages", "reviews"])
+      .in("status", ["Published", "Approved"])
+      .order("created_at", { ascending: false })
+      .limit(1000),
+  ]);
+  fail(settings.error);
+  fail(entries.error);
+  return {
+    paymentReady: (await import("./payments.server")).paymentReady(),
+    settings: settingsSchema.parse(settings.data?.value ?? defaultSettings),
+    entries: (entries.data ?? []).map((e) => ({
+      ...e,
+      data:
+        e.section === "reviews"
+          ? { product_id: e.data.product_id, rating: e.data.rating, reviewer: e.data.reviewer }
+          : { slug: e.data.slug },
+    })),
+  };
+}
+export async function saveEntry(input: z.infer<typeof entrySchema>) {
+  await requireAdminWrite();
+  const data = entrySchema.parse(input);
+  const { id, version, ...row } = data;
+  if (id) {
+    const existing = await db().from("store_entries").select("section,data").eq("id", id).single();
+    fail(existing.error);
+    if (!existing.data) throw new Error("Record not found.");
+    if (existing.data.section !== row.section) throw new Error("Invalid record section.");
+    if (
+      ["subscribers", "messages"].includes(row.section) &&
+      !["Subscribed", "Unsubscribed", "New", "Resolved"].includes(row.status)
+    )
+      throw new Error("Invalid status.");
+    const result = await db()
+      .from("store_entries")
+      .update({
+        ...row,
+        data: { ...existing.data.data, ...row.data },
+        version: (version ?? 0) + 1,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", id)
+      .eq("version", version ?? 0)
+      .select("id");
+    fail(result.error);
+    if (!result.data?.length)
+      throw new Error("Record changed in another session. Refresh and try again.");
+  } else {
+    if (["reviews", "subscribers", "messages"].includes(row.section))
+      throw new Error("These records must be submitted through the storefront.");
+    const result = await db().from("store_entries").insert(row);
+    fail(result.error);
+  }
+  return { ok: true };
+}
+export async function saveSettings(input: {
+  value: z.infer<typeof settingsSchema>;
+  version: number;
+}) {
+  await requireAdminWrite();
+  const { data, error } = await db()
+    .from("store_settings")
+    .update({
+      value: settingsSchema.parse(input.value),
+      version: input.version + 1,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", true)
+    .eq("version", input.version)
+    .select("id");
+  fail(error);
+  if (!data?.length) throw new Error("Settings changed. Refresh and try again.");
+  return { ok: true };
+}
+export async function submitForm(input: z.infer<typeof publicFormSchema>) {
+  publicWrite();
+  await throttle("forms");
+  const p = publicFormSchema.parse(input);
+  if (p.kind === "subscribe") {
+    const { error } = await db()
+      .from("store_entries")
+      .upsert(
+        {
+          section: "subscribers",
+          name: p.email.toLowerCase(),
+          detail: p.name,
+          status: "Subscribed",
+          data: { consent_at: new Date().toISOString() },
+        },
+        { onConflict: "id", ignoreDuplicates: true },
+      );
+    if (error?.code !== "23505") fail(error);
+  }
+  if (p.kind === "contact") {
+    const { error } = await db()
+      .from("store_entries")
+      .insert({
+        section: "messages",
+        name: p.topic,
+        detail: p.detail,
+        status: "New",
+        data: { email: p.email, phone: p.phone, reviewer: p.name },
+      });
+    fail(error);
+  }
+  if (p.kind === "review") {
+    const { data: product, error } = await db()
+      .from("products")
+      .select("id,name")
+      .eq("id", p.product_id)
+      .eq("active", true)
+      .is("archived_at", null)
+      .single();
+    fail(error);
+    if (!product) throw new Error("Product is unavailable.");
+    const { error: err } = await db()
+      .from("store_entries")
+      .insert({
+        section: "reviews",
+        name: product.name,
+        detail: p.detail,
+        status: "Pending",
+        data: { product_id: p.product_id, rating: p.rating, email: p.email, reviewer: p.name },
+      });
+    fail(err);
+  }
+  return { ok: true };
+}
+export async function couponQuote(input: {
+  code: string;
+  items: z.infer<typeof orderSchema>["items"];
+}) {
+  publicWrite();
+  await throttle("coupon", 30);
+  const items = resolveCart(await listProducts(), input.items);
+  if (items.some((i) => !i.available)) throw new Error("Update unavailable items in your bag.");
+  const subtotal = items.reduce((s, i) => s + i.unit_price * i.quantity, 0);
+  const { data, error } = await db()
+    .from("store_entries")
+    .select("*")
+    .eq("section", "discounts")
+    .ilike("name", input.code.trim().replace(/[%_]/g, ""))
+    .eq("status", "Active")
+    .maybeSingle();
+  fail(error);
+  return { code: input.code.trim().toUpperCase(), discount: discountAmount(data, subtotal) };
+}
+export async function submitOrder(input: z.infer<typeof orderSchema>) {
+  publicWrite();
+  await throttle("checkout", 15);
+  const p = orderSchema.parse(input);
+  const hash = createHash("sha256").update(JSON.stringify(p)).digest("hex");
+  const { data, error } = await db().rpc("store_create_order", {
+    p: {
+      ...p,
+      address: { ...p.address, billing: p.billing },
+      customer: `${p.address.first} ${p.address.last}`,
+      request_hash: hash,
+    },
+  });
+  if (error)
+    throw new Error(
+      error.code === "P0001"
+        ? error.message
+        : "Your order request could not be saved. Please try again.",
+    );
+  const result = data as { reference: string; total: number; shipping: number | null };
+  let paymentUrl: string | null = null;
+  let paymentMessage = "";
+  try {
+    paymentUrl = await (await import("./payments.server")).paymentLink(result.reference);
+  } catch (e) {
+    paymentMessage = e instanceof Error ? e.message : "Payment link unavailable. Contact VOIX.";
+  }
+  return { ...result, paymentUrl, paymentMessage };
+}
+export async function updateOrder(p: {
+  id: string;
+  version: number;
+  status: string;
+  payment: string;
+  shipping?: number | undefined;
+}) {
+  await requireAdminWrite();
+  const { error } = await db().rpc("store_update_order", {
+    p_id: p.id,
+    p_version: p.version,
+    p_status: p.status,
+    p_payment: p.payment,
+    p_shipping: p.shipping ?? null,
+  });
+  if (error)
+    throw new Error(error.code === "P0001" ? error.message : "Order could not be updated.");
+  return { ok: true };
+}
+export async function trackOrder(p: { reference: string; email: string }) {
+  publicWrite();
+  await throttle("tracking", 20);
+  const { data, error } = await db()
+    .from("store_orders")
+    .select("reference,status,payment_status,updated_at")
+    .eq("reference", p.reference.replace(/^#/, "").toUpperCase())
+    .eq("email", p.email.toLowerCase())
+    .maybeSingle();
+  fail(error);
+  return data;
+}
+export async function visit() {
+  publicWrite();
+  try {
+    await throttle("visit:" + new Date().toISOString().slice(0, 10), 1, 86400);
+    const country = getRequestHeader("x-vercel-ip-country") ?? "Unknown";
+    const { error } = await db().rpc("store_visit", {
+      p_country: /^[A-Z]{2}$/.test(country) ? country : "Unknown",
+    });
+    fail(error);
+  } catch {
+    /* Traffic measurement never blocks browsing. */
+  }
+  return { ok: true };
+}

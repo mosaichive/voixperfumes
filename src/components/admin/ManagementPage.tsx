@@ -1,63 +1,702 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Search, Plus, Download, SlidersHorizontal, ArrowRight, MoreHorizontal, Check, ShieldCheck, Package, Pencil, Trash2 } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Search, Download, Pencil } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { saveStoreEntry, saveStoreSettings, updateStoreOrder } from "@/lib/commerce/api";
+import type { StoreEntry, StoreOrder } from "@/lib/commerce/model";
+import { salesMetrics } from "@/lib/commerce/model";
 import { useAdminData } from "./AdminState";
-import { categories, labels, sections, seedCustomers, money, type Product, type Order } from "./data";
-import { CardHeading, SalesChart, Status } from "./Dashboard";
-
-function Modal({ title, description, children, close }: { title: string; description: string; children: ReactNode; close: () => void }) { return <Dialog open onOpenChange={open => { if (!open) close(); }}><DialogContent className="voix-admin admin-modal"><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>{children}</DialogContent></Dialog>; }
-function Empty({ text = "No records match your filters." }: { text?: string }) { return <div className="admin-empty"><Package size={27} strokeWidth={1} /><h3>Nothing here yet.</h3><p>{text}</p></div>; }
-function exportCsv(name: string, rows: string[][]) {
-  const csv = rows.map(row => row.map(cell => `"${cell.replace(/^[=+@-]/, "'$&").replaceAll('"', '""')}"`).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a"); a.href = url; a.download = `${name}.csv`; a.click(); URL.revokeObjectURL(url);
+import { labels, sections, categories, money } from "./data";
+import { SalesChart, Status, CardHeading } from "./Dashboard";
+function csv(name: string, rows: string[][]) {
+  const url = URL.createObjectURL(
+    new Blob(
+      [
+        rows
+          .map((r) =>
+            r.map((c) => '"' + c.replace(/^[=+@-]/, "'$&").replaceAll('"', '""') + '"').join(","),
+          )
+          .join("\r\n"),
+      ],
+      { type: "text/csv" },
+    ),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name + ".csv";
+  a.click();
+  URL.revokeObjectURL(url);
 }
-export function ManagementPage({ section, initialQuery }: { section: string; initialQuery: string }) {
-  const { data, update, log, reset } = useAdminData();
-  const [query, setQuery] = useState(initialQuery);
-  const [tab, setTab] = useState("All");
-  const [status, setStatus] = useState("All");
-  const [filter, setFilter] = useState(false);
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [modal, setModal] = useState<"new" | Product | Order | { id: string; name: string; status: string; detail: string } | null>(null);
-  const [notice, setNotice] = useState("");
-  const [range, setRange] = useState("Last 30 Days");
-  const title = labels[sections.indexOf(section as typeof sections[number])];
-  if (!title) return <section className="admin-card admin-empty"><h1>Page not found.</h1><Link to="/admin">Back to Dashboard</Link></section>;
-  const notify = (message: string) => { setNotice(message); log(message); };
-  const matches = (value: string) => value.toLowerCase().includes(query.toLowerCase());
-  const orders = data.orders.filter(o => matches(`${o.id} ${o.customer} ${o.email}`) && (tab === "All" || o.status === tab) && (!from || o.date >= from) && (!to || o.date <= to));
-  const products = data.products.filter(p => matches(p.name) && (tab === "All" || p.category === tab) && (status === "All" || p.active === (status === "Active")));
-  const customers = seedCustomers.filter(c => matches(`${c.name} ${c.email}`));
-  const entries = (data.entries[section] ?? []).filter(entry => matches(`${entry.name} ${entry.detail}`) && (status === "All" || entry.status === status));
-  const descriptions: Record<string, string> = { orders: "View and manage all customer orders.", products: "Manage your fragrance products.", collections: "Create and manage product collections.", customers: "View and manage your customers.", reviews: "Manage product reviews.", marketing: "Manage campaigns, newsletters and promotions.", discounts: "Create considered offers for your customers.", analytics: "Detailed insights into your store’s performance.", content: "Organise your store’s editorial content.", blog: "Stories from the house of VOIX.", pages: "Manage your storefront pages.", settings: "Manage your store settings.", "team-access": "Review workspace access and administrator roles.", "system-logs": "A record of activity in this demo workspace." };
-  const creatable = ["products", "marketing", "discounts", "content", "blog", "pages"].includes(section);
-  const createLabel: Record<string, string> = { products: "Add Product", marketing: "Create Campaign", discounts: "Create Discount", content: "Add Content", blog: "Create Blog Post", pages: "Add Page" };
-  function saveEntry(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const form = new FormData(event.currentTarget); const existing = modal && modal !== "new" && "detail" in modal ? modal : null;
-    const entry = { id: existing?.id ?? `${section}-${Date.now()}`, name: String(form.get("name")), detail: String(form.get("detail")), status: String(form.get("status")) };
-    update(state => ({ ...state, entries: { ...state.entries, [section]: existing ? (state.entries[section] ?? []).map(item => item.id === existing.id ? entry : item) : [...(state.entries[section] ?? []), entry] } })); setModal(null); notify(`Saved demo ${section}: ${entry.name}`);
+export function ManagementPage({
+  section,
+  initialQuery,
+}: {
+  section: string;
+  initialQuery: string;
+}) {
+  const { data, refresh } = useAdminData();
+  const [query, setQuery] = useState(initialQuery),
+    [status, setStatus] = useState("All"),
+    [range, setRange] = useState("Last 30 Days"),
+    [notice, setNotice] = useState(""),
+    [busy, setBusy] = useState(false),
+    [modal, setModal] = useState<StoreEntry | StoreOrder | "new" | null>(null),
+    [marketingTab, setMarketingTab] = useState("marketing");
+  const effective = section === "marketing" ? marketingTab : section;
+  const title = labels[sections.indexOf(section as any)] ?? section;
+  const matches = (s: string) => s.toLowerCase().includes(query.toLowerCase());
+  const orders = data.orders.filter(
+    (o) =>
+      matches(`${o.reference} ${o.customer} ${o.email}`) &&
+      (status === "All" || o.status === status),
+  );
+  const entries = (data.entries[effective] ?? []).filter(
+    (e) => matches(`${e.name} ${e.detail}`) && (status === "All" || e.status === status),
+  );
+  const creatable = ["discounts", "content", "pages", "blog", "marketing"].includes(effective);
+  const stats = salesMetrics(data.orders, range);
+  async function run(action: () => Promise<unknown>) {
+    setBusy(true);
+    setNotice("");
+    try {
+      await action();
+      await refresh();
+      setModal(null);
+      setNotice("Saved to the live store.");
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Save failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
-  return <>
-    <section className="admin-page-heading"><div><h1>{title}</h1><p>{descriptions[section]}</p></div>{creatable && <button className="admin-primary" onClick={() => setModal("new")}><Plus size={15} />{createLabel[section]}</button>}{section === "orders" && <button className="admin-primary" onClick={() => exportCsv("voix-demo-orders", [["Order", "Customer", "Total GHS", "Status", "Date"], ...orders.map(o => [o.id, o.customer, String(o.total), o.status, o.date])])}><Download size={15} />Export</button>}</section>
-    {notice && <div className="admin-notice" role="status"><Check size={15} />{notice}<button onClick={() => setNotice("")} aria-label="Dismiss notification">×</button></div>}
-    {section === "analytics" ? <><div className="admin-kpis">{[["Revenue", "₵0"], ["Orders", "0"], ["Customers", "0"], ["Conversion Rate", "0%"]].map(([label, value]) => <div className="admin-card admin-stat" key={label}><p>{label}</p><strong>{value}</strong><small>No activity yet</small></div>)}</div><SalesChart range={range} setRange={setRange} /></> : section === "settings" ? <section className="admin-card admin-settings"><div><h2>General Settings</h2><p>Changes apply to this demo workspace only.</p></div><form onSubmit={e => { e.preventDefault(); const f = new FormData(e.currentTarget); update(state => ({ ...state, settings: { name: String(f.get("name")), email: String(f.get("email")), currency: "GHS" } })); notify("Demo settings saved"); }}><label>Store name<input name="name" defaultValue={data.settings.name} required /></label><label>Store email<input name="email" type="email" defaultValue={data.settings.email} required /></label><label>Currency<select defaultValue="GHS"><option value="GHS">Ghanaian Cedi (₵)</option></select></label><label>Timezone<input value="Africa/Accra (GMT+00:00)" readOnly /></label><button className="admin-primary">Save Changes</button></form><div className="admin-settings-reset"><h3>Local workspace</h3><p>Clear local drafts and activity. Live products are kept.</p><button onClick={() => { if (window.confirm("Clear local drafts and activity? Live products will be kept.")) { reset(); setNotice("Local workspace cleared."); } }}>Clear local workspace</button></div></section> : section === "team-access" ? <section className="admin-card"><CardHeading title="Workspace access" /><div className="admin-access"><ShieldCheck size={34} strokeWidth={1} /><h3>Super Admin</h3><p>This workspace uses a single server-configured administrator account.</p><Status value="Active" /><p>Team invitations and additional roles will be available when a persistent identity backend is connected.</p></div></section> : section === "system-logs" ? <section className="admin-card"><CardHeading title="Workspace activity" /><p className="admin-muted">Local demo activity, not a security audit log.</p><div className="admin-table-scroll"><table><thead><tr><th>Event</th><th>Actor</th><th>Environment</th></tr></thead><tbody>{data.activity.map((event, i) => <tr key={i}><td>{event}</td><td>Super Admin</td><td><Status value="Demo" /></td></tr>)}</tbody></table></div></section> : <section className="admin-card admin-management">
-      {(section === "orders" || section === "products") && <div className="admin-tabs" role="tablist" aria-label={`${title} filters`}>{(section === "orders" ? ["All", "Processing", "Completed", "Shipped", "Cancelled"] : ["All", ...categories]).map(label => <button key={label} role="tab" aria-selected={tab === label} onClick={() => { setTab(label); setSelected([]); }}>{label === "All" ? `All ${title}` : label}<span>({section === "orders" ? data.orders.filter(o => label === "All" || o.status === label).length : data.products.filter(p => label === "All" || p.category === label).length})</span></button>)}</div>}
-      <div className="admin-toolbar"><label className="admin-table-search"><Search size={15} /><input aria-label={`Search ${title.toLowerCase()}`} placeholder={`Search ${title.toLowerCase()}...`} value={query} onChange={e => setQuery(e.target.value)} /></label>{["products", "reviews", "marketing", "discounts", "content", "blog", "pages"].includes(section) && <select aria-label="Filter status" value={status} onChange={e => setStatus(e.target.value)}>{(section === "products" ? ["All", "Active", "Inactive"] : section === "reviews" ? ["All", "Approved", "Pending", "Rejected"] : ["All", "Draft", "Active", "Published", "Paused"]).map(s => <option key={s} value={s}>{s === "All" ? "All Status" : s}</option>)}</select>}{section === "orders" && <button className="admin-secondary" aria-expanded={filter} onClick={() => setFilter(!filter)}><SlidersHorizontal size={14} />Filter</button>}</div>
-      {filter && section === "orders" && <div className="admin-date-filters"><label>From<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label><label>To<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label><button onClick={() => { setFrom(""); setTo(""); }}>Clear dates</button></div>}
-      {section === "orders" && <>{selected.length > 0 && <div className="admin-bulk">{selected.length} selected<select aria-label="Update selected order statuses" defaultValue="" onChange={e => { const value = e.target.value; if (!value) return; update(state => ({ ...state, orders: state.orders.map(o => selected.includes(o.id) ? { ...o, status: value } : o) })); notify(`Updated ${selected.length} demo orders to ${value}`); setSelected([]); }}><option value="">Update status…</option>{["Processing", "Completed", "Shipped", "Cancelled"].map(s => <option key={s}>{s}</option>)}</select></div>}
-      <div className="admin-table-scroll"><table><thead><tr><th><input type="checkbox" aria-label="Select all visible orders" checked={orders.length > 0 && orders.every(o => selected.includes(o.id))} onChange={e => setSelected(e.target.checked ? orders.map(o => o.id) : [])} /></th><th>Order</th><th>Customer</th><th>Products</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody>{orders.map(o => <tr key={o.id}><td><input type="checkbox" aria-label={`Select ${o.id}`} checked={selected.includes(o.id)} onChange={e => setSelected(e.target.checked ? [...selected, o.id] : selected.filter(id => id !== o.id))} /></td><td><button className="admin-text-button" onClick={() => setModal(o)}>#{o.id}</button></td><td>{o.customer}</td><td>{o.items?.length ? o.items.map((item,i)=><div key={i}>{item.name}{item.size_label&&<span> · {item.size_label}</span>} · Qty {item.quantity}</div>) : <img className="admin-thumb" src={o.image} alt="Ordered fragrance" />}</td><td>{money(o.total)}</td><td><Status value={o.status} /></td><td>{o.date}</td><td><button className="admin-icon-button" aria-label={`Manage order ${o.id}`} onClick={() => setModal(o)}><MoreHorizontal size={17} /></button></td></tr>)}</tbody></table></div>{orders.length === 0 && <Empty />}</>}
-
-      {section === "collections" && <div className="admin-table-scroll"><table><thead><tr><th>Image</th><th>Name</th><th>Products</th><th>Status</th><th>Action</th></tr></thead><tbody>{categories.filter(matches).map((category, i) => <tr key={category}><td><img src={data.products[i % data.products.length]?.image} className="admin-thumb" alt="" /></td><td>{category}</td><td>{data.products.filter(p => p.category === category).length}</td><td><Status value="Active" /></td><td><Link to="/admin/$section" params={{ section: "products" }}>Manage products <ArrowRight size={13} /></Link></td></tr>)}</tbody></table></div>}
-      {section === "customers" && <><div className="admin-table-scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Status</th><th>Joined</th></tr></thead><tbody>{customers.map(c => <tr key={c.id}><td><span className="admin-product-cell"><span className="admin-initial">{c.name[0]}</span>{c.name}</span></td><td>{c.email}</td><td>{c.orders}</td><td>{money(c.spent)}</td><td><Status value={c.status} /></td><td>{c.date}</td></tr>)}</tbody></table></div>{customers.length === 0 && <Empty />}</>}
-      {["reviews", "marketing", "discounts", "content", "blog", "pages"].includes(section) && <><div className="admin-table-scroll"><table><thead><tr><th>{section === "reviews" ? "Product" : "Name"}</th><th>{section === "reviews" ? "Comment" : "Details"}</th><th>Status</th><th>Actions</th></tr></thead><tbody>{entries.map(entry => <tr key={entry.id}><td>{entry.name}</td><td className="admin-muted">{entry.detail}</td><td><Status value={entry.status} /></td><td>{section === "reviews" ? <select aria-label={`Moderate review for ${entry.name}`} value={entry.status} onChange={e => { const value = e.target.value; update(state => ({ ...state, entries: { ...state.entries, reviews: state.entries["reviews"]!.map(item => item.id === entry.id ? { ...item, status: value } : item) } })); notify(`Demo review marked ${value.toLowerCase()}`); }}>{["Approved", "Pending", "Rejected"].map(s => <option key={s}>{s}</option>)}</select> : <button className="admin-icon-button" aria-label={`Edit ${entry.name}`} onClick={() => setModal(entry)}><Pencil size={15} /></button>}</td></tr>)}</tbody></table></div>{entries.length === 0 && <Empty text="Create a draft to get started." />}</>}
-      <div className="admin-table-footer">Local workspace · browser storage<span>No live store changes</span></div>
-    </section>}
-    {modal && section === "orders" && modal !== "new" && "total" in modal && <Modal title={`Order #${modal.id}`} description="Manage this sample order. No email, payment or fulfilment action is triggered." close={() => setModal(null)}><div className="admin-order-summary"><img src={modal.image} alt="Ordered fragrance" /><div><h3>{modal.customer}</h3><p>{modal.email}</p><strong>{money(modal.total)}</strong><p>{modal.date}</p></div></div>{modal.items?.map((item,i)=><div key={i} className="admin-product-cell"><img className="admin-thumb" src={item.primary_image} alt=""/><div><strong>{item.name}</strong><p>{item.size_label ? `${item.size_label} · ` : ""}Qty {item.quantity} · {money(item.unit_price)}</p>{item.sku&&<small>SKU: {item.sku}</small>}</div></div>)}<form className="admin-edit-form" onSubmit={e => { e.preventDefault(); const value = String(new FormData(e.currentTarget).get("status")); update(state => ({ ...state, orders: state.orders.map(o => o.id === modal.id ? { ...o, status: value } : o) })); notify(`Updated demo order #${modal.id} to ${value}`); setModal(null); }}><label>Status<select name="status" defaultValue={modal.status}>{["Processing", "Completed", "Shipped", "Cancelled"].map(s => <option key={s}>{s}</option>)}</select></label><button className="admin-primary">Save status</button></form></Modal>}
-
-    {modal && creatable && section !== "products" && <Modal title={modal === "new" ? (createLabel[section] ?? "Create") : `Edit ${title}`} description="Save a local demo draft. Nothing is published to your live store." close={() => setModal(null)}><form className="admin-edit-form" onSubmit={saveEntry}><label>{section === "discounts" ? "Discount code" : "Title"}<input name="name" required defaultValue={modal !== "new" && "name" in modal ? modal.name : ""} /></label><label>Details<textarea name="detail" rows={5} required defaultValue={modal !== "new" && "detail" in modal ? modal.detail : ""} /></label><label>Status<select name="status" defaultValue={modal !== "new" ? "status" in modal ? modal.status : "Draft" : "Draft"}>{["Draft", "Active", "Published", "Paused"].map(s => <option key={s}>{s}</option>)}</select></label><button className="admin-primary">Save draft</button></form></Modal>}
-  </>;
+  function save(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const entry = modal && modal !== "new" && "section" in modal ? modal : null;
+    void run(() =>
+      saveStoreEntry({
+        data: {
+          id: entry?.id,
+          version: entry?.version,
+          section: effective as any,
+          name: String(f.get("name")),
+          detail: String(f.get("detail")),
+          status: String(f.get("status")) as any,
+          data:
+            effective === "discounts"
+              ? {
+                  type: String(f.get("type")) as "percent" | "fixed",
+                  value: Number(f.get("value")),
+                  minimum: Number(f.get("minimum")),
+                  expires: String(f.get("expires")),
+                }
+              : ["blog", "pages"].includes(effective)
+                ? { slug: String(f.get("slug")) }
+                : {},
+        },
+      }),
+    );
+  }
+  return (
+    <>
+      <section className="admin-page-heading">
+        <div>
+          <h1>{title}</h1>
+          <p>Connected to your live VOIX store.</p>
+        </div>
+        {creatable && (
+          <button className="admin-primary" onClick={() => setModal("new")}>
+            <Plus size={15} />
+            Create{" "}
+            {effective === "marketing"
+              ? "campaign draft"
+              : effective === "discounts"
+                ? "discount"
+                : "content"}
+          </button>
+        )}
+        {section === "orders" && (
+          <button
+            className="admin-primary"
+            onClick={() =>
+              csv("voix-orders", [
+                ["Order", "Customer", "Email", "Total GHS", "Status", "Payment", "Date"],
+                ...orders.map((o) => [
+                  o.reference,
+                  o.customer,
+                  o.email,
+                  String(o.total),
+                  o.status,
+                  o.payment_status,
+                  o.date,
+                ]),
+              ])
+            }
+          >
+            <Download size={15} />
+            Export
+          </button>
+        )}
+      </section>
+      {notice && (
+        <p className="admin-notice" role="status">
+          {notice}
+        </p>
+      )}
+      {section === "settings" ? (
+        <section className="admin-card admin-settings">
+          <div>
+            <h2>Store settings</h2>
+            <p>These settings control the storefront and checkout.</p>
+          </div>
+          <form
+            key={data.settingsVersion}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              void run(() =>
+                saveStoreSettings({
+                  data: {
+                    version: data.settingsVersion,
+                    value: {
+                      name: String(f.get("name")),
+                      email: String(f.get("email")),
+                      currency: "GHS",
+                      phone: String(f.get("phone")),
+                      announcement: String(f.get("announcement")),
+                      shippingFee: f.get("shipping") === "" ? null : Number(f.get("shipping")),
+                    },
+                  },
+                }),
+              );
+            }}
+          >
+            <label>
+              Store name
+              <input name="name" defaultValue={data.settings.name} required />
+            </label>
+            <label>
+              Contact email
+              <input name="email" type="email" defaultValue={data.settings.email} required />
+            </label>
+            <label>
+              Phone / WhatsApp
+              <input name="phone" defaultValue={data.settings.phone} required />
+            </label>
+            <label>
+              Announcement
+              <input
+                name="announcement"
+                maxLength={180}
+                defaultValue={data.settings.announcement}
+              />
+            </label>
+            <label>
+              Ghana shipping fee (GHS)
+              <input
+                name="shipping"
+                type="number"
+                min="0"
+                max="10000"
+                step="0.01"
+                defaultValue={data.settings.shippingFee ?? ""}
+              />
+              <small>Leave blank to quote shipping individually. Pickup is free.</small>
+            </label>
+            <p>Currency: GHS · Timezone: Africa/Accra</p>
+            <button disabled={busy} className="admin-primary">
+              {busy ? "Saving…" : "Save settings"}
+            </button>
+          </form>
+        </section>
+      ) : section === "analytics" ? (
+        <>
+          <div className="admin-kpis">
+            {[
+              ["Paid revenue", money(stats.revenue)],
+              ["Orders", stats.orders],
+              ["Customers", stats.customers],
+              ["Average paid order", money(stats.average)],
+            ].map(([k, v]) => (
+              <div key={k} className="admin-card admin-stat">
+                <p>{k}</p>
+                <strong>{v}</strong>
+              </div>
+            ))}
+          </div>
+          <SalesChart range={range} setRange={setRange} />
+        </>
+      ) : section === "team-access" ? (
+        <section className="admin-card admin-access">
+          <h2>Super Admin</h2>
+          <Status value="Active" />
+          <p>Access is enforced by the server using your existing administrator account.</p>
+          <p>
+            Additional team accounts require an identity-provider setup. No demo users or simulated
+            invitations are shown.
+          </p>
+        </section>
+      ) : section === "system-logs" ? (
+        <section className="admin-card">
+          <CardHeading title="Live store activity" />
+          <ul className="admin-activity">
+            {data.activity.map((e, i) => (
+              <li key={i}>{e}</li>
+            ))}
+          </ul>
+          {!data.activity.length && <p>No activity yet.</p>}
+        </section>
+      ) : (
+        <section className="admin-card admin-management">
+          {section === "marketing" && (
+            <>
+              <div className="admin-tabs">
+                {[
+                  ["marketing", "Campaign drafts"],
+                  ["subscribers", "Subscribers"],
+                  ["messages", "Contact messages"],
+                ].map(([v, l]) => (
+                  <button
+                    key={v}
+                    onClick={() => {
+                      setMarketingTab(v!);
+                      setStatus("All");
+                    }}
+                    aria-pressed={effective === v}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+              <p className="admin-muted p-4">
+                Signups and messages arrive here automatically. Campaign delivery needs an email
+                provider; saving a campaign does not send email.
+              </p>
+            </>
+          )}
+          <div className="admin-toolbar">
+            <label className="admin-table-search">
+              <Search size={15} />
+              <input
+                aria-label="Search records"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search records…"
+              />
+            </label>
+            <select
+              aria-label="Filter status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              {[
+                "All",
+                ...(section === "orders"
+                  ? ["Pending", "Processing", "Shipped", "Completed", "Cancelled"]
+                  : effective === "reviews"
+                    ? ["Pending", "Approved", "Rejected"]
+                    : [
+                        "Draft",
+                        "Published",
+                        "Active",
+                        "Paused",
+                        "Subscribed",
+                        "Unsubscribed",
+                        "New",
+                        "Resolved",
+                      ]),
+              ].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div className="admin-table-scroll">
+            <table>
+              {section === "orders" ? (
+                <>
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th>Payment</th>
+                      <th>Date</th>
+                      <th>Manage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orders.map((o) => (
+                      <tr key={o.id}>
+                        <td>{o.reference}</td>
+                        <td>{o.customer}</td>
+                        <td>
+                          {money(o.total)}
+                          {o.shipping === null && <small> + shipping quote</small>}
+                        </td>
+                        <td>
+                          <Status value={o.status} />
+                        </td>
+                        <td>
+                          <Status value={o.payment_status} />
+                        </td>
+                        <td>{o.date}</td>
+                        <td>
+                          <button aria-label={`Manage ${o.reference}`} onClick={() => setModal(o)}>
+                            <Pencil size={15} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </>
+              ) : section === "customers" ? (
+                <>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Orders</th>
+                      <th>Paid total</th>
+                      <th>Since</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.customers
+                      .filter((c) => matches(c.name + c.email))
+                      .map((c) => (
+                        <tr key={c.id}>
+                          <td>{c.name}</td>
+                          <td>{c.email}</td>
+                          <td>{c.orders}</td>
+                          <td>{money(c.spent)}</td>
+                          <td>{c.date}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </>
+              ) : section === "collections" ? (
+                <>
+                  <thead>
+                    <tr>
+                      <th>Collection</th>
+                      <th>Live products</th>
+                      <th>Manage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categories.filter(matches).map((c) => (
+                      <tr key={c}>
+                        <td>{c}</td>
+                        <td>{data.products.filter((p) => p.category === c && p.active).length}</td>
+                        <td>
+                          <Link
+                            to="/admin/$section"
+                            params={{ section: "products" }}
+                            search={{ q: c }}
+                          >
+                            Manage products →
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </>
+              ) : (
+                <>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Details</th>
+                      <th>Status</th>
+                      <th>Manage</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {entries.map((e) => (
+                      <tr key={e.id}>
+                        <td>
+                          {e.name}
+                          {e.data.slug && (
+                            <a
+                              className="block text-xs"
+                              href={`/${e.section === "blog" ? "journal" : "pages"}/${e.data.slug}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              View page →
+                            </a>
+                          )}
+                        </td>
+                        <td style={{ maxWidth: 440, whiteSpace: "pre-wrap" }}>
+                          {e.detail.slice(0, 300)}
+                          {e.data.reviewer && (
+                            <small className="block">
+                              {e.data.reviewer} · {e.data.rating ? `${e.data.rating}/5 · ` : ""}
+                              {e.data.email}
+                            </small>
+                          )}
+                        </td>
+                        <td>
+                          <Status value={e.status} />
+                        </td>
+                        <td>
+                          {["reviews", "subscribers", "messages"].includes(effective) ? (
+                            <select
+                              disabled={busy}
+                              aria-label={`Status for ${e.name}`}
+                              value={e.status}
+                              onChange={(event) =>
+                                void run(() =>
+                                  saveStoreEntry({
+                                    data: {
+                                      id: e.id,
+                                      version: e.version,
+                                      section: effective as any,
+                                      name: e.name,
+                                      detail: e.detail,
+                                      data: {},
+                                      status: event.target.value as any,
+                                    },
+                                  }),
+                                )
+                              }
+                            >
+                              {(effective === "reviews"
+                                ? ["Pending", "Approved", "Rejected"]
+                                : effective === "messages"
+                                  ? ["New", "Resolved"]
+                                  : ["Subscribed", "Unsubscribed"]
+                              ).map((s) => (
+                                <option key={s}>{s}</option>
+                              ))}
+                            </select>
+                          ) : (
+                            <button aria-label={`Edit ${e.name}`} onClick={() => setModal(e)}>
+                              <Pencil size={15} />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </>
+              )}
+            </table>
+          </div>
+          {(section === "orders"
+            ? !orders.length
+            : section === "customers"
+              ? !data.customers.length
+              : section === "collections"
+                ? false
+                : !entries.length) && (
+            <div className="admin-empty">
+              No records yet. Real storefront activity will appear here.
+            </div>
+          )}
+          <div className="admin-table-footer">
+            Live Supabase data<span>Refreshes every 15 seconds</span>
+          </div>
+        </section>
+      )}
+      {modal && (
+        <Dialog
+          open
+          onOpenChange={(o) => {
+            if (!o && !busy) setModal(null);
+          }}
+        >
+          <DialogContent className="voix-admin admin-modal max-h-[90vh] overflow-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {modal !== "new" && "reference" in modal
+                  ? `Order ${modal.reference}`
+                  : modal === "new"
+                    ? "Create record"
+                    : "Edit record"}
+              </DialogTitle>
+              <DialogDescription>Changes are saved to the live store.</DialogDescription>
+            </DialogHeader>
+            {modal !== "new" && "reference" in modal ? (
+              <>
+                <p>
+                  {modal.customer} · {modal.email}
+                </p>
+                <p>
+                  {Object.values(modal.address)
+                    .filter((v) => typeof v === "string")
+                    .join(", ")}
+                </p>
+                <p>{modal.note}</p>
+                {modal.items.map((i, index) => (
+                  <p key={index}>
+                    {i.name} {i.size_label} × {i.quantity} · {money(i.unit_price)}
+                  </p>
+                ))}
+                <form
+                  className="admin-edit-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = new FormData(e.currentTarget);
+                    void run(() =>
+                      updateStoreOrder({
+                        data: {
+                          id: modal.id,
+                          version: modal.version,
+                          status: String(f.get("status")) as any,
+                          payment: String(f.get("payment")) as any,
+                          ...(f.get("shipping") !== null && f.get("shipping") !== ""
+                            ? { shipping: Number(f.get("shipping")) }
+                            : {}),
+                        },
+                      }),
+                    );
+                  }}
+                >
+                  <label>
+                    Status
+                    <select name="status" defaultValue={modal.status}>
+                      {["Pending", "Processing", "Shipped", "Completed", "Cancelled"].map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Payment record
+                    <select name="payment" defaultValue={modal.payment_status}>
+                      {["Unpaid", "Paid", "Refunded"].map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {modal.mode === "ship" && modal.payment_status === "Unpaid" && (
+                    <label>
+                      Shipping quote (GHS)
+                      <input
+                        name="shipping"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        defaultValue={modal.shipping ?? ""}
+                      />
+                    </label>
+                  )}
+                  <p>
+                    Mark Paid only after verifying receipt of payment. Refunded records a refund
+                    already made; it does not transfer money. Processing reserves inventory;
+                    cancelling releases it.
+                  </p>
+                  <button disabled={busy} className="admin-primary">
+                    Save order
+                  </button>
+                </form>
+              </>
+            ) : (
+              <form className="admin-edit-form" onSubmit={save}>
+                <label>
+                  {effective === "discounts" ? "Coupon code" : "Title"}
+                  <input
+                    name="name"
+                    required
+                    maxLength={180}
+                    defaultValue={modal === "new" ? "" : modal.name}
+                  />
+                </label>
+                {["blog", "pages"].includes(effective) && (
+                  <label>
+                    URL slug
+                    <input
+                      name="slug"
+                      required
+                      pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                      defaultValue={modal === "new" ? "" : modal.data.slug}
+                    />
+                  </label>
+                )}
+                <label>
+                  {effective === "content" ? "Storefront notice text" : "Content / details"}
+                  <textarea
+                    name="detail"
+                    rows={6}
+                    maxLength={20000}
+                    defaultValue={modal === "new" ? "" : modal.detail}
+                  />
+                </label>
+                {effective === "discounts" && (
+                  <>
+                    <label>
+                      Type
+                      <select
+                        name="type"
+                        defaultValue={modal === "new" ? "percent" : modal.data.type}
+                      >
+                        <option value="percent">Percentage</option>
+                        <option value="fixed">Fixed GHS</option>
+                      </select>
+                    </label>
+                    <label>
+                      Discount value
+                      <input
+                        name="value"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        required
+                        defaultValue={modal === "new" ? "" : modal.data.value}
+                      />
+                    </label>
+                    <label>
+                      Minimum subtotal
+                      <input
+                        name="minimum"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        defaultValue={modal === "new" ? 0 : (modal.data.minimum ?? 0)}
+                      />
+                    </label>
+                    <label>
+                      Expiry date
+                      <input
+                        name="expires"
+                        type="date"
+                        defaultValue={modal === "new" ? "" : modal.data.expires}
+                      />
+                    </label>
+                  </>
+                )}
+                <label>
+                  Status
+                  <select name="status" defaultValue={modal === "new" ? "Draft" : modal.status}>
+                    {(effective === "marketing"
+                      ? ["Draft", "Paused"]
+                      : effective === "discounts"
+                        ? ["Draft", "Active", "Paused"]
+                        : ["Draft", "Published", "Paused"]
+                    ).map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                {effective === "content" && (
+                  <p>Published notices appear above the storefront footer.</p>
+                )}
+                <button disabled={busy} className="admin-primary">
+                  {busy ? "Saving…" : "Save"}
+                </button>
+              </form>
+            )}
+            {notice && <p role="status">{notice}</p>}
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
+  );
 }

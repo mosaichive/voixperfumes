@@ -1,3 +1,5 @@
+import {NewsletterForm,StoreNotices,StoreTraffic} from "./StoreContent";
+import {useStorePublic} from "@/lib/commerce/queries";
 import { useCommerce } from "./StorefrontCommerce";
 import "./scroll-motion.css";
 import "./interaction-motion.css";
@@ -16,7 +18,8 @@ export function Monogram({ className = "h-7 w-7" }: { className?: string }) {
 }
 
 export function AnnouncementBar({ message }: { message?: string } = {}) {
-  const msgs = message ? [message] : ["Handcrafted in Accra, Ghana", "Small-batch niche perfumery", "Gift wrapping on every order"];
+  const {data:store}=useStorePublic();
+  const msgs = store?.settings.announcement ? [store.settings.announcement] : message ? [message] : ["Handcrafted in Accra, Ghana", "Small-batch niche perfumery", "Gift wrapping on every order"];
   const [i, setI] = useState(0);
   useEffect(() => {
     if (msgs.length < 2) return;
@@ -27,7 +30,7 @@ export function AnnouncementBar({ message }: { message?: string } = {}) {
     <div className="bg-gold text-ink">
       <div className="wrap flex h-[30px] items-center justify-between eyebrow !text-[10px]">
         <span key={i} className="reveal">{msgs[i]}</span>
-        <span className="hidden gap-8 sm:flex"><span>Shipping worldwide</span><span>$ USD</span></span>
+        <span className="hidden gap-8 sm:flex"><span>Shipping worldwide</span><span>₵ GHS</span></span>
       </div>
     </div>
   );
@@ -246,28 +249,26 @@ export function NewsletterModal() {
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay p-4 reveal" onClick={close}>
       <div role="dialog" aria-modal="true" aria-labelledby="nl-title" onClick={(e) => e.stopPropagation()} className="pattern relative w-full max-w-[680px] bg-cream px-8 py-14 text-center sm:px-20">
         <button aria-label="Close" onClick={close} className="absolute right-4 top-4 text-foreground"><X className="h-5 w-5" strokeWidth={1.2} /></button>
-        <p className="eyebrow text-gold">On your first order</p>
-        <h2 id="nl-title" className="mt-3 text-5xl sm:text-6xl">Get 5% OFF</h2>
-        <form className="mt-8 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); close(); }}>
-          <input ref={ref} required placeholder="First Name" className="h-12 border border-foreground/30 bg-paper px-4 text-sm outline-none focus:border-gold" />
-          <input required type="email" placeholder="Email" className="h-12 border border-foreground/30 bg-paper px-4 text-sm outline-none focus:border-gold" />
-          <button className="btn btn-gold mt-2 h-12 w-full">Get coupon now</button>
-        </form>
-        <p className="mt-4 text-xs text-muted-foreground">This popup shows only one time — get this offer now.</p>
+        <p className="eyebrow text-gold">From the house of VOIX</p>
+        <h2 id="nl-title" className="mt-3 text-5xl sm:text-6xl">Stay in the know</h2>
+        <NewsletterForm popup />
+        <p className="mt-4 text-xs text-muted-foreground">Subscribe for fragrance news and offers.</p>
       </div>
     </div>
   );
 }
 
 export function ChatButton() {
+  const {data}=useStorePublic();
   return (
-    <a href="https://wa.me/" aria-label="Chat on WhatsApp" className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-gold text-ink transition-transform hover:scale-105">
+    <a href={`https://wa.me/${(data?.settings.phone??"+233544909011").replace(/\D/g,"")}`} aria-label="Chat on WhatsApp" className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-gold text-ink transition-transform hover:scale-105">
       <MessageCircle className="h-5 w-5" strokeWidth={1.4} />
     </a>
   );
 }
 
 export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string } = {}) {
+ const {data:store}=useStorePublic();
   const cols: [string, [string, string][]][] = [
     ["Fragrances", [["For Her", "/women"], ["For Him", "/men"], ["Unisex", "/unisex"], ["Discovery", "/collections"], ["All Collections", "/collections"]]],
     ["The House", [["Homepage", "/"], ["Our Story", "/the-perfumer"], ["The Perfumer", "/the-perfumer"], ["Our Locations", "/contact"], ["Our Gallery", "/"]]],
@@ -276,15 +277,13 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
   ];
   const word = `VOIX ${marqueeSeparator} `;
   return (
-    <footer className="overflow-hidden bg-ink text-gold-soft">
+    <><StoreTraffic/><StoreNotices/><footer className="overflow-hidden bg-ink text-gold-soft">
       <div className="wrap grid gap-14 pb-14 pt-24 lg:grid-cols-[1fr_1.6fr]">
         <div>
           <Monogram className="h-9 w-9" />
           <p className="mt-8 max-w-sm font-serif text-xl leading-snug text-cream">Subscribe to Our Newsletter for the Latest Updates On Products &amp; New Releases</p>
-          <form className="mt-6 max-w-sm" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Email" aria-label="Email" className="h-11 w-full border-b border-line-dark bg-transparent text-sm text-cream outline-none placeholder:text-gold-soft/60 focus:border-gold" />
-            <button className="btn btn-gold mt-5">Subscribe</button>
-          </form>
+          <NewsletterForm />
+          <a className="mt-4 block text-sm" href={`mailto:${store?.settings.email??"shop@voixperfumes.com"}`}>{store?.settings.email??"shop@voixperfumes.com"}</a>
         </div>
         <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
           {cols.map(([t, ls]) => (
@@ -297,6 +296,7 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
           ))}
         </div>
       </div>
+      <div className="wrap flex flex-wrap gap-6 py-6">{store?.entries.filter(e=>e.section==="pages"||e.section==="blog").map(e=><a key={e.id} href={`/${e.section==="blog"?"journal":"pages"}/${e.data.slug}`} className="text-sm">{e.name}</a>)}</div>
       <div className="wrap"><div className="border-t border-line-dark" /></div>
       <div className="py-10" aria-hidden>
         <div className="animate-marquee flex w-max whitespace-nowrap font-sans text-[80px] font-light uppercase leading-none tracking-[0.04em] text-gold md:text-[110px]">
@@ -307,7 +307,7 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
         <div className="flex gap-6"><Link to="/faqs">Privacy Policy</Link><Link to="/faqs">Terms Of Service</Link></div>
         <span>© 2026 VOIX. All rights reserved.</span>
       </div>
-    </footer>
+    </footer></>
   );
 }
 

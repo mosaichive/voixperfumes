@@ -1,3 +1,4 @@
+import {useStorePublic} from "@/lib/commerce/queries";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -368,6 +369,7 @@ export function ProductDetailPage({
   slug: string;
   initialProduct: LiveProduct;
 }) {
+  const {data:store}=useStorePublic();
   const query = useQuery({
     queryKey: ["live-products", "detail", slug],
     queryFn: () => getProduct({ data: { slug } }),
@@ -394,6 +396,7 @@ export function ProductDetailPage({
           <Link to="/shop">Explore the collection</Link>
         </main>
       )}
+      {store?.entries.filter(e=>e.section==="reviews"&&e.data.product_id===query.data?.id).map(e=><article key={e.id} className="wrap py-8"><h2 className="text-2xl">{e.data.reviewer} · {e.data.rating}/5</h2><p className="mt-3 whitespace-pre-wrap">{e.detail}</p></article>)}
       <Footer />
     </>
   );
