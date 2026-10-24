@@ -537,7 +537,7 @@ export function ManagementPage({
                 <p>{modal.note}</p>
                 {modal.items.map((i, index) => (
                   <p key={index}>
-                    {i.name} {i.size_label} × {i.quantity} · {money(i.unit_price)}
+                    {i.name} {i.shade_name ?? ""} {i.size_label} × {i.quantity} · {money(i.unit_price)}
                   </p>
                 ))}
                 <form

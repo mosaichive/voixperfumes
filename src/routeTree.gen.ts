@@ -28,6 +28,8 @@ import { Route as UnisexRouteImport } from './routes/unisex'
 import { Route as WomenRouteImport } from './routes/women'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as CosmeticsIndexRouteImport } from './routes/cosmetics.index'
+import { Route as CosmeticsCategoryRouteImport } from './routes/cosmetics.$category'
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
@@ -128,6 +130,16 @@ const AdminSectionRoute = AdminSectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => AdminRoute,
 } as any)
+const CosmeticsIndexRoute = CosmeticsIndexRouteImport.update({
+  id: '/cosmetics/',
+  path: '/cosmetics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CosmeticsCategoryRoute = CosmeticsCategoryRouteImport.update({
+  id: '/cosmetics/$category',
+  path: '/cosmetics/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JournalSlugRoute = JournalSlugRouteImport.update({
   id: '/journal/$slug',
   path: '/journal/$slug',
@@ -168,10 +180,12 @@ export interface FileRoutesByFullPath {
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/cosmetics/$category': typeof CosmeticsCategoryRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/cosmetics/': typeof CosmeticsIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -192,10 +206,12 @@ export interface FileRoutesByTo {
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/cosmetics/$category': typeof CosmeticsCategoryRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/cosmetics': typeof CosmeticsIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRoutesById {
@@ -218,10 +234,12 @@ export interface FileRoutesById {
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/cosmetics/$category': typeof CosmeticsCategoryRoute
   '/journal/$slug': typeof JournalSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/cosmetics/': typeof CosmeticsIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRouteTypes {
@@ -245,10 +263,12 @@ export interface FileRouteTypes {
     | '/unisex'
     | '/women'
     | '/admin/$section'
+    | '/cosmetics/$category'
     | '/journal/$slug'
     | '/pages/$slug'
     | '/products/$slug'
     | '/admin/'
+    | '/cosmetics/'
     | '/api/flutterwave/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -269,10 +289,12 @@ export interface FileRouteTypes {
     | '/unisex'
     | '/women'
     | '/admin/$section'
+    | '/cosmetics/$category'
     | '/journal/$slug'
     | '/pages/$slug'
     | '/products/$slug'
     | '/admin'
+    | '/cosmetics'
     | '/api/flutterwave/webhook'
   id:
     | '__root__'
@@ -294,10 +316,12 @@ export interface FileRouteTypes {
     | '/unisex'
     | '/women'
     | '/admin/$section'
+    | '/cosmetics/$category'
     | '/journal/$slug'
     | '/pages/$slug'
     | '/products/$slug'
     | '/admin/'
+    | '/cosmetics/'
     | '/api/flutterwave/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -319,9 +343,11 @@ export interface RootRouteChildren {
   TrackOrderRoute: typeof TrackOrderRoute
   UnisexRoute: typeof UnisexRoute
   WomenRoute: typeof WomenRoute
+  CosmeticsCategoryRoute: typeof CosmeticsCategoryRoute
   JournalSlugRoute: typeof JournalSlugRoute
   PagesSlugRoute: typeof PagesSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  CosmeticsIndexRoute: typeof CosmeticsIndexRoute
   ApiFlutterwaveWebhookRoute: typeof ApiFlutterwaveWebhookRoute
 }
 
@@ -460,6 +486,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSectionRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/cosmetics/': {
+      id: '/cosmetics/'
+      path: '/cosmetics'
+      fullPath: '/cosmetics/'
+      preLoaderRoute: typeof CosmeticsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cosmetics/$category': {
+      id: '/cosmetics/$category'
+      path: '/cosmetics/$category'
+      fullPath: '/cosmetics/$category'
+      preLoaderRoute: typeof CosmeticsCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/journal/$slug': {
       id: '/journal/$slug'
       path: '/journal/$slug'
@@ -521,9 +561,11 @@ const rootRouteChildren: RootRouteChildren = {
   TrackOrderRoute: TrackOrderRoute,
   UnisexRoute: UnisexRoute,
   WomenRoute: WomenRoute,
+  CosmeticsCategoryRoute: CosmeticsCategoryRoute,
   JournalSlugRoute: JournalSlugRoute,
   PagesSlugRoute: PagesSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  CosmeticsIndexRoute: CosmeticsIndexRoute,
   ApiFlutterwaveWebhookRoute: ApiFlutterwaveWebhookRoute,
 }
 export const routeTree = rootRouteImport

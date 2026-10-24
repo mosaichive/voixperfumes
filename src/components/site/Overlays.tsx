@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Search, Minus, Plus, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useProducts } from "@/lib/products/queries";
-import { productPath } from "@/lib/products/model";
+import { productPath, matchesProductSearch } from "@/lib/products/model";
 import { cartKey, type CartLine } from "@/lib/products/cart";
 const cedi = (n: number) =>
   `GHS ${n.toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -19,13 +19,7 @@ function SearchOverlay({ open, close }: { open: boolean; close: () => void }) {
   const [q, setQ] = useState("");
   const catalog = useProducts();
   const query = q.trim().toLowerCase();
-  const results = query
-    ? (catalog.data ?? []).filter((p) =>
-        `${p.name} ${p.category} ${p.badge} ${p.fragrance_type} ${p.description}`
-          .toLowerCase()
-          .includes(query),
-      )
-    : [];
+  const results = query ? (catalog.data ?? []).filter((p) => matchesProductSearch(p, query)) : [];
   return (
     <Dialog.Root
       open={open}
@@ -189,6 +183,7 @@ export function Overlays(p: Props) {
                         >
                           {i.name}
                         </Link>
+                        {i.shade_name && <p className="text-[12px]">Shade: {i.shade_name}</p>}
                         {i.size_label && <p className="mt-1 text-[12px]">{i.size_label}</p>}
                         <p className="mt-1 text-[12px] text-muted-foreground">
                           {cedi(i.unit_price)}
@@ -234,7 +229,11 @@ export function Overlays(p: Props) {
                     <span>Subtotal</span>
                     <span>{cedi(p.lines.reduce((n, i) => n + i.quantity * i.unit_price, 0))}</span>
                   </div>
-                  <Link to="/checkout" onClick={p.closeBag} className="btn btn-gold mt-5 h-12 w-full">
+                  <Link
+                    to="/checkout"
+                    onClick={p.closeBag}
+                    className="btn btn-gold mt-5 h-12 w-full"
+                  >
                     Checkout
                   </Link>
                 </div>

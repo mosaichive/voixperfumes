@@ -600,7 +600,7 @@ function CheckoutPage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-sans text-sm font-medium leading-tight">{i.name}</p>
-                          {i.size_label && <p className="text-[12px]">Size: {i.size_label}</p>}
+                          {i.shade_name && <p className="text-[12px]">Shade: {i.shade_name}</p>}{i.size_label && <p className="text-[12px]">Size: {i.size_label}</p>}
                           <p className="text-[12px] text-muted-foreground">{ghs(i.unit_price)}</p>
                           {!i.available && (
                             <p className="text-[12px] text-destructive">

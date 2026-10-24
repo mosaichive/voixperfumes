@@ -1,4 +1,6 @@
-import {useStorePublic} from "@/lib/commerce/queries";
+import { VariantSelector } from "./VariantSelector";
+import { isCosmetic, beautyFields } from "@/lib/products/model";
+import { useStorePublic } from "@/lib/commerce/queries";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -33,12 +35,14 @@ function Accordion({ title, content }: { title: string; content: string }) {
   );
 }
 function Detail({ product: p }: { product: LiveProduct }) {
+  const [previousIndex, setPreviousIndex] = useState(0);
   const [index, setIndex] = useState(0),
     [zoom, setZoom] = useState(false),
     [variantId, setVariantId] = useState<string | null>(null),
     [quantity, setQuantity] = useState(1),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const beauty = isCosmetic(p);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const commerce = useCommerce();
   const images = p.images.length
@@ -60,7 +64,11 @@ function Detail({ product: p }: { product: LiveProduct }) {
   const price = option
     ? ghs(option.price)
     : `${ghs(pricing.price)}${pricing.max_price ? ` – ${ghs(pricing.max_price)}` : ""}`;
-  const change = (delta: number) => setIndex((i) => (i + delta + images.length) % images.length);
+  const selectImage = (next: number) => {
+    setPreviousIndex(current);
+    setIndex(next);
+  };
+  const change = (delta: number) => selectImage((current + delta + images.length) % images.length);
   async function add() {
     if (busy || !option || !available) return;
     setBusy(true);
@@ -123,7 +131,7 @@ function Detail({ product: p }: { product: LiveProduct }) {
                   <img
                     key={image.id}
                     className={i === current ? "is-selected" : ""}
-                    src={image.image_url}
+                    src={i === current || i === previousIndex ? image.image_url : undefined}
                     alt={image.alt_text || `${p.name} — view ${i + 1}`}
                     loading={i === 0 ? "eager" : "lazy"}
                     fetchPriority={i === 0 ? "high" : "auto"}
@@ -165,7 +173,7 @@ function Detail({ product: p }: { product: LiveProduct }) {
                     key={image.id}
                     aria-label={`Show product image ${i + 1}`}
                     aria-pressed={i === current}
-                    onClick={() => setIndex(i)}
+                    onClick={() => selectImage(i)}
                   >
                     <img
                       src={image.image_url}
@@ -177,7 +185,13 @@ function Detail({ product: p }: { product: LiveProduct }) {
               </div>
             </div>
             <div className="detail-info">
-              {p.fragrance_type && <p className="eyebrow text-gold">{p.fragrance_type}</p>}
+              {(beauty || p.fragrance_type) && (
+                <p className="eyebrow text-gold">
+                  {beauty
+                    ? `${p.category}${p.subcategory ? ` · ${p.subcategory}` : ""}`
+                    : p.fragrance_type}
+                </p>
+              )}
               <h1>{p.name}</h1>
               <div className="detail-rating">
                 {p.reviews > 0 ? (
@@ -205,43 +219,28 @@ function Detail({ product: p }: { product: LiveProduct }) {
                 {price}
               </div>
               {p.has_sizes && (
-                <div className="detail-sizes">
-                  <p className="eyebrow">
-                    Size{option?.size_label ? `: ${option.size_label}` : ""}
-                  </p>
-                  <div className="detail-size-grid">
-                    {p.variants
-                      .filter((v) => v.active)
-                      .map((v) => (
-                        <button
-                          key={v.id}
-                          aria-pressed={variantId === v.id}
-                          onClick={() => {
-                            setVariantId(v.id);
-                            setQuantity(1);
-                            setError("");
-                          }}
-                        >
-                          {v.badge && <span className="detail-size-badge">{v.badge}</span>}
-                          <strong>{v.size_label}</strong>
-                          <small>{ghs(v.price)}</small>
-                        </button>
-                      ))}
-                  </div>
-                  <button
-                    className="detail-clear"
-                    onClick={() => {
-                      setVariantId(null);
-                      setQuantity(1);
-                    }}
-                  >
-                    Clear
-                  </button>
-                </div>
+                <VariantSelector
+                  variants={p.variants}
+                  value={variantId}
+                  onPreview={(imageId) => {
+                    const next = images.findIndex((i) => i.id === imageId);
+                    if (next >= 0) selectImage(next);
+                  }}
+                  onChange={(id) => {
+                    setVariantId(id);
+                    setQuantity(1);
+                    setError("");
+                    const imageId = p.variants.find((v) => v.id === id)?.image_id;
+                    const next = images.findIndex((i) => i.id === imageId);
+                    if (next >= 0) selectImage(next);
+                  }}
+                />
               )}
               <p className="detail-stock" role="status">
                 {p.has_sizes && !option
-                  ? "Select a size"
+                  ? beauty
+                    ? "Select an available option"
+                    : "Select a size"
                   : available === 0
                     ? "Out of stock"
                     : "In stock"}
@@ -290,35 +289,47 @@ function Detail({ product: p }: { product: LiveProduct }) {
                 </button>
               </div>
               {error && <p role="alert">{error}</p>}
-              <div className="detail-trust">
-                <div>
-                  <MapPin size={16} />
-                  <span>
-                    Crafted & bottled
-                    <br />
-                    in Accra, Ghana
-                  </span>
+              {!beauty && (
+                <div className="detail-trust">
+                  <div>
+                    <MapPin size={16} />
+                    <span>
+                      Crafted & bottled
+                      <br />
+                      in Accra, Ghana
+                    </span>
+                  </div>
+                  <div>
+                    <Star size={16} />
+                    <span>
+                      Worn by icons,
+                      <br />
+                      loved globally
+                    </span>
+                  </div>
+                  <div>
+                    <Headphones size={16} />
+                    <span>
+                      48-hour
+                      <br />
+                      order support
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <Star size={16} />
-                  <span>
-                    Worn by icons,
-                    <br />
-                    loved globally
-                  </span>
-                </div>
-                <div>
-                  <Headphones size={16} />
-                  <span>
-                    48-hour
-                    <br />
-                    order support
-                  </span>
-                </div>
-              </div>
+              )}
+              {beauty &&
+                Object.entries(beautyFields).map(([key, label]) => {
+                  const content = p.cosmetic_details?.[key as keyof typeof beautyFields];
+                  return content ? <Accordion key={key} title={label} content={content} /> : null;
+                })}
               <Accordion
                 title="Authenticity & care"
-                content={p.care_instructions || storePolicies.care}
+                content={
+                  p.care_instructions ||
+                  (beauty
+                    ? "Follow the directions and care information on your product packaging. For product advice, contact customerservice@voixperfumes.com."
+                    : storePolicies.care)
+                }
               />
               <Accordion title="Shipping & delivery" content={storePolicies.shipping} />
               <Accordion title="Returns & refunds" content={storePolicies.returns} />
@@ -327,7 +338,7 @@ function Detail({ product: p }: { product: LiveProduct }) {
           </div>
         </div>
       </main>
-      {p.show_notes && (p.top_notes || p.heart_notes || p.base_notes) && (
+      {!beauty && p.show_notes && (p.top_notes || p.heart_notes || p.base_notes) && (
         <section className="detail-composition">
           <div className="wrap">
             <p className="eyebrow">The composition</p>
@@ -369,7 +380,7 @@ export function ProductDetailPage({
   slug: string;
   initialProduct: LiveProduct;
 }) {
-  const {data:store}=useStorePublic();
+  const { data: store } = useStorePublic();
   const query = useQuery({
     queryKey: ["live-products", "detail", slug],
     queryFn: () => getProduct({ data: { slug } }),
@@ -380,7 +391,7 @@ export function ProductDetailPage({
   return (
     <>
       <AnnouncementBar />
-      <Navbar activeParent="Fragrance" />
+      <Navbar activeParent={isCosmetic(initialProduct) ? "Cosmetics" : "Fragrance"} />
       {query.isError ? (
         <main className="wrap py-24">
           <p role="alert">
@@ -396,7 +407,16 @@ export function ProductDetailPage({
           <Link to="/shop">Explore the collection</Link>
         </main>
       )}
-      {store?.entries.filter(e=>e.section==="reviews"&&e.data.product_id===query.data?.id).map(e=><article key={e.id} className="wrap py-8"><h2 className="text-2xl">{e.data.reviewer} · {e.data.rating}/5</h2><p className="mt-3 whitespace-pre-wrap">{e.detail}</p></article>)}
+      {store?.entries
+        .filter((e) => e.section === "reviews" && e.data.product_id === query.data?.id)
+        .map((e) => (
+          <article key={e.id} className="wrap py-8">
+            <h2 className="text-2xl">
+              {e.data.reviewer} · {e.data.rating}/5
+            </h2>
+            <p className="mt-3 whitespace-pre-wrap">{e.detail}</p>
+          </article>
+        ))}
       <Footer />
     </>
   );

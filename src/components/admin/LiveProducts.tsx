@@ -9,7 +9,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { changeLiveProduct } from "@/lib/products/api";
-import { productCategories, type LiveProduct, type ProductInput } from "@/lib/products/model";
+import {
+  productCategories,
+  productTypes,
+  productTypeLabels,
+  type LiveProduct,
+  type ProductInput,
+} from "@/lib/products/model";
 import { productsKey, useProducts } from "@/lib/products/queries";
 import { money } from "./data";
 
@@ -19,6 +25,7 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
   const client = useQueryClient();
   const [search, setSearch] = useState(initialQuery);
   const [tab, setTab] = useState("All");
+  const [type, setType] = useState("All");
   const [status, setStatus] = useState("All");
   const [editing, setEditing] = useState<LiveProduct | "new" | null>(null);
   const [deleting, setDeleting] = useState<LiveProduct | null>(null);
@@ -28,6 +35,7 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
   const products = query.data ?? [];
   const shown = products.filter(
     (p) =>
+      (type === "All" || p.product_type === type) &&
       p.name.toLowerCase().includes(search.toLowerCase()) &&
       (tab === "All" || p.tags.includes(tab as ProductInput["category"])) &&
       (status === "All" || p.active === (status === "Active")),
@@ -60,7 +68,7 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
       <section className="admin-page-heading">
         <div>
           <h1>Products</h1>
-          <p>Manage your fragrance products.</p>
+          <p>Manage your fragrance and beauty products.</p>
         </div>
         <button className="admin-primary" onClick={() => setEditing("new")}>
           <Plus size={15} />
@@ -110,6 +118,18 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
             />
           </label>
           <select
+            aria-label="Filter product type"
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+          >
+            <option value="All">All product types</option>
+            {productTypes.map((t) => (
+              <option key={t} value={t}>
+                {productTypeLabels[t]}
+              </option>
+            ))}
+          </select>
+          <select
             aria-label="Filter status"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
@@ -127,7 +147,8 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
               <tr>
                 <th>Image</th>
                 <th>Name</th>
-                <th>Category</th>
+                <th>Type / Category</th>
+                <th>Variants</th>
                 <th>Price</th>
                 <th>Stock</th>
                 <th>Status</th>
@@ -141,7 +162,10 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
                     <img className="admin-thumb" src={p.primary_image_url} alt="" />
                   </td>
                   <td>{p.name}</td>
-                  <td>{p.category}</td>
+                  <td>
+                    {productTypeLabels[p.product_type]} / {p.category}
+                  </td>
+                  <td>{p.has_sizes ? p.variants.filter((v) => v.active).length : "—"}</td>
                   <td>{money(p.price)}</td>
                   <td>{p.stock}</td>
                   <td>

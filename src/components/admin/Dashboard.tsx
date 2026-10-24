@@ -124,7 +124,7 @@ export function Dashboard() {
       return a;
     }, {});
   const categoryTotal = Object.values(revenueByCategory).reduce((a, b) => a + b, 0);
-  const categorySales = categoryTemplate.map((c) => ({
+  const categorySales = [...categoryTemplate, ...Object.keys(revenueByCategory).filter(name=>!categoryTemplate.some(c=>c.name===name)).map(name=>({name,color:"#A97A36",value:0}))].map((c) => ({
     ...c,
     value: categoryTotal ? Math.round(((revenueByCategory[c.name] ?? 0) / categoryTotal) * 100) : 0,
   }));

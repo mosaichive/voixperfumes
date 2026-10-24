@@ -29,12 +29,18 @@ export async function listProducts(admin = false): Promise<LiveProduct[]> {
   if (!admin) query = query.eq("active", true);
   const { data, error } = await query;
   if (error) throw new Error("Products could not be loaded. Please try again.");
-  const products=(data ?? []).map(normalizeProduct);
+  const products = (data ?? []).map(normalizeProduct);
   return admin ? products : withLiveRatings(products);
 }
 export function normalizeProduct(row: LiveProduct): LiveProduct {
   const product = {
     ...row,
+    product_type: row.product_type ?? "fragrance",
+    cosmetic_details: row.cosmetic_details ?? {},
+    subcategory: row.subcategory ?? "",
+    collection: row.collection ?? "",
+    featured: row.featured ?? false,
+    new_arrival: row.new_arrival ?? false,
     images: (row.images ?? []).sort((a, b) => a.sort_order - b.sort_order),
     variants: (row.variants ?? [])
       .filter((v) => !(v as typeof v & { archived_at?: string }).archived_at)
@@ -52,7 +58,9 @@ export async function findProduct(slug: string) {
     .is("archived_at", null)
     .maybeSingle();
   if (error) throw new Error("Product could not be loaded.");
-  return data ? (await withLiveRatings([normalizeProduct(data as LiveProduct)]))[0] ?? null : null;
+  return data
+    ? ((await withLiveRatings([normalizeProduct(data as LiveProduct)]))[0] ?? null)
+    : null;
 }
 const bucket = "product-images";
 const safePath = /^[0-9a-f-]{36}\/(primary|hover|gallery)-[0-9a-f-]{36}\.(jpg|png|webp)$/;
@@ -171,8 +179,31 @@ export async function cleanupImages(paths: string[]) {
   return { ok: true };
 }
 
-async function withLiveRatings(products:LiveProduct[]){
- const {data,error}=await productDatabase(true).from("store_entries").select("data").eq("section","reviews").eq("status","Approved");
- if(error)throw new Error("Reviews could not be loaded. Please try again.");
- return products.map(p=>{const ratings=(data??[]).filter(r=>r.data.product_id===p.id).map(r=>Number(r.data.rating));return {...p,reviews:ratings.length,rating:ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0};});
+async function withLiveRatings(products: LiveProduct[]) {
+  const { data, error } = await productDatabase(true)
+    .from("store_entries")
+    .select("data")
+    .eq("section", "reviews")
+    .eq("status", "Approved");
+  if (error) throw new Error("Reviews could not be loaded. Please try again.");
+  const beauty = products.some(
+    (p) => p.product_type === "cosmetics" || p.product_type === "beauty_set",
+  );
+  const sales = beauty
+    ? await productDatabase(true).rpc("product_sales_counts")
+    : { data: [], error: null };
+  if (sales.error) throw new Error("Product sales could not be loaded.");
+  return products.map((p) => {
+    const ratings = (data ?? [])
+      .filter((r) => r.data.product_id === p.id)
+      .map((r) => Number(r.data.rating));
+    return {
+      ...p,
+      sold_units: Number(
+        (sales.data ?? []).find((s: { product_id: string }) => s.product_id === p.id)?.units ?? 0,
+      ),
+      reviews: ratings.length,
+      rating: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0,
+    };
+  });
 }

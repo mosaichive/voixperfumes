@@ -10,6 +10,7 @@ export type CartLine = CartSelection & {
   name: string;
   slug: string;
   size_label: string;
+  shade_name: string;
   unit_price: number;
   primary_image: string;
   stock: number;
@@ -25,8 +26,12 @@ export function resolveCart(products: LiveProduct[], items: CartSelection[]): Ca
       name: product?.name ?? "Unavailable product",
       slug: product?.slug ?? "",
       size_label: option?.size_label ?? "",
+      shade_name: option?.shade_name ?? "",
       unit_price: option?.price ?? 0,
-      primary_image: product?.primary_image_url ?? "",
+      primary_image:
+        product?.images.find((i) => i.id === option?.image_id)?.image_url ??
+        product?.primary_image_url ??
+        "",
       sku: option?.sku ?? "",
       stock: option?.stock ?? 0,
       available: !!option && option.stock >= item.quantity,

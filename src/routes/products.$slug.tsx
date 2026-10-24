@@ -15,8 +15,14 @@ export const Route = createFileRoute("/products/$slug")({
         content:
           p?.short_tagline ||
           p?.description.slice(0, 160) ||
-          "Explore the VOIX fragrance collection.",
+          "Discover fragrance and beauty by VOIX.",
       },
+      { property: "og:title", content: p ? `${p.name} — VOIX` : "VOIX" },
+      {
+        property: "og:description",
+        content: p?.short_tagline || p?.description.slice(0, 160) || "Your Scent, Your Voice.",
+      },
+      ...(p ? [{ property: "og:image", content: p.primary_image_url }] : []),
     ],
     links: p ? [{ rel: "preload", as: "image", href: p.primary_image_url }] : [],
   }),

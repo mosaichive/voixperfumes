@@ -9,7 +9,9 @@ export function LiveCollectionGrid({
 }) {
   const query = useCatalog();
   const products = query.data.filter(
-    (p) => !category || p.tags.includes(category as (typeof p.tags)[number]),
+    (p) =>
+      !["cosmetics", "beauty_set"].includes(p.product_type) &&
+      (!category || p.tags.includes(category as (typeof p.tags)[number])),
   );
   if (query.isPending)
     return (
