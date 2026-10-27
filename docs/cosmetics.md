@@ -1,3 +1,5 @@
+> Superseded by the Room Diffusers department on 2026-10-27. See [room-diffusers.md](room-diffusers.md). This document records the previous implementation.
+
 # VOIX Beauty
 
 The cosmetics department uses the existing product, image, variant, review, cart,

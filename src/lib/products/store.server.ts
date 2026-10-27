@@ -186,10 +186,10 @@ async function withLiveRatings(products: LiveProduct[]) {
     .eq("section", "reviews")
     .eq("status", "Approved");
   if (error) throw new Error("Reviews could not be loaded. Please try again.");
-  const beauty = products.some(
-    (p) => p.product_type === "cosmetics" || p.product_type === "beauty_set",
+  const diffuser = products.some(
+    (p) => p.product_type === "room_diffuser" || p.product_type === "diffuser_set",
   );
-  const sales = beauty
+  const sales = diffuser
     ? await productDatabase(true).rpc("product_sales_counts")
     : { data: [], error: null };
   if (sales.error) throw new Error("Product sales could not be loaded.");

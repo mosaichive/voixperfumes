@@ -1,5 +1,5 @@
 import { VariantSelector } from "./VariantSelector";
-import { isCosmetic, beautyFields } from "@/lib/products/model";
+import { isDiffuser, diffuserFields } from "@/lib/products/model";
 import { useStorePublic } from "@/lib/commerce/queries";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -42,7 +42,7 @@ function Detail({ product: p }: { product: LiveProduct }) {
     [quantity, setQuantity] = useState(1),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  const beauty = isCosmetic(p);
+  const diffuser = isDiffuser(p);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const commerce = useCommerce();
   const images = p.images.length
@@ -185,9 +185,9 @@ function Detail({ product: p }: { product: LiveProduct }) {
               </div>
             </div>
             <div className="detail-info">
-              {(beauty || p.fragrance_type) && (
+              {(diffuser || p.fragrance_type) && (
                 <p className="eyebrow text-gold">
-                  {beauty
+                  {diffuser
                     ? `${p.category}${p.subcategory ? ` · ${p.subcategory}` : ""}`
                     : p.fragrance_type}
                 </p>
@@ -238,7 +238,7 @@ function Detail({ product: p }: { product: LiveProduct }) {
               )}
               <p className="detail-stock" role="status">
                 {p.has_sizes && !option
-                  ? beauty
+                  ? diffuser
                     ? "Select an available option"
                     : "Select a size"
                   : available === 0
@@ -289,7 +289,7 @@ function Detail({ product: p }: { product: LiveProduct }) {
                 </button>
               </div>
               {error && <p role="alert">{error}</p>}
-              {!beauty && (
+              {!diffuser && (
                 <div className="detail-trust">
                   <div>
                     <MapPin size={16} />
@@ -317,16 +317,16 @@ function Detail({ product: p }: { product: LiveProduct }) {
                   </div>
                 </div>
               )}
-              {beauty &&
-                Object.entries(beautyFields).map(([key, label]) => {
-                  const content = p.cosmetic_details?.[key as keyof typeof beautyFields];
+              {diffuser &&
+                Object.entries(diffuserFields).map(([key, label]) => {
+                  const content = p.cosmetic_details?.[key as keyof typeof diffuserFields];
                   return content ? <Accordion key={key} title={label} content={content} /> : null;
                 })}
               <Accordion
                 title="Authenticity & care"
                 content={
                   p.care_instructions ||
-                  (beauty
+                  (diffuser
                     ? "Follow the directions and care information on your product packaging. For product advice, contact customerservice@voixperfumes.com."
                     : storePolicies.care)
                 }
@@ -338,7 +338,7 @@ function Detail({ product: p }: { product: LiveProduct }) {
           </div>
         </div>
       </main>
-      {!beauty && p.show_notes && (p.top_notes || p.heart_notes || p.base_notes) && (
+      {!diffuser && p.show_notes && (p.top_notes || p.heart_notes || p.base_notes) && (
         <section className="detail-composition">
           <div className="wrap">
             <p className="eyebrow">The composition</p>
@@ -391,7 +391,7 @@ export function ProductDetailPage({
   return (
     <>
       <AnnouncementBar />
-      <Navbar activeParent={isCosmetic(initialProduct) ? "Cosmetics" : "Fragrance"} />
+      <Navbar activeParent={isDiffuser(initialProduct) ? "Room Diffusers" : "Fragrance"} />
       {query.isError ? (
         <main className="wrap py-24">
           <p role="alert">

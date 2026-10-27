@@ -1,4 +1,4 @@
-import { cosmeticsCategories, categoryPath } from "@/lib/products/model";
+import { diffuserCategories, categoryPath } from "@/lib/products/model";
 import { NewsletterForm, StoreNotices, StoreTraffic } from "./StoreContent";
 import { useStorePublic } from "@/lib/commerce/queries";
 import { useCommerce } from "./StorefrontCommerce";
@@ -76,12 +76,12 @@ const nav: NavItem[] = [
     ],
   },
   {
-    l: "Cosmetics",
-    to: "/cosmetics",
+    l: "Room Diffusers",
+    to: "/room-diffusers",
     children: [
-      ...cosmeticsCategories.map((l) => ({ l, to: categoryPath(l) })),
-      { l: "New Arrivals", to: "/cosmetics/new-arrivals" },
-      { l: "Shop All Cosmetics", to: "/cosmetics/all" },
+      ...diffuserCategories.map((l) => ({ l, to: categoryPath(l) })),
+      { l: "New Arrivals", to: "/room-diffusers/new-arrivals" },
+      { l: "Shop All Room Diffusers", to: "/room-diffusers/all" },
     ],
   },
   { l: "Contact", to: "/contact" },
@@ -465,7 +465,7 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
     [
       "Fragrances",
       [
-        ["Cosmetics", "/cosmetics"],
+        ["Room Diffusers", "/room-diffusers"],
         ["For Her", "/women"],
         ["For Him", "/men"],
         ["Unisex", "/unisex"],

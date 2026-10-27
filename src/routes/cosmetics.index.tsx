@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CosmeticsPage, cosmeticsMeta } from "@/components/site/Cosmetics";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/cosmetics/")({
-  head: () => cosmeticsMeta("Women's Cosmetics"),
-  component: () => <CosmeticsPage />,
+  beforeLoad: () => {
+    throw redirect({ to: "/room-diffusers", statusCode: 301 });
+  },
 });

@@ -1,12 +1,17 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { CosmeticsPage, cosmeticsPages, cosmeticsMeta } from "@/components/site/Cosmetics";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/cosmetics/$category")({
   beforeLoad: ({ params }) => {
-    if (!Object.hasOwn(cosmeticsPages, params.category)) throw notFound();
-  },
-  head: ({ params }) => cosmeticsMeta(cosmeticsPages[params.category] || "Cosmetics"),
-  component: () => {
-    const { category } = Route.useParams();
-    return <CosmeticsPage category={category} />;
+    throw redirect({
+      to: "/room-diffusers/$category",
+      params: {
+        category:
+          params.category === "new-arrivals"
+            ? "new-arrivals"
+            : params.category === "beauty-sets"
+              ? "diffuser-sets"
+              : "all",
+      },
+      statusCode: 301,
+    });
   },
 });

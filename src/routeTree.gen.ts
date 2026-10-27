@@ -33,6 +33,8 @@ import { Route as CosmeticsCategoryRouteImport } from './routes/cosmetics.$categ
 import { Route as JournalSlugRouteImport } from './routes/journal.$slug'
 import { Route as PagesSlugRouteImport } from './routes/pages.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as RoomDiffusersIndexRouteImport } from './routes/room-diffusers.index'
+import { Route as RoomDiffusersCategoryRouteImport } from './routes/room-diffusers.$category'
 import { Route as ApiFlutterwaveWebhookRouteImport } from './routes/api.flutterwave.webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -155,6 +157,16 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoomDiffusersIndexRoute = RoomDiffusersIndexRouteImport.update({
+  id: '/room-diffusers/',
+  path: '/room-diffusers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoomDiffusersCategoryRoute = RoomDiffusersCategoryRouteImport.update({
+  id: '/room-diffusers/$category',
+  path: '/room-diffusers/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFlutterwaveWebhookRoute = ApiFlutterwaveWebhookRouteImport.update({
   id: '/api/flutterwave/webhook',
   path: '/api/flutterwave/webhook',
@@ -184,8 +196,10 @@ export interface FileRoutesByFullPath {
   '/journal/$slug': typeof JournalSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/room-diffusers/$category': typeof RoomDiffusersCategoryRoute
   '/admin/': typeof AdminIndexRoute
   '/cosmetics/': typeof CosmeticsIndexRoute
+  '/room-diffusers/': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -210,8 +224,10 @@ export interface FileRoutesByTo {
   '/journal/$slug': typeof JournalSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/room-diffusers/$category': typeof RoomDiffusersCategoryRoute
   '/admin': typeof AdminIndexRoute
   '/cosmetics': typeof CosmeticsIndexRoute
+  '/room-diffusers': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRoutesById {
@@ -238,8 +254,10 @@ export interface FileRoutesById {
   '/journal/$slug': typeof JournalSlugRoute
   '/pages/$slug': typeof PagesSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/room-diffusers/$category': typeof RoomDiffusersCategoryRoute
   '/admin/': typeof AdminIndexRoute
   '/cosmetics/': typeof CosmeticsIndexRoute
+  '/room-diffusers/': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
 }
 export interface FileRouteTypes {
@@ -267,8 +285,10 @@ export interface FileRouteTypes {
     | '/journal/$slug'
     | '/pages/$slug'
     | '/products/$slug'
+    | '/room-diffusers/$category'
     | '/admin/'
     | '/cosmetics/'
+    | '/room-diffusers/'
     | '/api/flutterwave/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -293,8 +313,10 @@ export interface FileRouteTypes {
     | '/journal/$slug'
     | '/pages/$slug'
     | '/products/$slug'
+    | '/room-diffusers/$category'
     | '/admin'
     | '/cosmetics'
+    | '/room-diffusers'
     | '/api/flutterwave/webhook'
   id:
     | '__root__'
@@ -320,8 +342,10 @@ export interface FileRouteTypes {
     | '/journal/$slug'
     | '/pages/$slug'
     | '/products/$slug'
+    | '/room-diffusers/$category'
     | '/admin/'
     | '/cosmetics/'
+    | '/room-diffusers/'
     | '/api/flutterwave/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -347,7 +371,9 @@ export interface RootRouteChildren {
   JournalSlugRoute: typeof JournalSlugRoute
   PagesSlugRoute: typeof PagesSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  RoomDiffusersCategoryRoute: typeof RoomDiffusersCategoryRoute
   CosmeticsIndexRoute: typeof CosmeticsIndexRoute
+  RoomDiffusersIndexRoute: typeof RoomDiffusersIndexRoute
   ApiFlutterwaveWebhookRoute: typeof ApiFlutterwaveWebhookRoute
 }
 
@@ -521,6 +547,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/room-diffusers/': {
+      id: '/room-diffusers/'
+      path: '/room-diffusers'
+      fullPath: '/room-diffusers/'
+      preLoaderRoute: typeof RoomDiffusersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/room-diffusers/$category': {
+      id: '/room-diffusers/$category'
+      path: '/room-diffusers/$category'
+      fullPath: '/room-diffusers/$category'
+      preLoaderRoute: typeof RoomDiffusersCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/flutterwave/webhook': {
       id: '/api/flutterwave/webhook'
       path: '/api/flutterwave/webhook'
@@ -565,7 +605,9 @@ const rootRouteChildren: RootRouteChildren = {
   JournalSlugRoute: JournalSlugRoute,
   PagesSlugRoute: PagesSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  RoomDiffusersCategoryRoute: RoomDiffusersCategoryRoute,
   CosmeticsIndexRoute: CosmeticsIndexRoute,
+  RoomDiffusersIndexRoute: RoomDiffusersIndexRoute,
   ApiFlutterwaveWebhookRoute: ApiFlutterwaveWebhookRoute,
 }
 export const routeTree = rootRouteImport

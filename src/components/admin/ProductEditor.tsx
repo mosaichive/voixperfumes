@@ -10,12 +10,12 @@ import { prepareProductImage, saveLiveProduct } from "@/lib/products/api";
 import {
   productInput,
   fragranceCategories,
-  cosmeticsCategories,
+  diffuserCategories,
   productTypes,
   productTypeLabels,
-  cosmeticSubcategories,
-  beautyFields,
-  isCosmetic,
+  diffuserSubcategories,
+  diffuserFields,
+  isDiffuser,
   productCategories,
   productSlug,
   validateProductImage,
@@ -51,17 +51,9 @@ export function ProductEditor({
   const [media, setMedia] = useState<Media[]>(product?.images ?? []);
   const [variants, setVariants] = useState<ProductVariant[]>(product?.variants ?? []);
   const [type, setType] = useState(product?.product_type ?? "fragrance");
-  const beauty = isCosmetic({ product_type: type });
+  const diffuser = isDiffuser({ product_type: type });
   const [category, setCategory] = useState(product?.category ?? "Men");
-  const [mode, setMode] = useState(
-    product?.has_sizes
-      ? product.variants.some((v) => v.shade_name)
-        ? product.variants.some((v) => v.size_label)
-          ? "both"
-          : "shades"
-        : "sizes"
-      : "none",
-  );
+  const [mode, setMode] = useState(product?.has_sizes ? "sizes" : "none");
   const [hasSizes, setHasSizes] = useState(product?.has_sizes ?? false);
   const [notes, setNotes] = useState(product?.show_notes ?? false);
   const [busy, setBusy] = useState(false),
@@ -148,8 +140,8 @@ export function ProductEditor({
       brand: String(f.get("brand") ?? "VOIX"),
       new_arrival: f.get("new_arrival") === "on",
       featured: f.get("featured") === "on",
-      cosmetic_details: beauty
-        ? Object.fromEntries(Object.keys(beautyFields).map((k) => [k, String(f.get(k) ?? "")]))
+      cosmetic_details: diffuser
+        ? Object.fromEntries(Object.keys(diffuserFields).map((k) => [k, String(f.get(k) ?? "")]))
         : {},
       tags: Array.from(new Set([category, ...f.getAll("tags").map(String)])),
       price: Number(f.get("price")),
@@ -164,13 +156,13 @@ export function ProductEditor({
       images: media.map((m, i) => ({ ...m, sort_order: i })),
       variants: variants.map((v, i) => ({
         ...v,
-        shade_name: beauty && mode !== "sizes" ? v.shade_name : "",
-        size_label: beauty && mode === "shades" ? "" : v.size_label,
+        shade_name: "",
+        size_label: v.size_label,
         image_id: media.some((m) => m.id === v.image_id) ? v.image_id : null,
         sort_order: i,
       })),
       has_sizes: hasSizes,
-      show_notes: !beauty && notes,
+      show_notes: !diffuser && notes,
     });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Check your product details.");
@@ -206,7 +198,11 @@ export function ProductEditor({
           sort_order: index,
           is_primary: item.is_primary,
           is_hover: item.is_hover,
-          alt_text: item.alt_text || [name, variants.find(v=>v.image_id===item.id)?.shade_name].filter(Boolean).join(" — "),
+          alt_text:
+            item.alt_text ||
+            [name, variants.find((v) => v.image_id === item.id)?.shade_name]
+              .filter(Boolean)
+              .join(" — "),
         });
       }
       const details = {
@@ -254,10 +250,10 @@ export function ProductEditor({
                   const t = e.target.value as typeof type;
                   setType(t);
                   setCategory(
-                    isCosmetic({ product_type: t })
-                      ? t === "beauty_set"
-                        ? "Beauty Sets"
-                        : "Face"
+                    isDiffuser({ product_type: t })
+                      ? t === "diffuser_set"
+                        ? "Diffuser Sets"
+                        : "Reed Diffusers"
                       : t === "body_care"
                         ? "Body Care"
                         : "Men",
@@ -296,29 +292,29 @@ export function ProductEditor({
                   value={category}
                   onChange={(e) => setCategory(e.target.value as typeof category)}
                 >
-                  {(beauty ? cosmeticsCategories : fragranceCategories).map((c) => (
+                  {(diffuser ? diffuserCategories : fragranceCategories).map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </select>
               </label>
-              {!beauty && (
+              {!diffuser && (
                 <label>
                   Fragrance type
                   <input name="fragrance_type" defaultValue={product?.fragrance_type ?? ""} />
                 </label>
               )}
             </div>
-            {beauty && (
+            {diffuser && (
               <>
                 <label>
                   Subcategory
                   <input
                     name="subcategory"
-                    list="beauty-subcategories"
+                    list="diffuser-subcategories"
                     defaultValue={product?.subcategory ?? ""}
                   />
-                  <datalist id="beauty-subcategories">
-                    {(cosmeticSubcategories[category] ?? []).map((c) => (
+                  <datalist id="diffuser-subcategories">
+                    {(diffuserSubcategories[category] ?? []).map((c) => (
                       <option key={c} value={c} />
                     ))}
                   </datalist>
@@ -338,7 +334,7 @@ export function ProductEditor({
               <input name="badge" defaultValue={product?.badge ?? ""} />
             </label>
             <div className="media-tags">
-              {[...(beauty ? cosmeticsCategories : fragranceCategories), "New"].map((tag) => (
+              {[...(diffuser ? diffuserCategories : fragranceCategories), "New"].map((tag) => (
                 <label className="admin-check" key={tag}>
                   <input
                     type="checkbox"
@@ -507,25 +503,25 @@ export function ProductEditor({
               SKU
               <input name="sku" defaultValue={product?.sku ?? ""} />
             </label>
-            {beauty && (
+            {diffuser && (
               <>
-                <h3>Cosmetic details</h3>
-                {Object.entries(beautyFields).map(([key, label]) => (
+                <h3>Diffuser details</h3>
+                {Object.entries(diffuserFields).map(([key, label]) => (
                   <label key={key}>
                     {label}
                     <textarea
                       name={key}
-                      rows={["ingredients", "how_to_use", "benefits"].includes(key) ? 4 : 2}
+                      rows={["scent_notes", "how_to_use", "safety"].includes(key) ? 4 : 2}
                       defaultValue={
-                        product?.cosmetic_details?.[key as keyof typeof beautyFields] ?? ""
+                        product?.cosmetic_details?.[key as keyof typeof diffuserFields] ?? ""
                       }
                     />
                   </label>
                 ))}
               </>
             )}
-            <h3>{beauty ? "Variants" : "Size options"}</h3>
-            {beauty ? (
+            <h3>{diffuser ? "Variants" : "Size options"}</h3>
+            {diffuser ? (
               <label>
                 Variant options
                 <select
@@ -536,9 +532,8 @@ export function ProductEditor({
                   }}
                 >
                   <option value="none">No variants</option>
-                  <option value="shades">Shades</option>
+
                   <option value="sizes">Sizes</option>
-                  <option value="both">Shades + sizes</option>
                 </select>
               </label>
             ) : (
@@ -561,49 +556,7 @@ export function ProductEditor({
                 <div className="variant-editor">
                   {variants.map((v, index) => (
                     <div className="variant-row" key={v.id}>
-                      {beauty && mode !== "sizes" && (
-                        <>
-                          <label>
-                            Shade name
-                            <input
-                              required
-                              value={v.shade_name ?? ""}
-                              onChange={(e) => updateVariant(v.id, { shade_name: e.target.value })}
-                            />
-                          </label>
-                          <label>
-                            Shade color
-                            <input
-                              type="color"
-                              value={v.shade_hex || "#8B2635"}
-                              onChange={(e) => updateVariant(v.id, { shade_hex: e.target.value })}
-                            />
-                            <input
-                              aria-label="Shade hex"
-                              placeholder="#8B2635"
-                              value={v.shade_hex ?? ""}
-                              onChange={(e) => updateVariant(v.id, { shade_hex: e.target.value })}
-                            />
-                          </label>
-                          <label>
-                            Shade family
-                            <input
-                              value={v.shade_family ?? ""}
-                              onChange={(e) =>
-                                updateVariant(v.id, { shade_family: e.target.value })
-                              }
-                            />
-                          </label>
-                          <label>
-                            Undertone
-                            <input
-                              value={v.undertone ?? ""}
-                              onChange={(e) => updateVariant(v.id, { undertone: e.target.value })}
-                            />
-                          </label>
-                        </>
-                      )}
-                      {(!beauty || mode !== "shades") && (
+                      {(!diffuser || mode !== "shades") && (
                         <label>
                           Size
                           <input
@@ -613,7 +566,7 @@ export function ProductEditor({
                           />
                         </label>
                       )}
-                      {beauty && (
+                      {diffuser && (
                         <label>
                           Variant image
                           <select
@@ -715,11 +668,11 @@ export function ProductEditor({
                     ])
                   }
                 >
-                  {beauty ? (mode === "shades" ? "+ Add Shade" : "+ Add Variant") : "+ Add Size"}
+                  {"+ Add Size"}
                 </button>
               </>
             )}
-            {!beauty && (
+            {!diffuser && (
               <>
                 <h3>Fragrance composition</h3>
                 <label className="admin-check">
@@ -756,7 +709,7 @@ export function ProductEditor({
               />
             </label>
             <h3>Status</h3>
-            {beauty && (
+            {diffuser && (
               <>
                 <label className="admin-check">
                   <input name="new_arrival" type="checkbox" defaultChecked={product?.new_arrival} />

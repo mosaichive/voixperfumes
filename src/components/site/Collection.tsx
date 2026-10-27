@@ -86,11 +86,11 @@ export function CollectionHero({
 function SortMenu({
   value,
   onChange,
-  beauty = false,
+  diffuser = false,
 }: {
   value: Sort;
   onChange: (s: Sort) => void;
-  beauty?: boolean;
+  diffuser?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -130,7 +130,7 @@ function SortMenu({
           className={`absolute right-0 top-full z-20 mt-1 w-[180px] border border-line bg-paper motion-dropdown ${open ? "is-open" : ""}`}
         >
           {sorts
-            .filter((s) => beauty || s !== "Best Selling")
+            .filter((s) => diffuser || s !== "Best Selling")
             .map((s, index) => (
               <li
                 key={s}
@@ -261,9 +261,9 @@ export function CollectionGrid({
   floor,
   ceil,
   showCategoryFilter,
-  beauty = false,
+  diffuser = false,
 }: {
-  beauty?: boolean;
+  diffuser?: boolean;
   products: (CollectionProduct & { tags?: string[] })[];
   floor: number;
   ceil: number;
@@ -282,7 +282,7 @@ export function CollectionGrid({
   const [inStock, setInStock] = useState(false),
     [newOnly, setNewOnly] = useState(false);
   const groups: Record<string, string[]> = {};
-  if (beauty)
+  if (diffuser)
     for (const p of products)
       for (const [key, values] of Object.entries(p.facets ?? {}))
         groups[key] = Array.from(
@@ -299,13 +299,13 @@ export function CollectionGrid({
       (p) =>
         (p.max ?? p.min) >= range[0] &&
         p.min <= range[1] &&
-        (beauty
+        (diffuser
           ? query
               .split(/\s+/)
               .every((word) => (p.searchText ?? p.name.toLowerCase()).includes(word))
           : p.name.toLowerCase().includes(query)) &&
         (cat === "All" || p.tags?.includes(cat)) &&
-        (!beauty ||
+        (!diffuser ||
           ((!inStock || !p.soldOut) &&
             (!newOnly || p.new_arrival) &&
             Object.entries(facets).every(
@@ -314,15 +314,15 @@ export function CollectionGrid({
     );
     const s = [...r];
     if (sort === "Newest")
-      s.sort((a, b) => (beauty ? (b.created ?? 0) - (a.created ?? 0) : b.added - a.added));
+      s.sort((a, b) => (diffuser ? (b.created ?? 0) - (a.created ?? 0) : b.added - a.added));
     if (sort === "Best Selling") s.sort((a, b) => (b.sold_units ?? 0) - (a.sold_units ?? 0));
-    if (beauty && sort === "Featured first")
+    if (diffuser && sort === "Featured first")
       s.sort((a, b) => Number(b.featured) - Number(a.featured));
     if (sort === "Price: low to high") s.sort((a, b) => a.min - b.min);
     if (sort === "Price: high to low") s.sort((a, b) => b.min - a.min);
     if (sort === "Alphabetical") s.sort((a, b) => a.name.localeCompare(b.name));
     return s;
-  }, [products, range, query, sort, cat, beauty, facets, inStock, newOnly]);
+  }, [products, range, query, sort, cat, diffuser, facets, inStock, newOnly]);
 
   // brief fade out → swap → fade in when results change
   const key = JSON.stringify(list);
@@ -373,11 +373,11 @@ export function CollectionGrid({
           <p className="eyebrow text-foreground">
             {shown.length} {shown.length === 1 ? "product" : "products"}
           </p>
-          <SortMenu beauty={beauty} value={sort} onChange={setSort} />
+          <SortMenu diffuser={diffuser} value={sort} onChange={setSort} />
         </div>
         <div className="mt-12 grid gap-12 lg:grid-cols-[19%_1fr] lg:gap-[4%]">
           <aside>
-            {beauty && (
+            {diffuser && (
               <>
                 <div className="mb-8 space-y-3">
                   <label className="flex gap-2 text-sm">
@@ -485,8 +485,8 @@ export function CollectionGrid({
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={beauty ? "Search cosmetics..." : "Search fragrances..."}
-                aria-label={beauty ? "Search cosmetics" : "Search fragrances"}
+                placeholder={diffuser ? "Search room diffusers..." : "Search fragrances..."}
+                aria-label={diffuser ? "Search room diffusers" : "Search fragrances"}
                 className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
             </label>
@@ -501,14 +501,14 @@ export function CollectionGrid({
                 </div>
               ) : (
                 <p className="py-20 text-center text-sm text-muted-foreground">
-                  {beauty
+                  {diffuser
                     ? products.length
                       ? "No products match your filters."
                       : "No products available yet."
                     : "No fragrances match your filters."}
-                  {beauty && (
-                    <Link to="/cosmetics/$category" params={{category:"all"}} className="eyebrow block mt-6 text-gold">
-                      Explore all cosmetics
+                  {diffuser && (
+                    <Link to="/room-diffusers/$category" params={{category:"all"}} className="eyebrow block mt-6 text-gold">
+                      Explore all room diffusers
                     </Link>
                   )}
                 </p>

@@ -24,18 +24,9 @@ export function toCollectionProduct(p: LiveProduct) {
       Category: [p.category],
       Subcategory: [p.subcategory],
       Collection: [p.collection],
-      "Shade family": [
-        p.cosmetic_details?.shade_family ?? "",
-        ...p.variants.filter((v) => v.active).map((v) => v.shade_family ?? ""),
-      ],
-      Undertone: [
-        p.cosmetic_details?.undertone ?? "",
-        ...p.variants.filter((v) => v.active).map((v) => v.undertone ?? ""),
-      ],
-      Finish: [p.cosmetic_details?.finish ?? ""],
-      Coverage: [p.cosmetic_details?.coverage ?? ""],
-      "Skin type": (p.cosmetic_details?.skin_type ?? "").split(",").map((s) => s.trim()),
-      "Skin concern": (p.cosmetic_details?.skin_concern ?? "").split(",").map((s) => s.trim()),
+      "Scent family": [p.cosmetic_details?.scent_family ?? ""],
+      Room: [p.cosmetic_details?.room ?? ""],
+      Volume: [p.cosmetic_details?.volume_or_weight ?? "", ...p.variants.filter(v => v.active).map(v => v.size_label)],
     },
     shadeCount: new Set(p.variants.filter((v) => v.active && v.shade_name).map((v) => v.shade_name))
       .size,

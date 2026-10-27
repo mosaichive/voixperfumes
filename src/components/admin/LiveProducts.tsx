@@ -68,7 +68,7 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
       <section className="admin-page-heading">
         <div>
           <h1>Products</h1>
-          <p>Manage your fragrance and beauty products.</p>
+          <p>Manage your fragrance and room diffuser products.</p>
         </div>
         <button className="admin-primary" onClick={() => setEditing("new")}>
           <Plus size={15} />

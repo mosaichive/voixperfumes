@@ -15,7 +15,7 @@ export const Route = createFileRoute("/products/$slug")({
         content:
           p?.short_tagline ||
           p?.description.slice(0, 160) ||
-          "Discover fragrance and beauty by VOIX.",
+          "Discover fragrance and room diffusers by VOIX.",
       },
       { property: "og:title", content: p ? `${p.name} — VOIX` : "VOIX" },
       {

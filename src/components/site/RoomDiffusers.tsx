@@ -1,30 +1,30 @@
 import { Link } from "@tanstack/react-router";
 import { useProducts, toCollectionProduct } from "@/lib/products/queries";
 import {
-  cosmeticsCategories,
+  diffuserCategories,
   categoryPath,
-  isCosmetic,
+  isDiffuser,
   type LiveProduct,
 } from "@/lib/products/model";
 import { AnnouncementBar, Navbar, Footer, ChatButton } from "./Chrome";
 import { CollectionHero, CollectionGrid, CollectionCard } from "./Collection";
-const editorial = "/voix-beauty-editorial.jpg";
-export const cosmeticsPages: Record<string, string> = Object.fromEntries([
-  ...cosmeticsCategories.map((c) => [c.toLowerCase().replaceAll(" ", "-"), c]),
+const editorial = "/voix-diffuser-editorial.jpg";
+export const diffuserPages: Record<string, string> = Object.fromEntries([
+  ...diffuserCategories.map((c) => [c.toLowerCase().replaceAll(" ", "-"), c]),
   ["new-arrivals", "New Arrivals"],
-  ["all", "All Cosmetics"],
+  ["all", "All Room Diffusers"],
 ]);
-export function cosmeticsMeta(title: string) {
-  const description = `Explore ${title.toLowerCase()} from VOIX Beauty. Discover your beauty ritual. Your Scent, Your Voice.`;
+export function diffuserMeta(title: string) {
+  const description = `Explore ${title.toLowerCase()} from VOIX Home. Set the atmosphere with fragrance for your home. Your Scent, Your Voice.`;
   return {
     meta: [
-      { title: `${title} — VOIX Beauty` },
+      { title: `${title} — VOIX Home` },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} — VOIX Beauty` },
+      { property: "og:title", content: `${title} — VOIX Home` },
       { property: "og:description", content: description },
       {
         property: "og:image",
-        content: "https://voixperfumes.vercel.app/voix-beauty-editorial.jpg",
+        content: "https://voixperfumes.vercel.app/voix-diffuser-editorial.jpg",
       },
       { property: "og:type", content: "website" },
     ],
@@ -43,7 +43,7 @@ function ProductSection({
     <section className="wrap py-20">
       <div className="flex flex-wrap justify-between items-end gap-6 mb-10">
         <div>
-          <p className="eyebrow text-gold">VOIX BEAUTY</p>
+          <p className="eyebrow text-gold">VOIX HOME</p>
           <h2 className="mt-3 text-4xl md:text-5xl">{title}</h2>
         </div>
         <Link to={href} className="eyebrow text-gold">
@@ -64,10 +64,10 @@ function ProductSection({
     </section>
   );
 }
-export function CosmeticsPage({ category }: { category?: string }) {
+export function RoomDiffusersPage({ category }: { category?: string }) {
   const query = useProducts();
-  const all = (query.data ?? []).filter(isCosmetic);
-  const title = category ? cosmeticsPages[category]! : "Cosmetics";
+  const all = (query.data ?? []).filter(isDiffuser);
+  const title = category ? diffuserPages[category]! : "Room Diffusers";
   const products =
     category === "new-arrivals"
       ? all.filter((p) => p.new_arrival || p.tags.includes("New"))
@@ -76,11 +76,11 @@ export function CosmeticsPage({ category }: { category?: string }) {
         : all;
   const loading = query.isPending ? (
     <p className="wrap py-20" role="status">
-      Loading cosmetics…
+      Loading room diffusers…
     </p>
   ) : query.isError ? (
     <p role="alert" className="wrap py-20">
-      Cosmetics could not be loaded.{" "}
+      Room Diffusers could not be loaded.{" "}
       <button className="underline" onClick={() => void query.refetch()}>
         Try again
       </button>
@@ -89,7 +89,7 @@ export function CosmeticsPage({ category }: { category?: string }) {
   return (
     <>
       <AnnouncementBar />
-      <Navbar activeParent="Cosmetics" />
+      <Navbar activeParent="Room Diffusers" />
       <main>
         {category ? (
           <>
@@ -97,7 +97,7 @@ export function CosmeticsPage({ category }: { category?: string }) {
             {loading || (
               <CollectionGrid
                 key={category}
-                beauty
+                diffuser
                 products={products.map(toCollectionProduct)}
                 floor={0}
                 ceil={Math.max(1000, ...products.map((p) => p.max_price ?? p.price))}
@@ -111,36 +111,36 @@ export function CosmeticsPage({ category }: { category?: string }) {
                 src={editorial}
                 width={1672}
                 height={941}
-                alt="VOIX Beauty editorial portrait with warm, understated makeup"
+                alt="Reed diffuser on a warm stone console in a softly lit interior"
                 className="absolute inset-0 w-full h-full object-cover object-[65%_center]"
                 fetchPriority="high"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
               <div className="wrap relative py-24">
-                <p className="eyebrow text-gold">VOIX BEAUTY</p>
+                <p className="eyebrow text-gold">VOIX HOME</p>
                 <h1 className="text-[clamp(48px,5.5vw,84px)] leading-[1.05] max-w-[600px] mt-6">
-                  Beauty, in your
+                  Scent, for your
                   <br />
-                  own voice.
+                  own space.
                 </h1>
                 <p className="max-w-sm mt-6 text-sm leading-7 text-cream/85">
-                  Colour, care and the rituals that make you feel like you. Discover a new
-                  expression of VOIX.
+                  Bring a considered touch of fragrance to the spaces you call home. Discover room
+                  diffusers by VOIX.
                 </p>
                 <Link
-                  to="/cosmetics/$category"
+                  to="/room-diffusers/$category"
                   params={{ category: "all" }}
                   className="btn btn-gold mt-9"
                 >
-                  Shop cosmetics
+                  Shop room diffusers
                 </Link>
               </div>
             </section>
             <section className="wrap py-20">
-              <p className="eyebrow text-gold">THE BEAUTY WARDROBE</p>
+              <p className="eyebrow text-gold">SCENT YOUR SPACE</p>
               <h2 className="text-4xl md:text-5xl mt-3 mb-10">Shop by category.</h2>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                {cosmeticsCategories.slice(0, 4).map((c, i) => {
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                {diffuserCategories.slice(0, 4).map((c, i) => {
                   const image = all.find((p) => p.category === c)?.primary_image_url;
                   return (
                     <Link
@@ -152,7 +152,7 @@ export function CosmeticsPage({ category }: { category?: string }) {
                         {image ? (
                           <img
                             src={image}
-                            alt={`${c} — VOIX Beauty`}
+                            alt={`${c} — VOIX Home`}
                             loading="lazy"
                             className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                           />
@@ -173,34 +173,34 @@ export function CosmeticsPage({ category }: { category?: string }) {
             {loading || (
               <>
                 <ProductSection
-                  title="New in beauty."
+                  title="New for your home."
                   products={[...all]
                     .filter((p) => p.new_arrival || p.tags.includes("New"))
                     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))}
-                  href="/cosmetics/new-arrivals"
+                  href="/room-diffusers/new-arrivals"
                 />
                 <ProductSection
                   title="Bestsellers."
                   products={[...all]
                     .filter((p) => (p.sold_units ?? 0) > 0)
                     .sort((a, b) => (b.sold_units ?? 0) - (a.sold_units ?? 0))}
-                  href="/cosmetics/all"
+                  href="/room-diffusers/all"
                 />
               </>
             )}
             <section className="bg-ink text-cream py-24">
               <div className="wrap max-w-3xl text-center">
-                <p className="eyebrow text-gold">BEAUTY SETS</p>
-                <h2 className="text-5xl mt-6">A ritual, beautifully together.</h2>
+                <p className="eyebrow text-gold">DIFFUSER SETS</p>
+                <h2 className="text-5xl mt-6">A thoughtful gift. A lasting atmosphere.</h2>
                 <p className="mt-6 text-cream/70">
-                  Explore beauty sets and find your next everyday ritual.
+                  Explore diffuser sets for a beautifully scented home.
                 </p>
                 <Link
-                  to="/cosmetics/$category"
-                  params={{ category: "beauty-sets" }}
+                  to="/room-diffusers/$category"
+                  params={{ category: "diffuser-sets" }}
                   className="btn btn-gold mt-8"
                 >
-                  Discover beauty sets
+                  Discover diffuser sets
                 </Link>
               </div>
             </section>
