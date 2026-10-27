@@ -71,3 +71,7 @@
 .voix-hero__cta svg { transition: transform .4s var(--hero-ease); }
 .voix-hero__cta:is(:hover,:focus-visible) svg { transform: translateX(5px); }
 @media (prefers-reduced-motion:reduce) { .voix-hero__cta::before, .voix-hero__cta svg { transition:none; } }
+
+@media (max-width: 639px) {
+  .voix-hero__progress { width: 20px; }
+}

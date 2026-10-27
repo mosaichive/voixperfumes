@@ -9,10 +9,12 @@ import { ArrowRight, ArrowLeft, Star } from "lucide-react";
 import { img, type Product } from "./data";
 import "./hero-transition.css";
 
-const slides = [
+const slides: { title: string[]; body: string; image: string; href?: string; cta?: string; colour?: boolean }[] = [
   { title: ["Crafted with", "intention"], body: "Hand-blended in small batches in Accra, drawing on Ghana’s heritage of materials.", image: img.hero },
   { title: ["The Gold Coast,", "in a bottle"], body: "Twenty compositions of resin, spice and memory — conceived and finished by hand.", image: img.e2 },
   { title: ["Worn by", "icons"], body: "Award-winning niche perfumery, acclaimed across continents.", image: img.man },
+  { title: ["Scent, for your", "own space"], body: "Set the atmosphere with VOIX room diffusers. A considered touch of fragrance for the spaces you call home.", image: "/voix-diffuser-editorial.jpg", href: "/room-diffusers", cta: "Explore room diffusers", colour: true },
+  { title: ["A thoughtful gift.", "A scented home."], body: "Discover diffuser sets for everyday rituals and thoughtful gifting.", image: "/voix-diffuser-sets-hero.jpg", href: "/room-diffusers/diffuser-sets", cta: "Discover diffuser sets", colour: true },
 ];
 
 export function Hero() {
@@ -31,7 +33,7 @@ export function Hero() {
         return (
           <div key={k} className={`voix-hero__slide ${k === i ? "is-active" : ""}`} aria-hidden={k !== i} inert={k !== i}>
             <div className="voix-hero__media">
-              <img src={sl.image} alt="" width={1920} height={1088} className="voix-hero__image object-cover grayscale" />
+              <img src={sl.image} alt="" width={1920} height={1088} className={`voix-hero__image object-cover ${sl.colour ? "" : "grayscale"}`} />
             </div>
             <div className="absolute inset-0 bg-ink/40" />
             <div className="relative flex h-full items-center pl-[clamp(20px,10vw,160px)] pr-6">
@@ -47,14 +49,14 @@ export function Hero() {
                 </Heading>
                 <p className="voix-hero__copy mt-6 max-w-[340px] text-sm font-light leading-relaxed text-cream/80">{sl.body}</p>
                 <div className="overflow-hidden mt-8">
-                  <a href="#" className="voix-hero__cta btn btn-outline-light h-10 px-5">Our story <ArrowRight className="h-3 w-3" /></a>
+                  <Link to={sl.href ?? "/the-perfumer"} className="voix-hero__cta btn btn-outline-light h-10 px-5">{sl.cta ?? "Our story"} <ArrowRight className="h-3 w-3" /></Link>
                 </div>
               </div>
             </div>
           </div>
         );
       })}
-      <div className="absolute z-10 bottom-8 left-[clamp(20px,10vw,160px)] flex items-center gap-4">
+      <div className="absolute z-10 bottom-8 left-[clamp(20px,10vw,160px)] flex items-center gap-2 sm:gap-4">
         <span className="eyebrow !text-[10px] text-cream/70">0{i + 1} / 0{slides.length}</span>
         {slides.map((_, k) => (
           <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className="voix-hero__progress" aria-current={k === i ? "true" : undefined}>
