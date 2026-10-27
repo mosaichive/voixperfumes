@@ -6,7 +6,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import "./scent-finder.css";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, ArrowLeft, Star } from "lucide-react";
-import { img, type Product } from "./data";
+import { img, diffuserEditorial, diffuserSetEditorial, type Product } from "./data";
 import "./hero-transition.css";
 
 const slides: { title: string[]; body: string; image: string; href?: string; cta?: string; colour?: boolean }[] = [
@@ -192,8 +192,8 @@ export function Discovery() {
   return (
     <section className="wrap grid items-center gap-16 py-28 lg:grid-cols-2">
       <div className="grid grid-cols-2 gap-3">
-        {[img.e1, img.e3, img.e4, img.p1].map((s, k) => (
-          <img key={k} src={s} alt="VOIX sample collection" loading="lazy" className="aspect-[4/5] w-full object-cover" />
+        {[{ src: img.e1, alt: "VOIX fragrance portrait", objectPosition: "center" }, { src: img.e3, alt: "VOIX sample collection", objectPosition: "center" }, diffuserSetEditorial, diffuserEditorial].map((image, k) => (
+          <img key={k} src={image.src} alt={image.alt} style={{ objectPosition: image.objectPosition }} loading="lazy" className="aspect-[4/5] w-full object-cover" />
         ))}
       </div>
       <div className="max-w-lg">

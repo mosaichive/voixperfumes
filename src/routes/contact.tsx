@@ -81,7 +81,7 @@ function ContactPage() {
       <section className="contact-faq"><div className="wrap" data-contact-reveal>
         <p className="eyebrow text-gold">Still need help?</p><h2>Many answers are a<br />click away.</h2><p>Find guidance on fragrance, delivery and returns in our FAQs.</p><Link to="/faqs" className="btn btn-outline-light">Visit FAQs</Link>
       </div></section>
-      <EditorialStrip images={stripC.map(src => ({ src, grow: 1 }))} />
+      <EditorialStrip images={stripC.map(image => ({ ...(typeof image === "string" ? { src: image } : image), grow: 1 }))} />
     </main>
     <Footer marqueeSeparator="·" /><ChatButton />
   </>;

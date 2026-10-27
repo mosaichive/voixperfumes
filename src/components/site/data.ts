@@ -26,6 +26,9 @@ export type Product = {
   soldOut?: boolean;
 };
 
-export const stripA = [e1, e2, e3, e4, p2, p1];
-export const stripB = [e3, e1, p2, e4, p4, e2];
-export const stripC = [e1, p1, e2, e4, man];
+export const diffuserEditorial = { src: "/voix-diffuser-editorial.jpg", alt: "Amber reed diffuser on a sunlit stone console", objectPosition: "85% center" };
+export const diffuserSetEditorial = { src: "/voix-diffuser-sets-hero.jpg", alt: "Room diffuser and refill on a warm gold tray", objectPosition: "87% center" };
+
+export const stripA = [e1, diffuserEditorial, e3, e4, diffuserSetEditorial, p1];
+export const stripB = [e3, e1, diffuserEditorial, e4, diffuserSetEditorial, e2];
+export const stripC = [e1, diffuserEditorial, e2, diffuserSetEditorial, man];

@@ -529,10 +529,10 @@ export function CollectionGrid({
   );
 }
 
-export function EditorialStrip({ images }: { images: { src: string; grow: number }[] }) {
+export function EditorialStrip({ images }: { images: { src: string; grow: number; alt?: string; objectPosition?: string }[] }) {
   return (
     <div className="border-t-2 border-gold">
-      <Strip images={images.map((image) => image.src)} expandable h="h-[clamp(220px,26vw,380px)]" />
+      <Strip images={images.map((image) => ({ ...image, alt: image.alt ?? "VOIX editorial" }))} expandable h="h-[clamp(220px,26vw,380px)]" />
     </div>
   );
 }

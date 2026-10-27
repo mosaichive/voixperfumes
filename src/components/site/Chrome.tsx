@@ -329,7 +329,7 @@ export function Strip({
   expandable = false,
   speed = 80,
 }: {
-  images: string[];
+  images: (string | { src: string; alt: string; objectPosition?: string })[];
   h?: string;
   expandable?: boolean;
   speed?: number;
@@ -384,7 +384,7 @@ export function Strip({
                     : undefined
                 }
               >
-                <img src={src} alt={copy === 0 ? "VOIX editorial" : ""} loading="lazy" />
+                <img src={typeof src === "string" ? src : src.src} alt={copy === 0 ? (typeof src === "string" ? "VOIX editorial" : src.alt) : ""} style={typeof src === "string" ? undefined : { objectPosition: src.objectPosition }} loading="lazy" />
               </div>
             ))}
           </div>
