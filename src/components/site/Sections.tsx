@@ -13,8 +13,8 @@ const slides: { title: string[]; body: string; image: string; href?: string; cta
   { title: ["Crafted with", "intention"], body: "Discover VOIX perfumes and room diffusers — scent for your skin, your space and your everyday rituals.", image: img.hero },
   { title: ["The Gold Coast,", "in a bottle"], body: "Twenty compositions of resin, spice and memory — conceived and finished by hand.", image: img.e2 },
   { title: ["Worn by", "icons"], body: "Award-winning niche perfumery, acclaimed across continents.", image: img.man },
-  { title: ["Scent, for your", "own space"], body: "Set the atmosphere with VOIX room diffusers. A considered touch of fragrance for the spaces you call home.", image: "/voix-diffuser-editorial.jpg", href: "/room-diffusers", cta: "Explore room diffusers", colour: true },
-  { title: ["A thoughtful gift.", "A scented home."], body: "Discover diffuser sets for everyday rituals and thoughtful gifting.", image: "/voix-diffuser-sets-hero.jpg", href: "/room-diffusers/diffuser-sets", cta: "Discover diffuser sets", colour: true },
+  { title: ["Scent, for your", "own space"], body: "Set the atmosphere with VOIX room diffusers. A considered touch of fragrance for the spaces you call home.", image: "/voix-diffuser-living-room-vignette.png", href: "/room-diffusers", cta: "Explore room diffusers", colour: true },
+  { title: ["A thoughtful gift.", "A scented home."], body: "Discover diffuser sets for everyday rituals and thoughtful gifting.", image: "/voix-diffuser-living-room.png", href: "/room-diffusers/diffuser-sets", cta: "Discover diffuser sets", colour: true },
 ];
 
 export function Hero() {
