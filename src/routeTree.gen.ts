@@ -35,6 +35,7 @@ import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as RoomDiffusersIndexRouteImport } from './routes/room-diffusers.index'
 import { Route as RoomDiffusersCategoryRouteImport } from './routes/room-diffusers.$category'
 import { Route as ApiFlutterwaveWebhookRouteImport } from './routes/api.flutterwave.webhook'
+import { Route as ApiPaystackWebhookRouteImport } from './routes/api.paystack.webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -166,6 +167,11 @@ const ApiFlutterwaveWebhookRoute = ApiFlutterwaveWebhookRouteImport.update({
   path: '/api/flutterwave/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
+  id: '/api/paystack/webhook',
+  path: '/api/paystack/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/cosmetics/': typeof CosmeticsIndexRoute
   '/room-diffusers/': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/cosmetics': typeof CosmeticsIndexRoute
   '/room-diffusers': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -250,6 +258,7 @@ export interface FileRoutesById {
   '/cosmetics/': typeof CosmeticsIndexRoute
   '/room-diffusers/': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -280,6 +289,7 @@ export interface FileRouteTypes {
     | '/cosmetics/'
     | '/room-diffusers/'
     | '/api/flutterwave/webhook'
+    | '/api/paystack/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -307,6 +317,7 @@ export interface FileRouteTypes {
     | '/cosmetics'
     | '/room-diffusers'
     | '/api/flutterwave/webhook'
+    | '/api/paystack/webhook'
   id:
     | '__root__'
     | '/'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/cosmetics/'
     | '/room-diffusers/'
     | '/api/flutterwave/webhook'
+    | '/api/paystack/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -362,6 +374,7 @@ export interface RootRouteChildren {
   CosmeticsIndexRoute: typeof CosmeticsIndexRoute
   RoomDiffusersIndexRoute: typeof RoomDiffusersIndexRoute
   ApiFlutterwaveWebhookRoute: typeof ApiFlutterwaveWebhookRoute
+  ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -548,6 +561,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFlutterwaveWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/paystack/webhook': {
+      id: '/api/paystack/webhook'
+      path: '/api/paystack/webhook'
+      fullPath: '/api/paystack/webhook'
+      preLoaderRoute: typeof ApiPaystackWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -588,6 +608,7 @@ const rootRouteChildren: RootRouteChildren = {
   CosmeticsIndexRoute: CosmeticsIndexRoute,
   RoomDiffusersIndexRoute: RoomDiffusersIndexRoute,
   ApiFlutterwaveWebhookRoute: ApiFlutterwaveWebhookRoute,
+  ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

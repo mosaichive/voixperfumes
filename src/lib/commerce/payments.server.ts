@@ -1,12 +1,8 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { productDatabase } from "../products/store.server";
 import type { StoreOrder } from "./model";
-export const paymentReady = () =>
-  Boolean(
-    process.env["FLUTTERWAVE_SECRET_KEY"] &&
-    process.env["FLUTTERWAVE_SECRET_HASH"] &&
-    process.env["STORE_PUBLIC_URL"],
-  );
+import { paystackTestReady, paystackTestLink, verifyPaystackTest } from "./paystack.server";
+export const paymentReady = paystackTestReady;
 async function flutterwave(path: string, body?: unknown) {
   const key = process.env["FLUTTERWAVE_SECRET_KEY"];
   if (!key) throw new Error("Flutterwave is not activated.");
@@ -21,58 +17,7 @@ async function flutterwave(path: string, body?: unknown) {
     throw new Error("Flutterwave could not complete this request. Please try again.");
   return result.data;
 }
-export async function paymentLink(reference: string) {
-  if (!paymentReady()) return null;
-  const db = productDatabase(true);
-  let { data, error } = await db
-    .from("store_orders")
-    .select("*")
-    .eq("reference", reference)
-    .single();
-  if (error || !data) throw new Error("Order not found.");
-  let order = data as StoreOrder;
-  if (order.shipping === null || order.payment_status !== "Unpaid" || order.status === "Cancelled")
-    return null;
-  // Reserve inventory atomically before handing off to a payment provider.
-  if (!order.stock_reserved) {
-    const r = await db.rpc("store_update_order", {
-      p_id: order.id,
-      p_version: order.version,
-      p_status: "Processing",
-      p_payment: "Unpaid",
-      p_shipping: null,
-    });
-    if (r.error) throw new Error("Inventory changed. Contact VOIX with your order reference.");
-  }
-  const amount = Number(order.total).toFixed(2);
-  const currency = "GHS";
-  const email = order.email;
-  const secretHash = createHash("sha256")
-    .update(process.env["FLUTTERWAVE_SECRET_KEY"]!)
-    .digest("hex");
-  const payload_hash = createHash("sha256")
-    .update(amount + currency + email + order.reference + secretHash)
-    .digest("hex");
-  const base = new URL(process.env["STORE_PUBLIC_URL"]!);
-  if (base.protocol !== "https:") throw new Error("Payment return URL must use HTTPS.");
-  const result = await flutterwave("payments", {
-    tx_ref: order.reference,
-    amount,
-    currency,
-    payment_options: "card,mobilemoneyghana",
-    redirect_url: new URL("/payment-return", base).href,
-    customer: { email, name: order.customer, phonenumber: order.address.phone },
-    customizations: { title: "VOIX", description: `Order ${order.reference}` },
-    payload_hash,
-  });
-  const link = new URL(result.link);
-  if (
-    link.protocol !== "https:" ||
-    !(link.hostname === "flutterwave.com" || link.hostname.endsWith(".flutterwave.com"))
-  )
-    throw new Error("Unexpected payment link.");
-  return link.href;
-}
+export const paymentLink = paystackTestLink;
 export function verifiedPaymentMatches(
   transaction: { status?: string; currency?: string; amount?: number; tx_ref?: string },
   order: Pick<StoreOrder, "reference" | "total" | "shipping">,
@@ -86,6 +31,7 @@ export function verifiedPaymentMatches(
   );
 }
 export async function verifyPayment(id: string, reference: string) {
+  if (id === "0") return verifyPaystackTest(reference);
   if (!/^\d{1,30}$/.test(id) || !/^VX[A-F0-9]{16}$/.test(reference))
     throw new Error("Invalid payment reference.");
   const transaction = await flutterwave(`transactions/${id}/verify`);

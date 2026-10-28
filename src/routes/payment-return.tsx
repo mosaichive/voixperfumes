@@ -4,8 +4,8 @@ import { confirmStorePayment } from "@/lib/commerce/api";
 import { AnnouncementBar, Navbar, Footer } from "@/components/site/Chrome";
 export const Route = createFileRoute("/payment-return")({
   validateSearch: (s: Record<string, unknown>) => ({
-    transaction_id: String(s["transaction_id"] ?? ""),
-    tx_ref: String(s["tx_ref"] ?? ""),
+    transaction_id: String(s["transaction_id"] ?? (s["reference"] ? "0" : "")),
+    tx_ref: String(s["reference"] ?? s["tx_ref"] ?? ""),
   }),
   component: PaymentReturn,
 });

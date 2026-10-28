@@ -511,7 +511,7 @@ function CheckoutPage() {
                         <p className="text-[15px]">Cards &amp; Mobile Money</p>
                         <p className="mt-2 text-[13px] text-muted-foreground">
                           {store?.paymentReady
-                            ? "Continue to Flutterwave to pay securely by card or mobile money. Delivery charges must be confirmed before payment."
+                            ? "Paystack TEST MODE: use test payment details only. No real payment is collected; orders remain unpaid and are not fulfilled automatically. Delivery charges must be confirmed before testing."
                             : "Submit your order request. VOIX will contact you to arrange payment. No payment is collected on this page yet."}
                         </p>
                       </div>
@@ -574,7 +574,7 @@ function CheckoutPage() {
                     <p className="eyebrow mt-4 flex items-center justify-center gap-2 !text-[9px] text-muted-foreground">
                       <Lock className="h-3 w-3" />
                       {store?.paymentReady
-                        ? "Payments verified securely through Flutterwave"
+                        ? "Paystack test mode — no real payments"
                         : "No payment is collected until confirmed by VOIX"}
                     </p>
                   </div>
