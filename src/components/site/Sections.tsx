@@ -10,7 +10,7 @@ import { img, diffuserEditorial, diffuserSetEditorial, type Product } from "./da
 import "./hero-transition.css";
 
 const slides: { title: string[]; body: string; image: string; href?: string; cta?: string; colour?: boolean }[] = [
-  { title: ["Crafted with", "intention"], body: "Hand-blended in small batches in Accra, drawing on Ghana’s heritage of materials.", image: img.hero },
+  { title: ["Crafted with", "intention"], body: "Discover VOIX perfumes and room diffusers — scent for your skin, your space and your everyday rituals.", image: img.hero },
   { title: ["The Gold Coast,", "in a bottle"], body: "Twenty compositions of resin, spice and memory — conceived and finished by hand.", image: img.e2 },
   { title: ["Worn by", "icons"], body: "Award-winning niche perfumery, acclaimed across continents.", image: img.man },
   { title: ["Scent, for your", "own space"], body: "Set the atmosphere with VOIX room diffusers. A considered touch of fragrance for the spaces you call home.", image: "/voix-diffuser-editorial.jpg", href: "/room-diffusers", cta: "Explore room diffusers", colour: true },
@@ -85,7 +85,8 @@ export function ScentFinder() {
     <section className="scent-finder" aria-labelledby="scent-finder-title">
       <div className="wrap">
         <p className="eyebrow text-gold">Find your scent</p>
-        <h2 id="scent-finder-title">Shop by who it’s for — or start<br className="hidden sm:block" /> small with a Discovery Set.</h2>
+        <h2 id="scent-finder-title">Find a perfume for you.<br className="hidden sm:block" /> Set the mood with room diffusers.</h2>
+        <p className="mb-8 text-sm text-muted-foreground">Explore personal fragrance below, or <Link to="/room-diffusers" className="underline underline-offset-4">discover room diffusers for your home</Link>.</p>
         <div className="scent-finder__grid">
           {categories.map((category) => (
             <Link key={category.title} to={category.to} className="scent-finder__card" aria-label={`${category.action} ${category.title}`}>
@@ -164,7 +165,7 @@ export function ProductSection() {
 export function Recognition() {
   const impressions = [
     ["FRESHNESS", "The stillness of water", "A quiet moment. A clear beginning. A fresh perspective."],
-    ["MOVEMENT", "A scent that unfolds", "Discover the changing character of fragrance as you wear it."],
+    ["MOVEMENT", "A scent that unfolds", "Discover fragrance as it unfolds on your skin or sets the atmosphere in your home."],
     ["DEPTH", "Beneath the surface", "Explore the layers that give a fragrance its individual character."],
     ["MEMORY", "An impression that stays", "Find a scent that becomes part of your own story."],
   ];
@@ -197,15 +198,15 @@ export function Discovery() {
         ))}
       </div>
       <div className="max-w-lg">
-        <p className="eyebrow text-gold">Smell before you commit</p>
-        <h2 className="mt-5 text-[clamp(34px,3.6vw,52px)] leading-[1.06]">Find your way to the<br />right fragrance.</h2>
-        <p className="mt-6 text-sm font-light leading-relaxed text-muted-foreground">Our Sample Collection lets you live with each composition on your own skin — over days, not minutes — before deciding which belongs in your collection.</p>
+        <p className="eyebrow text-gold">For you. For your space.</p>
+        <h2 className="mt-5 text-[clamp(34px,3.6vw,52px)] leading-[1.06]">Find your scent.<br />Shape your atmosphere.</h2>
+        <p className="mt-6 text-sm font-light leading-relaxed text-muted-foreground">Explore perfumes for your personal collection and room diffusers for the spaces you love. Start with perfume samples to find your signature, or discover a new atmosphere for your home.</p>
         <ul className="mt-8 space-y-4 text-sm">
-          {["Curated selection of VOIX fragrances", "Unisex scents, bold and fragrant", "An easier way to explore before choosing a full bottle"].map((l) => (
+          {["Perfumes for your personal scent ritual", "Room diffusers, refills and sets for your space", "Perfume sample collections to explore before choosing"].map((l) => (
             <li key={l} className="flex items-start gap-4"><span className="mt-2 h-1 w-1 shrink-0 bg-gold" />{l}</li>
           ))}
         </ul>
-        <a href="#" className="btn btn-gold mt-10">Get sample collection now</a>
+        <div className="mt-10 flex flex-wrap gap-4"><Link to="/collections" className="btn btn-gold">Explore perfume collections</Link><Link to="/room-diffusers" className="btn btn-outline-dark">Explore room diffusers</Link></div>
       </div>
     </section>
   );
@@ -260,7 +261,7 @@ export function Mission() {
         <blockquote className="mt-6 font-serif text-[clamp(28px,3vw,42px)] font-light italic leading-[1.2]">“The world’s next great fragrances will carry the scent of a continent too long left out of the story.”</blockquote>
       </div>
       <div className="self-end">
-        <p className="text-sm font-light leading-relaxed text-muted-foreground">VOIX is Ghana’s first niche fragrance house, and Africa’s pioneering name in artisanal perfumery. Every composition is conceived, blended and finished in Accra — premium materials, patient maceration, and artistry refined to uncompromising standards.</p>
+        <p className="text-sm font-light leading-relaxed text-muted-foreground">Rooted in Accra, VOIX brings together personal fragrance and home fragrance. Explore perfumes that become part of your story and room diffusers that bring character to the spaces you call your own.</p>
         <div className="mt-10 grid grid-cols-3 border-t border-line pt-8">
           {[["20", "Fragrances"], ["15+", "Countries"], ["2017", "Founded"]].map(([n, l]) => (
             <div key={l}><div className="font-serif text-4xl">{n}</div><div className="eyebrow mt-2 !text-[9px] text-muted-foreground">{l}</div></div>
@@ -314,11 +315,11 @@ export function FinalCTA() {
     <section className="bg-ink py-32 text-center text-gold-soft">
       <div className="wrap">
         <p className="eyebrow text-gold">Find yours</p>
-        <h2 className="mx-auto mt-5 text-[clamp(34px,4vw,58px)] leading-[1.06] text-cream">Twenty fragrances. One of them is<br className="hidden sm:block" /> already yours.</h2>
-        <p className="mx-auto mt-6 max-w-md text-sm font-light leading-relaxed text-gold-soft/80">Every scent hand-blended in Accra, in small batches, by the perfumer himself.</p>
+        <h2 className="mx-auto mt-5 text-[clamp(34px,4vw,58px)] leading-[1.06] text-cream">Your signature scent.<br className="hidden sm:block" /> Your home’s atmosphere.</h2>
+        <p className="mx-auto mt-6 max-w-md text-sm font-light leading-relaxed text-gold-soft/80">From perfumes to room diffusers, discover a different way to make scent part of every day.</p>
         <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-          <a href="#" className="btn btn-gold">Shop all fragrances</a>
-          <a href="#" className="btn text-gold-soft hover:text-cream">Try our sample collection <ArrowRight className="h-3 w-3" /></a>
+          <Link to="/shop" className="btn btn-gold">Explore perfumes</Link>
+          <Link to="/room-diffusers" className="btn text-gold-soft hover:text-cream">Explore room diffusers <ArrowRight className="h-3 w-3" /></Link>
         </div>
       </div>
     </section>

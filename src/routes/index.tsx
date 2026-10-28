@@ -8,10 +8,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [{ rel: "preload", as: "image", href: img.hero, fetchPriority: "high" }],
     meta: [
-      { title: "VOIX — Niche Fragrance House, Accra" },
-      { name: "description", content: "Ghana’s first niche fragrance house. Hand-blended perfumes crafted in small batches in Accra, shipped worldwide." },
-      { property: "og:title", content: "VOIX — Niche Fragrance House, Accra" },
-      { property: "og:description", content: "Hand-blended niche perfumes from Accra, acclaimed across continents." },
+      { title: "VOIX — Perfumes & Room Diffusers" },
+      { name: "description", content: "Explore VOIX perfumes and room diffusers. Discover personal fragrance, home fragrance, diffuser refills and sets from our fragrance house in Accra." },
+      { property: "og:title", content: "VOIX — Perfumes & Room Diffusers" },
+      { property: "og:description", content: "Perfumes for your signature scent. Room diffusers for your home. Explore the world of VOIX." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

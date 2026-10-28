@@ -5,9 +5,9 @@ export const Route = createFileRoute("/faqs")({
   head: () => ({
     meta: [
       { title: "Faqs — VOIX" },
-      { name: "description", content: "Faqs at VOIX, the niche fragrance house from Accra, Ghana." },
+      { name: "description", content: "Find answers about VOIX perfumes, room diffusers, orders, delivery and gifting." },
       { property: "og:title", content: "Faqs — VOIX" },
-      { property: "og:description", content: "Faqs at VOIX, the niche fragrance house from Accra, Ghana." },
+      { property: "og:description", content: "Find answers about VOIX perfumes, room diffusers, orders, delivery and gifting." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

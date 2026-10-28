@@ -10,7 +10,7 @@ import "@/components/site/contact.css";
 export const Route = createFileRoute("/contact")({
   head: () => ({ meta: [
     { title: "Contact — VOIX" },
-    { name: "description", content: "Speak with VOIX for fragrance guidance, orders, appointments and partnerships. Visit us on Ontario Street, Madina-Accra." },
+    { name: "description", content: "Speak with VOIX for perfume and room diffuser guidance, orders, appointments and partnerships. Visit us on Ontario Street, Madina-Accra." },
   ] }),
   component: ContactPage,
 });
@@ -35,7 +35,7 @@ function ContactPage() {
       <section className="contact-hero">
         <div className="contact-hero__copy">
           <h1>Speak with VOIX.</h1>
-          <p>Choosing a fragrance, finding a gift or exploring a partnership? We’d love to hear from you.</p>
+          <p>Choosing a perfume or room diffuser, finding a gift or exploring a partnership? We’d love to hear from you.</p>
           <a className="btn btn-gold" href="#contact-form">Send a message</a>
         </div>
         <img src={hero} alt="Warm fragrance still life" fetchPriority="high" />
@@ -48,14 +48,14 @@ function ContactPage() {
             <label>Name<input name="name" autoComplete="name" required /></label>
             <label>Email Address<input name="email" type="email" autoComplete="email" required /></label>
             <label>Phone Number<input name="phone" type="tel" autoComplete="tel" /></label>
-            <label>How can we help?<select name="topic" required defaultValue=""><option value="" disabled>Select an enquiry</option>{["Fragrance guidance", "Order support", "Private appointment", "Press & partnerships", "Wholesale", "Other"].map(topic => <option key={topic}>{topic}</option>)}</select></label>
+            <label>How can we help?<select name="topic" required defaultValue=""><option value="" disabled>Select an enquiry</option>{["Perfume guidance", "Room diffuser guidance", "Order support", "Private appointment", "Press & partnerships", "Wholesale", "Other"].map(topic => <option key={topic}>{topic}</option>)}</select></label>
             <label>Message<textarea name="message" rows={4} required /></label>
             <div className="contact-form__actions"><label className="contact-terms"><input type="checkbox" required />Accept our terms</label><button disabled={busy} className="btn btn-gold" type="submit">{busy?"Sending…":"Submit now"}</button></div>
             <p className="contact-form__note" role="status">{message || "Your message goes directly to VOIX client care."}</p>
           </form>
         </div>
         <aside className="contact-details" aria-label="Contact information">
-          <div><h3>Client Care</h3><a href="mailto:customerservice@voixperfumes.com">customerservice@voixperfumes.com</a><p>Orders, delivery and fragrance guidance.</p></div>
+          <div><h3>Client Care</h3><a href="mailto:customerservice@voixperfumes.com">customerservice@voixperfumes.com</a><p>Orders, delivery, perfumes and room diffusers.</p></div>
           <div><h3>Press &amp; Partnerships</h3><a href="mailto:shop@voixperfumes.com">shop@voixperfumes.com</a><p>Press, collaborations and wholesale enquiries.</p></div>
           <div><h3>Call</h3><a href="tel:+233544909011">+233 (0) 54 490 9011</a></div>
           <div><h3>Address</h3><p>Ontario Street, Madina-Accra</p></div>
@@ -66,7 +66,7 @@ function ContactPage() {
       <section className="contact-desks"><div className="wrap">
         <p className="eyebrow text-gold">Direct lines</p><h2 data-contact-reveal>Reach the right desk.</h2>
         <div className="contact-desks__grid">
-          <article data-contact-reveal><h3>Track an Order</h3><p>See the latest updates on your fragrance delivery.</p><Link to="/track-order">Track your order ›</Link></article>
+          <article data-contact-reveal><h3>Track an Order</h3><p>See the latest updates on your VOIX delivery.</p><Link to="/track-order">Track your order ›</Link></article>
           <article data-contact-reveal style={{ transitionDelay: "75ms" }}><h3>Private Appointment</h3><p>Discover your signature scent with personal guidance.</p><a href="mailto:shop@voixperfumes.com?subject=Private%20appointment">Request an appointment ›</a></article>
           <article data-contact-reveal style={{ transitionDelay: "150ms" }}><h3>Become a Stockist</h3><p>Introduce VOIX to your boutique or retail space.</p><a href="mailto:shop@voixperfumes.com?subject=Wholesale%20enquiry">Enquire about wholesale ›</a></article>
         </div>
@@ -79,7 +79,7 @@ function ContactPage() {
         </article>
       </section>
       <section className="contact-faq"><div className="wrap" data-contact-reveal>
-        <p className="eyebrow text-gold">Still need help?</p><h2>Many answers are a<br />click away.</h2><p>Find guidance on fragrance, delivery and returns in our FAQs.</p><Link to="/faqs" className="btn btn-outline-light">Visit FAQs</Link>
+        <p className="eyebrow text-gold">Still need help?</p><h2>Many answers are a<br />click away.</h2><p>Find guidance on perfumes, room diffusers, delivery and returns in our FAQs.</p><Link to="/faqs" className="btn btn-outline-light">Visit FAQs</Link>
       </div></section>
       <EditorialStrip images={stripC.map(image => ({ ...(typeof image === "string" ? { src: image } : image), grow: 1 }))} />
     </main>

@@ -33,7 +33,7 @@ export function AnnouncementBar({ message }: { message?: string } = {}) {
       ? [message]
       : [
           "Handcrafted in Accra, Ghana",
-          "Small-batch niche perfumery",
+          "Perfumes & room diffusers",
           "Gift wrapping on every order",
         ];
   const [i, setI] = useState(0);
@@ -439,7 +439,7 @@ export function NewsletterModal() {
         </h2>
         <NewsletterForm popup />
         <p className="mt-4 text-xs text-muted-foreground">
-          Subscribe for fragrance news and offers.
+          Discover new perfumes, room diffusers and offers.
         </p>
       </div>
     </div>
@@ -463,7 +463,7 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
   const { data: store } = useStorePublic();
   const cols: [string, [string, string][]][] = [
     [
-      "Fragrances",
+      "Perfumes & Home",
       [
         ["Room Diffusers", "/room-diffusers"],
         ["For Her", "/women"],
