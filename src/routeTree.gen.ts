@@ -22,7 +22,6 @@ import { Route as PaymentReturnRouteImport } from './routes/payment-return'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ScentFinderRouteImport } from './routes/scent-finder'
 import { Route as ShopRouteImport } from './routes/shop'
-import { Route as ThePerfumerRouteImport } from './routes/the-perfumer'
 import { Route as TrackOrderRouteImport } from './routes/track-order'
 import { Route as UnisexRouteImport } from './routes/unisex'
 import { Route as WomenRouteImport } from './routes/women'
@@ -100,11 +99,6 @@ const ScentFinderRoute = ScentFinderRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ThePerfumerRoute = ThePerfumerRouteImport.update({
-  id: '/the-perfumer',
-  path: '/the-perfumer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TrackOrderRoute = TrackOrderRouteImport.update({
@@ -187,7 +181,6 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof ReviewsRoute
   '/scent-finder': typeof ScentFinderRoute
   '/shop': typeof ShopRoute
-  '/the-perfumer': typeof ThePerfumerRoute
   '/track-order': typeof TrackOrderRoute
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
@@ -215,7 +208,6 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/scent-finder': typeof ScentFinderRoute
   '/shop': typeof ShopRoute
-  '/the-perfumer': typeof ThePerfumerRoute
   '/track-order': typeof TrackOrderRoute
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
@@ -245,7 +237,6 @@ export interface FileRoutesById {
   '/reviews': typeof ReviewsRoute
   '/scent-finder': typeof ScentFinderRoute
   '/shop': typeof ShopRoute
-  '/the-perfumer': typeof ThePerfumerRoute
   '/track-order': typeof TrackOrderRoute
   '/unisex': typeof UnisexRoute
   '/women': typeof WomenRoute
@@ -276,7 +267,6 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/scent-finder'
     | '/shop'
-    | '/the-perfumer'
     | '/track-order'
     | '/unisex'
     | '/women'
@@ -304,7 +294,6 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/scent-finder'
     | '/shop'
-    | '/the-perfumer'
     | '/track-order'
     | '/unisex'
     | '/women'
@@ -333,7 +322,6 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/scent-finder'
     | '/shop'
-    | '/the-perfumer'
     | '/track-order'
     | '/unisex'
     | '/women'
@@ -363,7 +351,6 @@ export interface RootRouteChildren {
   ReviewsRoute: typeof ReviewsRoute
   ScentFinderRoute: typeof ScentFinderRoute
   ShopRoute: typeof ShopRoute
-  ThePerfumerRoute: typeof ThePerfumerRoute
   TrackOrderRoute: typeof TrackOrderRoute
   UnisexRoute: typeof UnisexRoute
   WomenRoute: typeof WomenRoute
@@ -468,13 +455,6 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/the-perfumer': {
-      id: '/the-perfumer'
-      path: '/the-perfumer'
-      fullPath: '/the-perfumer'
-      preLoaderRoute: typeof ThePerfumerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/track-order': {
@@ -597,7 +577,6 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewsRoute: ReviewsRoute,
   ScentFinderRoute: ScentFinderRoute,
   ShopRoute: ShopRoute,
-  ThePerfumerRoute: ThePerfumerRoute,
   TrackOrderRoute: TrackOrderRoute,
   UnisexRoute: UnisexRoute,
   WomenRoute: WomenRoute,

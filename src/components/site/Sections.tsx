@@ -49,7 +49,7 @@ export function Hero() {
                 </Heading>
                 <p className="voix-hero__copy mt-6 max-w-[340px] text-sm font-light leading-relaxed text-cream/80">{sl.body}</p>
                 <div className="overflow-hidden mt-8">
-                  <Link to={sl.href ?? "/the-perfumer"} className="voix-hero__cta btn btn-outline-light h-10 px-5">{sl.cta ?? "Our story"} <ArrowRight className="h-3 w-3" /></Link>
+                  <Link to={sl.href ?? "/shop"} className="voix-hero__cta btn btn-outline-light h-10 px-5">{sl.cta ?? "Explore perfumes"} <ArrowRight className="h-3 w-3" /></Link>
                 </div>
               </div>
             </div>

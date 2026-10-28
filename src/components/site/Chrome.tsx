@@ -90,7 +90,6 @@ const nav: NavItem[] = [
     to: "/scent-finder",
     children: [
       { l: "Scent Finder", to: "/scent-finder" },
-      { l: "The Perfumer", to: "/the-perfumer" },
       { l: "Leave a Review", to: "/reviews" },
       { l: "Track Your Order", to: "/track-order" },
       { l: "Faqs", to: "/faqs" },
@@ -477,8 +476,6 @@ export function Footer({ marqueeSeparator = "✦" }: { marqueeSeparator?: string
       "The House",
       [
         ["Homepage", "/"],
-        ["Our Story", "/the-perfumer"],
-        ["The Perfumer", "/the-perfumer"],
         ["Our Locations", "/contact"],
         ["Our Gallery", "/"],
       ],
