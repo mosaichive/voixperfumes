@@ -68,7 +68,7 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
       <section className="admin-page-heading">
         <div>
           <h1>Products</h1>
-          <p>Manage your fragrance and room diffuser products.</p>
+          <p>Manage your fragrance and room diffuser products. Edit a product and enable Homepage bestseller to feature it on the homepage.</p>
         </div>
         <button className="admin-primary" onClick={() => setEditing("new")}>
           <Plus size={15} />
@@ -161,7 +161,7 @@ export function LiveProducts({ initialQuery }: { initialQuery: string }) {
                   <td>
                     <img className="admin-thumb" src={p.primary_image_url} alt="" />
                   </td>
-                  <td>{p.name}</td>
+                  <td>{p.name}{p.featured && <small className="block text-[#A97A36]">Homepage bestseller</small>}</td>
                   <td>
                     {productTypeLabels[p.product_type]} / {p.category}
                   </td>

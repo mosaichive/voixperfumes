@@ -283,3 +283,8 @@ export function matchesProductSearch(p: LiveProduct, q: string) {
     .every((word) => text.includes(word));
 }
 export const productPath = (slug: string) => `/products/${slug}`;
+
+export function homepageBestsellers(products: LiveProduct[]) {
+  return visibleProducts(products).filter(product => product.featured)
+    .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
+}

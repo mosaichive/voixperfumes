@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  homepageBestsellers,
   MAX_IMAGE_BYTES,
   productInput,
   productSlug,
@@ -61,4 +62,11 @@ describe("live product validation", () => {
   });
   it("creates safe readable slugs", () =>
     expect(productSlug("Déjà Vu / Special")).toBe("deja-vu-special"));
+});
+
+it("selects active admin-selected bestsellers of both product types in display order", () => {
+  const perfume = { ...product, id: "perfume", featured: true, sort_order: 2 };
+  const diffuser = { ...product, id: "diffuser", product_type: "room_diffuser" as const, featured: true, sort_order: 1 };
+  expect(homepageBestsellers([perfume, diffuser, { ...perfume, id: "hidden", active: false }, { ...perfume, id: "archived", archived_at: "2026-01-01" }, { ...perfume, id: "unselected", featured: false }]).map(p => p.id)).toEqual(["diffuser", "perfume"]);
+  expect(homepageBestsellers([{ ...perfume, featured: false }])).toEqual([]);
 });

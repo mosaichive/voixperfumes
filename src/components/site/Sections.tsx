@@ -1,4 +1,4 @@
-import { productPath } from "@/lib/products/model";
+import { homepageBestsellers, productPath } from "@/lib/products/model";
 import { useCommerce } from "./StorefrontCommerce";
 import { useProducts } from "@/lib/products/queries";
 import { ProductImages } from "./ProductImages";
@@ -141,23 +141,23 @@ function ProductCard({ p }: { p: Product }) {
 
 export function ProductSection() {
   const query = useProducts();
-  const featured = ["deeper-than-words", "the-vatican", "the-apex", "a-discovery-of-self", "scent-of-a-queen", "bad-influence"];
-  const products: Product[] = (query.data ?? []).filter(p => featured.includes(p.slug)).sort((a,b) => featured.indexOf(a.slug) - featured.indexOf(b.slug)).map(p => ({ id:p.id, slug:p.slug, has_sizes:p.has_sizes, name: p.name, label: p.badge || p.name, price: `₵${p.price.toLocaleString()}${p.max_price ? ` – ₵${p.max_price.toLocaleString()}` : ""}`, rating: p.rating, reviews: p.reviews, image: p.primary_image_url, alternate: p.hover_image_url ?? "", soldOut: p.stock === 0 }));
+  const products: Product[] = homepageBestsellers(query.data ?? []).map(p => ({ id:p.id, slug:p.slug, has_sizes:p.has_sizes, name: p.name, label: p.badge || p.name, price: `₵${p.price.toLocaleString()}${p.max_price ? ` – ₵${p.max_price.toLocaleString()}` : ""}`, rating: p.rating, reviews: p.reviews, image: p.primary_image_url, alternate: p.hover_image_url ?? "", soldOut: p.stock === 0 }));
   return (
     <section className="bg-[#f3ecdd] pb-28 pt-28"><div className="wrap">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
         <div>
           <p className="eyebrow text-gold">The VOIX Collection</p>
-          <h2 className="mt-4 text-[clamp(36px,3.8vw,54px)] leading-[1.05]">Bestsellers, worn by<br />icons.</h2>
+          <h2 className="mt-4 text-[clamp(36px,3.8vw,54px)] leading-[1.05]">Bestsellers for you<br />and your home.</h2>
         </div>
-        <Link to="/shop" className="btn btn-outline-dark">Browse all fragrances</Link>
+        <Link to="/shop" className="btn btn-outline-dark">Explore perfumes</Link>
       </div>
       <div className="mt-14 grid gap-x-7 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-        {query.isPending && <p role="status">Loading fragrances…</p>}
-        {query.isError && <p role="alert">Fragrances could not be loaded. <button onClick={() => void query.refetch()}>Try again</button></p>}
-        {products.map((p) => <ProductCard key={p.name} p={p} />)}
+        {query.isPending && <p role="status">Loading bestsellers…</p>}
+        {query.isError && <p role="alert">Bestsellers could not be loaded. <button onClick={() => void query.refetch()}>Try again</button></p>}
+        {!query.isPending && !query.isError && products.length === 0 && <p className="col-span-full text-muted-foreground">Our bestseller edit is being curated. Explore perfumes and room diffusers below.</p>}
+        {products.map((p) => <ProductCard key={p.id} p={p} />)}
       </div>
-      <div className="mt-16 text-center"><Link to="/shop" className="btn btn-gold">Browse all fragrances</Link></div></div>
+      <div className="mt-16 flex flex-wrap justify-center gap-4"><Link to="/shop" className="btn btn-gold">Explore perfumes</Link><Link to="/room-diffusers" className="btn btn-outline-dark">Explore room diffusers</Link></div></div>
     </section>
   );
 }

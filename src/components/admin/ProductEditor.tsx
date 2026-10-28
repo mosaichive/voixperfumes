@@ -709,15 +709,16 @@ export function ProductEditor({
               />
             </label>
             <h3>Status</h3>
+            <label className="admin-check">
+              <input name="featured" type="checkbox" defaultChecked={product?.featured} />
+              Homepage bestseller
+            </label>
+            <small>Show this product in the homepage Bestsellers section. Available for perfumes and room diffusers; only active products are shown. Uncheck to remove it.</small>
             {diffuser && (
               <>
                 <label className="admin-check">
                   <input name="new_arrival" type="checkbox" defaultChecked={product?.new_arrival} />
                   New arrival
-                </label>
-                <label className="admin-check">
-                  <input name="featured" type="checkbox" defaultChecked={product?.featured} />
-                  Featured
                 </label>
               </>
             )}
