@@ -1,7 +1,7 @@
 import { ScrollMotion } from "@/components/site/ScrollMotion";
 import { createFileRoute } from "@tanstack/react-router";
 import { AnnouncementBar, Navbar, Strip, NewsletterModal, ChatButton, Footer } from "@/components/site/Chrome";
-import { Hero, ScentFinder, ProductSection, Recognition, Discovery, Testimonials, Mission, Heritage, Perfumer, FinalCTA } from "@/components/site/Sections";
+import { Hero, ScentFinder, ProductSection, Recognition, Discovery, Testimonials, Mission, Heritage, FinalCTA } from "@/components/site/Sections";
 import { img, stripA, stripB, stripC } from "@/components/site/data";
 
 export const Route = createFileRoute("/")({
@@ -35,7 +35,6 @@ function Index() {
         <Testimonials />
         <Mission />
         <Heritage />
-        <Perfumer />
         <FinalCTA />
         <Strip images={stripC} expandable h="h-[360px] md:h-[420px]" />
       </ScrollMotion>
