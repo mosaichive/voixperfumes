@@ -57,3 +57,16 @@ export const confirmStorePayment = createServerFn({ method: "POST" })
     await server.throttle("verify-payment", 20);
     return (await import("./payments.server")).verifyPayment(data.id, data.reference);
   });
+
+export const testStoreSms = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ phone: z.string().regex(/^\+[1-9]\d{7,14}$/) }))
+  .handler(async ({ data }) => {
+    await (await import("../admin/auth.server")).requireAdminWrite();
+    await (await import("./store.server")).throttle("test-sms", 3, 3600);
+    const sms = await import("./sms.server");
+    const config = sms.smsConfig();
+    if (!config) throw new Error("Africa's Talking sandbox key is missing. Check AFRICASTALKING_API_KEY in Vercel Production and redeploy.");
+    if (config.mode !== "sandbox") throw new Error("This test button only works in sandbox mode.");
+    const id = await sms.sendSms(data.phone, "[TEST] VOIX: Order confirmations and delivery updates are connected. This is a sandbox connection test, not a real order.");
+    return { message: `Sandbox SMS accepted. Message ID: ${id}. Check the Africa's Talking simulator inbox.` };
+  });

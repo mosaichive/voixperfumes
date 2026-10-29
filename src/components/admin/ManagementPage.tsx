@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { saveStoreEntry, saveStoreSettings, updateStoreOrder } from "@/lib/commerce/api";
+import { saveStoreEntry, saveStoreSettings, updateStoreOrder, testStoreSms } from "@/lib/commerce/api";
 import type { StoreEntry, StoreOrder } from "@/lib/commerce/model";
 import { salesMetrics } from "@/lib/commerce/model";
 import { useAdminData } from "./AdminState";
@@ -214,6 +214,19 @@ export function ManagementPage({
             <button disabled={busy} className="admin-primary">
               {busy ? "Saving…" : "Save settings"}
             </button>
+          </form>
+          <form onSubmit={async (e) => {
+            e.preventDefault();
+            const phone = String(new FormData(e.currentTarget).get("test_phone"));
+            setBusy(true); setNotice("");
+            try { const result = await testStoreSms({ data: { phone } }); setNotice(result.message); }
+            catch (error) { setNotice(error instanceof Error ? error.message : "SMS test failed."); }
+            finally { setBusy(false); }
+          }}>
+            <h2>SMS sandbox test</h2>
+            <p>Send a test to a number registered in the Africa’s Talking simulator. No real SMS or order is created.</p>
+            <label>Simulator phone number<input name="test_phone" type="tel" placeholder="+233…" pattern="\+[1-9][0-9]{7,14}" required /></label>
+            <button disabled={busy} className="admin-primary">Send sandbox test SMS</button>
           </form>
         </section>
       ) : section === "analytics" ? (
