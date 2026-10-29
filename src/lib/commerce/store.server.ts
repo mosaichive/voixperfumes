@@ -256,6 +256,7 @@ export async function submitOrder(input: z.infer<typeof orderSchema>) {
   } catch (e) {
     paymentMessage = e instanceof Error ? e.message : "Payment link unavailable. Contact VOIX.";
   }
+  await (await import("./sms.server")).notifyOrderSms(result.reference, "created").catch(() => undefined);
   return { ...result, paymentUrl, paymentMessage };
 }
 export async function updateOrder(p: {
@@ -266,6 +267,8 @@ export async function updateOrder(p: {
   shipping?: number | undefined;
 }) {
   await requireAdminWrite();
+  const previous = await db().from("store_orders").select("reference,status").eq("id", p.id).single();
+  if (previous.error || !previous.data) throw new Error("Order could not be loaded.");
   const { error } = await db().rpc("store_update_order", {
     p_id: p.id,
     p_version: p.version,
@@ -275,7 +278,10 @@ export async function updateOrder(p: {
   });
   if (error)
     throw new Error(error.code === "P0001" ? error.message : "Order could not be updated.");
-  return { ok: true };
+  const smsMessage = previous.data.status !== p.status
+    ? await (await import("./sms.server")).notifyOrderSms(previous.data.reference, "status", p.version + 1).catch(() => "Order saved; SMS unavailable.")
+    : "";
+  return { ok: true, smsMessage };
 }
 export async function trackOrder(p: { reference: string; email: string }) {
   publicWrite();

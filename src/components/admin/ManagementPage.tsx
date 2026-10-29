@@ -65,10 +65,11 @@ export function ManagementPage({
     setBusy(true);
     setNotice("");
     try {
-      await action();
+      const result = await action();
       await refresh();
       setModal(null);
-      setNotice("Saved to the live store.");
+      const sms = result && typeof result === "object" && "smsMessage" in result ? String(result.smsMessage) : "";
+      setNotice(`Saved to the live store. ${sms}`.trim());
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Save failed. Please try again.");
     } finally {
