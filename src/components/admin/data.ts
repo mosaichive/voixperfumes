@@ -8,6 +8,6 @@ export const seedOrders: Order[] = [];
 export const seedCustomers: { id: string; name: string; email: string; orders: number; spent: number; date: string; status: string }[] = [];
 export const categorySales = categories.map((name, i) => ({ name, value: 0, color: ["#806037", "#a97a36", "#c79c59", "#dab575", "#e9cfa2", "#f1e4ce"][i] }));
 export const initialActivity: string[] = [];
-export const sections = ["dashboard", "orders", "products", "collections", "customers", "reviews", "marketing", "discounts", "analytics", "content", "blog", "pages", "settings", "team-access", "system-logs"] as const;
+export const sections = ["dashboard", "orders", "products", "collections", "customers", "reviews", "marketing", "discounts", "analytics", "content", "blog", "pages", "settings", "team-access", "system-logs", "testimonies"] as const;
 export type Section = typeof sections[number];
-export const labels = ["Dashboard", "Orders", "Products", "Collections", "Customers", "Reviews", "Marketing", "Discounts", "Analytics", "Content", "Blog", "Pages", "Settings", "Team & Access", "System Logs"];
+export const labels = ["Dashboard", "Orders", "Products", "Collections", "Customers", "Reviews", "Marketing", "Discounts", "Analytics", "Content", "Blog", "Pages", "Settings", "Team & Access", "System Logs", "Testimonies"];

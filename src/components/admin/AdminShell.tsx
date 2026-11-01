@@ -6,7 +6,7 @@ import { getAdminSession, loginAdmin, logoutAdmin } from "@/lib/admin/auth";
 import { labels, sections, money } from "./data";
 import { AdminState, useAdminData } from "./AdminState";
 import "./admin.css";
-const icons = [LayoutDashboard, ShoppingCart, Package, Layers, Users, Star, Megaphone, Tag, BarChart3, FileText, BookOpen, PanelsTopLeft, Settings, ShieldCheck, Activity];
+const icons = [LayoutDashboard, ShoppingCart, Package, Layers, Users, Star, Megaphone, Tag, BarChart3, FileText, BookOpen, PanelsTopLeft, Settings, ShieldCheck, Activity, Star];
 type Session = Awaited<ReturnType<typeof getAdminSession>>;
 export function AdminGate({ session, children }: { session: Session; children: ReactNode }) {
   return <div className="voix-admin">{session.user ? <AdminState><AdminShell email={session.user.email!}>{children}</AdminShell></AdminState> : <AdminLogin configured={session.configured} />}</div>;
@@ -50,7 +50,7 @@ function AdminShell({ email, children }: { email: string; children: ReactNode })
     <Link to="/admin" className="admin-brand admin-wordmark">VOIX<span>ADMIN</span></Link>
     <button className="admin-toggle" aria-label={expanded ? "Collapse navigation" : "Expand navigation"} aria-expanded={expanded} aria-controls="admin-navigation" onClick={() => setExpanded(!expanded)}>{expanded ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}</button>
     <TooltipProvider delayDuration={150}><nav id="admin-navigation" className="admin-rail" aria-label="Super Admin"><div className="admin-rail-scroll">{sections.map((section, i) => {
-      const Icon = icons[i]!; const active = section === "dashboard" ? pathname === "/admin" || pathname === "/admin/" : pathname === `/admin/${section}`;
+      const Icon = icons[i] ?? FileText; const active = section === "dashboard" ? pathname === "/admin" || pathname === "/admin/" : pathname === `/admin/${section}`;
       return <Tooltip key={section}><TooltipTrigger asChild><Link to={section === "dashboard" ? "/admin" : "/admin/$section"} params={{ section }} className={`admin-nav-item ${active ? "active" : ""}`} aria-label={labels[i]} aria-current={active ? "page" : undefined} title={!expanded ? labels[i] : undefined}><span className="admin-nav-icon"><Icon size={18} strokeWidth={1.55} /></span><span className="admin-nav-label">{labels[i]}</span></Link></TooltipTrigger>{!expanded && <TooltipContent side="right" className="!bg-[#171512] !text-[#f5f2eb] !text-xs">{labels[i]}</TooltipContent>}</Tooltip>;
     })}</div></nav></TooltipProvider>
     <div className="admin-main"><header className="admin-topbar">

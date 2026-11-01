@@ -20,6 +20,7 @@ export const saveTestimoniesSchema = z.object({
 export type Testimonial = z.infer<typeof testimonialSchema>;
 export type TestimonySection = z.infer<typeof testimonySectionSchema>;
 export const testimonySlug = "homepage-testimonials";
+export const testimonyRecordId = "00000000-0000-4000-9000-000000000001";
 export const defaultTestimonies: TestimonySection = {
   enabled: true,
   eyebrow: "In their words",

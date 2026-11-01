@@ -14,6 +14,7 @@ import { salesMetrics } from "@/lib/commerce/model";
 import { useAdminData } from "./AdminState";
 import { labels, sections, categories, money } from "./data";
 import { SalesChart, Status, CardHeading } from "./Dashboard";
+import { testimonyRecordId } from "@/lib/testimonials/model";
 function csv(name: string, rows: string[][]) {
   const url = URL.createObjectURL(
     new Blob(
@@ -57,7 +58,7 @@ export function ManagementPage({
       (status === "All" || o.status === status),
   );
   const entries = (data.entries[effective] ?? []).filter(
-    (e) => matches(`${e.name} ${e.detail}`) && (status === "All" || e.status === status),
+    (e) => e.id !== testimonyRecordId && matches(`${e.name} ${e.detail}`) && (status === "All" || e.status === status),
   );
   const creatable = ["discounts", "content", "pages", "blog", "marketing"].includes(effective);
   const stats = salesMetrics(data.orders, range);
