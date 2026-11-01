@@ -34,7 +34,6 @@ function Index() {
         <Discovery />
         <Testimonials />
         <Mission />
-        <Heritage />
         <FinalCTA />
         <Strip images={stripC} expandable h="h-[360px] md:h-[420px]" />
       </ScrollMotion>
