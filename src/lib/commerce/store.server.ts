@@ -4,6 +4,7 @@ import { z } from "zod";
 import { currentAdmin, requireAdminWrite } from "../admin/auth.server";
 import { productDatabase, listProducts } from "../products/store.server";
 import { resolveCart } from "../products/cart";
+import { testimonyRecordId } from "../testimonials/model";
 import {
   defaultSettings,
   entrySchema,
@@ -105,6 +106,7 @@ export async function saveEntry(input: z.infer<typeof entrySchema>) {
   await requireAdminWrite();
   const data = entrySchema.parse(input);
   const { id, version, ...row } = data;
+  if (id === testimonyRecordId || row.data.slug === "homepage-testimonials") throw new Error("Use the Testimonies page to edit this section.");
   if (id) {
     const existing = await db().from("store_entries").select("section,data").eq("id", id).single();
     fail(existing.error);

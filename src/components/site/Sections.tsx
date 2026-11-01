@@ -8,6 +8,9 @@ import { useRef, useState, useEffect } from "react";
 import { ArrowRight, ArrowLeft, Star } from "lucide-react";
 import { img, diffuserEditorial, diffuserSetEditorial, type Product } from "./data";
 import "./hero-transition.css";
+import { useQuery } from "@tanstack/react-query";
+import { getPublicTestimonies } from "@/lib/testimonials/api";
+import { Button } from "@/components/ui/button";
 
 const slides: { title: string[]; body: string; image: string; href?: string; cta?: string; colour?: boolean }[] = [
   { title: ["Crafted with", "intention"], body: "Discover VOIX perfumes and room diffusers — scent for your skin, your space and your everyday rituals.", image: img.hero },
@@ -212,33 +215,27 @@ export function Discovery() {
   );
 }
 
-const reviews = [
-  ["United Kingdom", "The Vatican is unlike anything in my collection. People stop me to ask what I’m wearing.", "Adwoa M."],
-  ["United States", "Deeper Than Words lasts all day and dries down into something truly beautiful.", "Marcus T."],
-  ["Nigeria", "Finally, luxury perfumery that smells like home. The craftsmanship is undeniable.", "Chiamaka O."],
-  ["Ghana", "I started with the Discovery Set and ended up buying three full bottles.", "Kwame A."],
-  ["France", "A niche house that stands beside the great Parisian names. Exceptional.", "Élodie R."],
-  ["Canada", "Scent Of A Queen is elegant, warm and unforgettable. My signature now.", "Naomi B."],
-];
-
 export function Testimonials() {
   const ref = useRef<HTMLDivElement>(null);
   const [prog, setProg] = useState(0);
+  const query = useQuery({ queryKey: ["public-testimonies"], queryFn: () => getPublicTestimonies(), refetchInterval: 30000 });
+  const testimony = query.data;
   const scroll = (d: number) => ref.current?.scrollBy({ left: d * 340, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (!testimony?.enabled || !testimony.items.length) return null;
   return (
     <section className="overflow-hidden bg-ink py-32 text-gold-soft">
       <div className="wrap text-center">
-        <p className="eyebrow text-gold">In their words</p>
-        <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] text-cream">Loved in over 15 countries.</h2>
+        <p className="eyebrow text-gold">{testimony.eyebrow}</p>
+        <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] text-cream">{testimony.heading}</h2>
       </div>
       <div ref={ref} onScroll={(e) => { const t = e.currentTarget; setProg(t.scrollLeft / (t.scrollWidth - t.clientWidth || 1)); }} className="mt-16 flex snap-x gap-5 overflow-x-auto pl-[clamp(20px,7vw,120px)] pr-10 [scrollbar-width:none]">
-        {reviews.map(([c, q, n]) => (
-          <figure key={n} className="w-[320px] shrink-0 snap-start border border-line-dark bg-ink-2 p-8">
+        {testimony.items.map(({ id, country: c, quote: q, author: n, rating }) => (
+          <figure key={id} className="w-[320px] shrink-0 snap-start border border-line-dark bg-ink-2 p-8">
             <div className="flex items-center justify-between">
               <span className="font-serif text-4xl leading-none text-gold">“</span>
               <span className="eyebrow !text-[9px] text-gold-soft/60">{c}</span>
             </div>
-            <div className="mt-4 flex text-gold">{Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-3 w-3" fill="currentColor" strokeWidth={0} />)}</div>
+            <div className="mt-4 flex text-gold" aria-label={`${rating} out of 5 stars`}>{Array.from({ length: rating }).map((_, k) => <Star key={k} className="h-3 w-3" fill="currentColor" strokeWidth={0} />)}</div>
             <blockquote className="mt-5 font-serif text-xl leading-snug text-cream">{q}</blockquote>
             <figcaption className="eyebrow mt-6 !text-[10px] text-gold-soft/70">— {n}</figcaption>
           </figure>
@@ -246,8 +243,8 @@ export function Testimonials() {
       </div>
       <div className="wrap mt-12 flex items-center gap-6">
         <div className="relative h-px flex-1 bg-line-dark"><div className="absolute inset-y-0 left-0 bg-gold" style={{ width: `${20 + prog * 80}%` }} /></div>
-        <button aria-label="Previous" onClick={() => scroll(-1)} className="p-2 hover:text-cream"><ArrowLeft className="h-4 w-4" strokeWidth={1} /></button>
-        <button aria-label="Next" onClick={() => scroll(1)} className="p-2 hover:text-cream"><ArrowRight className="h-4 w-4" strokeWidth={1} /></button>
+        <Button variant="ghost" size="icon" aria-label="Previous testimony" onClick={() => scroll(-1)}><ArrowLeft className="h-4 w-4" strokeWidth={1} /></Button>
+        <Button variant="ghost" size="icon" aria-label="Next testimony" onClick={() => scroll(1)}><ArrowRight className="h-4 w-4" strokeWidth={1} /></Button>
       </div>
     </section>
   );
