@@ -272,29 +272,6 @@ export function Mission() {
   );
 }
 
-export function Heritage() {
-  return (
-    <section className="bg-ink text-gold-soft">
-      <div className="wrap grid items-center gap-16 py-28 lg:grid-cols-2">
-        <div className="max-w-lg">
-          <p className="eyebrow text-gold">VOIX</p>
-          <h2 className="mt-5 text-[clamp(34px,3.8vw,54px)] leading-[1.06] text-cream">The Gold Coast,<br />distilled into scent.</h2>
-          <p className="mt-6 text-sm font-light leading-relaxed text-gold-soft/80">Ghana has always traded in precious things — gold, kente, cocoa, shea. VOIX adds fragrance to that lineage, reimagining the Gold Coast through resins, woods and spice, and proving African luxury belongs at the very top of perfumery.</p>
-          <div className="mt-10 border-t border-line-dark">
-            {[["Artisanal Craftsmanship", "Composed, blended and assembled by hand in Accra"], ["Cultural Authenticity", "Inspired by Ghana’s traditions, landscapes and rituals"], ["Uncompromising Materials", "Premium oils, patient maceration, small batches"]].map(([t, d]) => (
-              <div key={t} className="grid gap-2 border-b border-line-dark py-5 sm:grid-cols-[1fr_1.4fr]">
-                <h3 className="text-xl text-cream">{t}</h3>
-                <p className="text-[13px] font-light text-gold-soft/70">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <img src={img.man} alt="VOIX campaign portrait" loading="lazy" className="aspect-[4/5] w-full object-cover grayscale" />
-      </div>
-    </section>
-  );
-}
-
 export function Perfumer() {
   return (
     <section className="wrap grid items-center gap-16 py-32 lg:grid-cols-2">
