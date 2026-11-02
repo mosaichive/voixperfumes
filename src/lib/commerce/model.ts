@@ -17,6 +17,10 @@ export const settingsSchema = z.object({
   phone: z.string().regex(/^\+?[0-9 ]{7,20}$/),
   announcement: z.string().max(180),
   shippingFee: z.number().min(0).max(10000).nullable(),
+  uberPickupAddress: z.string().trim().max(250).default("Ontario Street, Madina"),
+  uberPickupCity: z.string().trim().max(100).default("Accra"),
+  uberPickupRegion: z.string().trim().max(100).default("Greater Accra"),
+  uberPickupPhone: z.string().regex(/^\+?[0-9 ]{7,20}$/).default("+233544909011"),
 });
 export type StoreSettings = z.infer<typeof settingsSchema>;
 export const defaultSettings: StoreSettings = {
@@ -26,6 +30,10 @@ export const defaultSettings: StoreSettings = {
   phone: "+233544909011",
   announcement: "Handcrafted in Accra, Ghana",
   shippingFee: null,
+  uberPickupAddress: "Ontario Street, Madina",
+  uberPickupCity: "Accra",
+  uberPickupRegion: "Greater Accra",
+  uberPickupPhone: "+233544909011",
 };
 export const entrySchema = z
   .object({
@@ -118,6 +126,8 @@ export const orderSchema = z.object({
   request_key: z.string().uuid(),
   email: z.string().trim().email().max(180),
   mode: z.enum(["ship", "pickup"]),
+  delivery: z.enum(["standard", "uber"]).default("standard"),
+  uber_quote_id: z.string().max(120).optional(),
   address: addressSchema,
   billing: addressSchema.optional(),
   items: z
@@ -147,6 +157,15 @@ export type StoreOrder = {
   version: number;
   created_at: string;
   updated_at: string;
+  delivery_method?: string;
+  delivery_provider?: string | null;
+  uber_delivery_id?: string | null;
+  uber_delivery_fee?: number | null;
+  uber_currency?: string | null;
+  uber_tracking_url?: string | null;
+  uber_status?: string | null;
+  uber_estimated_delivery?: string | null;
+  uber_error?: string | null;
 };
 export const publicFormSchema = z.discriminatedUnion("kind", [
   z.object({
