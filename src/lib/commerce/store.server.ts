@@ -290,12 +290,12 @@ export async function trackOrder(p: { reference: string; email: string }) {
   await throttle("tracking", 20);
   const { data, error } = await db()
     .from("store_orders")
-    .select("reference,status,payment_status,updated_at")
+    .select("reference,status,payment_status,updated_at,delivery_method,uber_status,uber_estimated_delivery,uber_tracking_url")
     .eq("reference", p.reference.replace(/^#/, "").toUpperCase())
     .eq("email", p.email.toLowerCase())
     .maybeSingle();
   fail(error);
-  return data;
+  return data ? { ...data, uber_tracking_url: (await import("./delivery")).deliveryTrackingUrl(data.uber_tracking_url) } : null;
 }
 export async function visit() {
   publicWrite();
