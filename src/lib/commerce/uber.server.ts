@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { productDatabase } from "../products/store.server";
 import { defaultSettings, settingsSchema, type StoreSettings } from "./model";
+import { deliveryEventSchema, deliveryTrackingUrl, eligibleForUberDispatch } from "./delivery";
 
 /** Uber Direct (not Uber Eats). Credentials stay server-side. */
 const API = "https://api.uber.com/v1/customers";
@@ -18,7 +19,7 @@ export function uberConfig() {
   const secret = process.env["UBER_DIRECT_CLIENT_SECRET"];
   const customer = process.env["UBER_DIRECT_CUSTOMER_ID"];
   if (!clientId || !secret || !customer) return null;
-  const mode = process.env["UBER_DIRECT_MODE"] === "sandbox" ? "sandbox" : "production";
+  const mode = process.env["UBER_DIRECT_MODE"] === "production" ? "production" : "sandbox";
   return { clientId, secret, customer, mode } as const;
 }
 
@@ -62,13 +63,13 @@ async function uber(path: string, body?: unknown, retry = true): Promise<any> {
   if (res.status === 401 && retry) return uber(path, body, false);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    console.error("Uber API error", path, res.status, data?.code, data?.message);
+    console.error("Uber API request failed", res.status);
     const code = String(data?.code ?? "");
     if (/address_undeliverable|unknown_location|outside|undeliverable|invalid_params/.test(code))
       throw new UberError(UNAVAILABLE, "unserviceable");
     if (/expired/.test(code)) throw new UberError("The Uber quote expired.", "expired");
     if (res.status === 401 || res.status === 403) throw new UberError("Uber Direct rejected the credentials.", "auth");
-    throw new UberError(data?.message ? `Uber: ${data.message}` : "Uber Direct is unavailable right now.", "api");
+    throw new UberError("Uber Direct is unavailable right now.", "api");
   }
   return data;
 }
@@ -119,7 +120,10 @@ export async function quote(dropoff: Addr & { phone: string }): Promise<UberQuot
 
 /** Called only after payment is confirmed. Safe to retry: claim + idempotency key prevent duplicates. */
 export async function createDeliveryForOrder(reference: string) {
-  if (!uberConfig()) return;
+  // Dispatch stays opt-in until the merchant has validated the provider contract.
+  if (!uberConfig() || process.env["UBER_DIRECT_DISPATCH_ENABLED"] !== "true") return;
+  const { data: candidate, error: readError } = await db().from("store_orders").select("payment_status,status,delivery_method,uber_delivery_id").eq("reference", reference).single();
+  if (readError || !candidate || !eligibleForUberDispatch(candidate)) return;
   const { data: claimed, error } = await db().rpc("store_claim_uber_delivery", { p_reference: reference });
   if (error || !claimed) return;
   const { data: o } = await db().from("store_orders").select("*").eq("reference", reference).single();
@@ -149,10 +153,11 @@ export async function createDeliveryForOrder(reference: string) {
       dropoff_phone_number: e164(o.address.phone),
       manifest_items: (o.items as { name: string; quantity: number }[]).map((i) => ({ name: i.name, quantity: i.quantity, size: "small" })),
       manifest_total_value: Math.round(Number(o.subtotal) * 100),
+      ...(uberConfig()?.mode === "sandbox" ? { test_specifications: { robo_courier_specification: { mode: "auto" } } } : {}),
     });
     await db().from("store_orders").update({
       uber_delivery_id: d.id,
-      uber_tracking_url: d.tracking_url ?? null,
+      uber_tracking_url: deliveryTrackingUrl(d.tracking_url),
       uber_status: String(d.status ?? "pending"),
       uber_estimated_delivery: d.dropoff_eta ?? o.uber_estimated_delivery,
       uber_error: null,
@@ -169,7 +174,7 @@ export async function refreshDelivery(reference: string) {
   if (!o?.uber_delivery_id) return;
   const d = await uber(`/deliveries/${encodeURIComponent(o.uber_delivery_id)}`);
   await db().from("store_orders").update({
-    uber_status: String(d.status), uber_tracking_url: d.tracking_url ?? null,
+    uber_status: String(d.status), uber_tracking_url: deliveryTrackingUrl(d.tracking_url),
     uber_estimated_delivery: d.dropoff_eta ?? null, uber_updated_at: new Date().toISOString(),
   }).eq("reference", reference);
 }
@@ -192,21 +197,25 @@ export async function uberWebhook(request: Request) {
   if (!/^[a-f0-9]{64}$/.test(sig) || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected)))
     return new Response("Unauthorized", { status: 401 });
   try {
-    const e = JSON.parse(body);
+    const parsed = deliveryEventSchema.safeParse(JSON.parse(body));
+    if (!parsed.success) return new Response("Invalid event", { status: 400 });
+    const e = parsed.data;
     const id = String(e.delivery_id ?? e.data?.id ?? "");
     const status = String(e.status ?? e.data?.status ?? "");
     if (id && status) {
-      const { error } = await db().from("store_orders").update({
+      let update = db().from("store_orders").update({
         uber_status: status,
-        uber_tracking_url: e.data?.tracking_url ?? undefined,
+        uber_tracking_url: e.data?.tracking_url == null ? undefined : deliveryTrackingUrl(e.data.tracking_url),
         uber_estimated_delivery: e.data?.dropoff_eta ?? undefined,
-        uber_updated_at: new Date().toISOString(),
+        uber_updated_at: e.data?.updated ?? new Date().toISOString(),
       }).eq("uber_delivery_id", id);
+      if (e.data?.updated) update = update.or(`uber_updated_at.is.null,uber_updated_at.lt.${e.data.updated}`);
+      const { error } = await update;
       if (error) throw error;
     }
     return Response.json({ received: true });
-  } catch (err) {
-    console.error("Uber webhook failed", err);
+  } catch {
+    console.error("Uber webhook could not be processed");
     return new Response("Retry", { status: 500 });
   }
 }

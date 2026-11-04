@@ -70,3 +70,26 @@ export const testStoreSms = createServerFn({ method: "POST" })
     const id = await sms.sendSms(data.phone, "[TEST] VOIX: Order confirmations and delivery updates are connected. This is a sandbox connection test, not a real order.");
     return { message: `Sandbox SMS accepted. Message ID: ${id}. Check the Africa's Talking simulator inbox.` };
   });
+
+export const getUberConnection = createServerFn({ method: "GET" }).handler(async () => {
+  if (!(await (await import("../admin/auth.server")).currentAdmin()).user)
+    throw new Error("Please sign in as Super Admin.");
+  const uber = await import("./uber.server");
+  const config = uber.uberConfig();
+  return { configured: Boolean(config), mode: config?.mode ?? null, webhookReady: Boolean(process.env["UBER_DIRECT_WEBHOOK_SECRET"]) };
+});
+
+export const testUberConnection = createServerFn({ method: "POST" }).handler(async () => {
+  await (await import("../admin/auth.server")).requireAdminWrite();
+  await (await import("./store.server")).throttle("uber-test", 3, 3600);
+  return (await import("./uber.server")).testConnection();
+});
+
+export const refreshUberDelivery = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ reference: z.string().regex(/^VX[A-F0-9]{16}$/) }))
+  .handler(async ({ data }) => {
+    await (await import("../admin/auth.server")).requireAdminWrite();
+    await (await import("./store.server")).throttle("uber-refresh", 20);
+    await (await import("./uber.server")).refreshDelivery(data.reference);
+    return { ok: true };
+  });
