@@ -15,6 +15,7 @@ import { useAdminData } from "./AdminState";
 import { labels, sections, categories, money } from "./data";
 import { SalesChart, Status, CardHeading } from "./Dashboard";
 import { testimonyRecordId } from "@/lib/testimonials/model";
+import { UberConnection, UberOrderDelivery } from "./UberDelivery";
 function csv(name: string, rows: string[][]) {
   const url = URL.createObjectURL(
     new Blob(
@@ -173,6 +174,10 @@ export function ManagementPage({
                       phone: String(f.get("phone")),
                       announcement: String(f.get("announcement")),
                       shippingFee: f.get("shipping") === "" ? null : Number(f.get("shipping")),
+                      uberPickupAddress: String(f.get("uberPickupAddress")),
+                      uberPickupCity: String(f.get("uberPickupCity")),
+                      uberPickupRegion: String(f.get("uberPickupRegion")),
+                      uberPickupPhone: String(f.get("uberPickupPhone")),
                     },
                   },
                 }),
@@ -212,10 +217,16 @@ export function ManagementPage({
               <small>Leave blank to quote shipping individually. Pickup is free.</small>
             </label>
             <p>Currency: GHS · Timezone: Africa/Accra</p>
+            <h2>Uber pickup location</h2>
+            <label>Store pickup address<input name="uberPickupAddress" defaultValue={data.settings.uberPickupAddress} maxLength={250} required /></label>
+            <label>Pickup city<input name="uberPickupCity" defaultValue={data.settings.uberPickupCity} maxLength={100} required /></label>
+            <label>Pickup region<input name="uberPickupRegion" defaultValue={data.settings.uberPickupRegion} maxLength={100} required /></label>
+            <label>Pickup phone<input name="uberPickupPhone" defaultValue={data.settings.uberPickupPhone} type="tel" required /></label>
             <button disabled={busy} className="admin-primary">
               {busy ? "Saving…" : "Save settings"}
             </button>
           </form>
+          <UberConnection />
           <form onSubmit={async (e) => {
             e.preventDefault();
             const phone = String(new FormData(e.currentTarget).get("test_phone"));
@@ -550,6 +561,7 @@ export function ManagementPage({
                     .join(", ")}
                 </p>
                 <p>{modal.note}</p>
+                <UberOrderDelivery order={modal} refresh={refresh} />
                 {modal.items.map((i, index) => (
                   <p key={index}>
                     {i.name} {i.shade_name ?? ""} {i.size_label} × {i.quantity} · {money(i.unit_price)}

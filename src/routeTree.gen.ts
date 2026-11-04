@@ -36,6 +36,7 @@ import { Route as RoomDiffusersIndexRouteImport } from './routes/room-diffusers.
 import { Route as RoomDiffusersCategoryRouteImport } from './routes/room-diffusers.$category'
 import { Route as ApiFlutterwaveWebhookRouteImport } from './routes/api.flutterwave.webhook'
 import { Route as ApiPaystackWebhookRouteImport } from './routes/api.paystack.webhook'
+import { Route as ApiPublicUberWebhookRouteImport } from './routes/api/public/uber-webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -172,6 +173,11 @@ const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
   path: '/api/paystack/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicUberWebhookRoute = ApiPublicUberWebhookRouteImport.update({
+  id: '/api/public/uber-webhook',
+  path: '/api/public/uber-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/room-diffusers/': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
+  '/api/public/uber-webhook': typeof ApiPublicUberWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -229,6 +236,7 @@ export interface FileRoutesByTo {
   '/room-diffusers': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
+  '/api/public/uber-webhook': typeof ApiPublicUberWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/room-diffusers/': typeof RoomDiffusersIndexRoute
   '/api/flutterwave/webhook': typeof ApiFlutterwaveWebhookRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
+  '/api/public/uber-webhook': typeof ApiPublicUberWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/room-diffusers/'
     | '/api/flutterwave/webhook'
     | '/api/paystack/webhook'
+    | '/api/public/uber-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/room-diffusers'
     | '/api/flutterwave/webhook'
     | '/api/paystack/webhook'
+    | '/api/public/uber-webhook'
   id:
     | '__root__'
     | '/'
@@ -347,6 +358,7 @@ export interface FileRouteTypes {
     | '/room-diffusers/'
     | '/api/flutterwave/webhook'
     | '/api/paystack/webhook'
+    | '/api/public/uber-webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -375,6 +387,7 @@ export interface RootRouteChildren {
   RoomDiffusersIndexRoute: typeof RoomDiffusersIndexRoute
   ApiFlutterwaveWebhookRoute: typeof ApiFlutterwaveWebhookRoute
   ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
+  ApiPublicUberWebhookRoute: typeof ApiPublicUberWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -568,6 +581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPaystackWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/uber-webhook': {
+      id: '/api/public/uber-webhook'
+      path: '/api/public/uber-webhook'
+      fullPath: '/api/public/uber-webhook'
+      preLoaderRoute: typeof ApiPublicUberWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -609,6 +629,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoomDiffusersIndexRoute: RoomDiffusersIndexRoute,
   ApiFlutterwaveWebhookRoute: ApiFlutterwaveWebhookRoute,
   ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
+  ApiPublicUberWebhookRoute: ApiPublicUberWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

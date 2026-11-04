@@ -10,6 +10,7 @@ type Tag = "Body Care" | "Collections" | "Limited Editions" | "Men" | "New" | "U
 import { useCatalog } from "@/lib/products/queries";
 import { img } from "./data";
 import heroImg from "@/assets/men-hero.jpg";
+import { DeliveryTracking, type CustomerDelivery } from "./DeliveryTracking";
 
 const strip = [{ src: img.e1, grow: 1.1 }, { src: img.e3, grow: 0.9 }, { src: img.e2, grow: 1.2 }, { src: img.e4, grow: 0.9 }, { src: img.man, grow: 1 }];
 
@@ -173,6 +174,7 @@ export function ReviewPage() {
 export function TrackOrderPage() {
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [trackingMessage,setTrackingMessage]=useState("");
+  const [delivery, setDelivery] = useState<CustomerDelivery | null>(null);
   const dark = "h-12 w-full border border-line-dark bg-transparent px-4 text-sm text-cream outline-none placeholder:text-gold-soft/50 focus:border-gold";
   return (
     <Shell>
@@ -182,11 +184,12 @@ export function TrackOrderPage() {
             <p className="eyebrow text-gold">Order status</p>
             <h1 className="mt-4 text-[clamp(36px,4vw,52px)] leading-none">Track your order.</h1>
             <p className="mt-5 text-sm font-light text-gold-soft">Enter your order number and billing email. We'll pull everything up.</p>
-            <form className="mt-8 flex flex-col gap-4" onSubmit={async(e)=>{e.preventDefault();const f=new FormData(e.currentTarget);setState("loading");try{const result=await trackStoreOrder({data:{reference:String(f.get("reference")),email:String(f.get("email"))}});setTrackingMessage(result?`${result.reference}: ${result.status} · Payment: ${result.payment_status}`:"No order matches those details.");}catch(err){setTrackingMessage(err instanceof Error?err.message:"Unable to track order.");}finally{setState("done");}}}>
+            <form className="mt-8 flex flex-col gap-4" onSubmit={async(e)=>{e.preventDefault();const f=new FormData(e.currentTarget);setState("loading");setDelivery(null);try{const result=await trackStoreOrder({data:{reference:String(f.get("reference")),email:String(f.get("email"))}});setDelivery(result);setTrackingMessage(result?`${result.reference}: ${result.status} · Payment: ${result.payment_status}`:"No order matches those details.");}catch(err){setTrackingMessage(err instanceof Error?err.message:"Unable to track order.");}finally{setState("done");}}}>
               <label className="eyebrow !text-[10px] text-gold-soft">Order Number<input name="reference" required placeholder="e.g. VX1188" className={`${dark} mt-2`} /></label>
               <label className="eyebrow !text-[10px] text-gold-soft">Billing Email<input name="email" required type="email" placeholder="you@example.com" className={`${dark} mt-2`} /></label>
               <button disabled={state === "loading"} className="btn btn-gold mt-2 h-12 w-full">{state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Track order"}</button>
               {state === "done" && <p role="status" className="text-sm text-gold-soft">{trackingMessage}</p>}
+              {delivery && <DeliveryTracking delivery={delivery} />}
             </form>
           </div>
         </div>
