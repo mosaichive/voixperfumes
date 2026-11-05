@@ -98,6 +98,8 @@ const e164 = (p: string) => {
 export type UberQuote = { id: string; fee: number; currency: string; expires: string | null; eta: string | null; minutes: number | null };
 /** Real quote from Uber. Fee is converted from minor units; never estimated. */
 export async function quote(dropoff: Addr & { phone: string }): Promise<UberQuote> {
+  // Enable only after the merchant confirms the current response contract and fee units.
+  if (process.env["UBER_DIRECT_QUOTES_ENABLED"] !== "true") throw new UberError(UNAVAILABLE, "config");
   const s = await storeSettings();
   const q = await uber("/delivery_quotes", {
     pickup_address: pickupAddress(s),
