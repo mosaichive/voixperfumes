@@ -5,6 +5,7 @@ import { currentAdmin, requireAdminWrite } from "../admin/auth.server";
 import { productDatabase, listProducts } from "../products/store.server";
 import { resolveCart } from "../products/cart";
 import { testimonyRecordId } from "../testimonials/model";
+import { requireSupportedOrderDelivery } from "./delivery";
 import {
   defaultSettings,
   entrySchema,
@@ -237,7 +238,7 @@ export async function submitOrder(input: z.infer<typeof orderSchema>) {
   const p = orderSchema.parse(input);
   // The existing order transaction cannot yet atomically validate and persist an Uber quote.
   // Never silently charge standard shipping for an Uber selection.
-  if (p.delivery === "uber") throw new Error("Uber ordering is not available yet. Choose Standard Delivery or Pickup.");
+  requireSupportedOrderDelivery(p.delivery);
   const hash = createHash("sha256").update(JSON.stringify(p)).digest("hex");
   const { data, error } = await db().rpc("store_create_order", {
     p: {
