@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
 import { AlertCircle, ChevronDown, Lock, MapPin, Store, Truck } from "lucide-react";
 import { AnnouncementBar, Navbar, Footer, Strip } from "@/components/site/Chrome";
 import { useCommerce, ghs } from "@/components/site/StorefrontCommerce";
 import { cartKey } from "@/lib/products/cart";
-import { submitStoreOrder, checkStoreCoupon } from "@/lib/commerce/api";
+import { submitStoreOrder, checkStoreCoupon, getCheckoutUberQuote } from "@/lib/commerce/api";
+import { usableUberQuote, type CheckoutUberQuote } from "@/lib/commerce/delivery";
 import { useStorePublic } from "@/lib/commerce/queries";
 import { stripC } from "@/components/site/data";
 import "@/components/site/checkout.css";
@@ -257,11 +260,17 @@ function CheckoutPage() {
   const [coupon, setCoupon] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
   const [mode, setMode] = useState<"ship" | "pickup">("ship");
+  const [delivery, setDelivery] = useState<"standard" | "uber">("standard");
+  const requestUberQuote = useServerFn(getCheckoutUberQuote);
+  const [uberQuote, setUberQuote] = useState<CheckoutUberQuote | null>(null);
+  const [quoteMessage, setQuoteMessage] = useState("");
+  const [quoteBusy, setQuoteBusy] = useState(false);
+  const quoteRequest = useRef(0);
   const [email, setEmail] = useState("");
   const [ship, setShip] = useState(blank);
   const [bill, setBill] = useState(blank);
   const [same, setSame] = useState(true);
-  const [pickup, setPickup] = useState(pickups.length === 1 ? pickups[0]!.id : "");
+  const [pickup, setPickup] = useState(pickups.length === 1 ? (pickups[0]?.id ?? "") : "");
   const [note, setNote] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [msg, setMsg] = useState("");
@@ -271,15 +280,52 @@ function CheckoutPage() {
     window.scrollTo(0, 0);
   }, []);
 
+  const quoteAddress = JSON.stringify(ship);
+  useEffect(() => {
+    quoteRequest.current += 1;
+    setUberQuote(null);
+    setQuoteMessage("");
+    setQuoteBusy(false);
+  }, [quoteAddress, mode, delivery]);
+  useEffect(() => {
+    if (!uberQuote?.expires) return;
+    const expire = () => { setUberQuote(null); setQuoteMessage("Your Uber quote expired. Check delivery again."); };
+    const timer = window.setTimeout(expire, Math.max(0, Date.parse(uberQuote.expires) - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [uberQuote]);
+
+  async function checkUberDelivery() {
+    const validation = addressErrors(ship, "Shipping address");
+    if (validation.length) { setQuoteMessage(validation.join(" ")); return; }
+    const id = ++quoteRequest.current;
+    setQuoteBusy(true);
+    setUberQuote(null);
+    setQuoteMessage("");
+    try {
+      const result = await requestUberQuote({ data: { ...ship, apartment: ship.apt } });
+      if (id !== quoteRequest.current) return;
+      if (!usableUberQuote(result.quote)) {
+        setQuoteMessage(result.error ?? "Uber delivery is currently unavailable for this address.");
+        return;
+      }
+      setUberQuote(result.quote);
+    } catch {
+      if (id === quoteRequest.current) setQuoteMessage("Uber delivery is currently unavailable for this address.");
+    } finally {
+      if (id === quoteRequest.current) setQuoteBusy(false);
+    }
+  }
+
   const t = checkoutTotals(
     lines.reduce((n, i) => n + i.quantity * i.unit_price, 0),
-    mode === "pickup" ? 0 : ship.country === "Ghana" ? (store?.settings.shippingFee ?? null) : null,
+    mode === "pickup" ? 0 : delivery === "uber" ? (uberQuote?.fee ?? null) : ship.country === "Ghana" ? (store?.settings.shippingFee ?? null) : null,
     discount,
   );
   const place = pickups.find((p) => p.id === pickup);
 
   async function submit() {
     const e: string[] = [];
+    if (mode === "ship" && delivery === "uber") e.push("Uber ordering is not available yet. Choose Standard Delivery or Pickup.");
     if (!/^\S+@\S+\.\S+$/.test(email))
       e.push(email ? "Please enter a valid email address." : "Email address is required.");
     if (mode === "ship") {
@@ -307,6 +353,7 @@ function CheckoutPage() {
           request_key: requestKey.current,
           email,
           mode,
+          delivery: mode === "pickup" ? "standard" : delivery,
           address: { ...address, apartment: address.apt },
           billing: {
             ...(mode === "ship" && same ? ship : bill),
@@ -446,7 +493,14 @@ function CheckoutPage() {
                         )}
                       </Section>
                       <Section n={4} title="Shipping options">
-                        <div className="flex min-h-[80px] items-center gap-4 border-2 border-foreground bg-paper px-5">
+                        <div role="radiogroup" aria-label="Shipping provider" className="mb-4 grid gap-3 sm:grid-cols-2">
+                          {([['standard', 'Standard Delivery'], ['uber', 'Uber Direct Delivery']] as const).map(([value, label]) => (
+                            <Button key={value} variant="outline" type="button" role="radio" aria-checked={delivery === value} onClick={() => setDelivery(value)} className={`h-auto min-h-12 whitespace-normal rounded-none px-3 py-3 ${delivery === value ? 'border-foreground bg-paper' : 'border-line'}`}>
+                              <Truck aria-hidden="true" />{label}
+                            </Button>
+                          ))}
+                        </div>
+                        {delivery === "standard" ? <div className="flex min-h-[80px] items-center gap-4 border-2 border-foreground bg-paper px-5">
                           <span className="h-3.5 w-3.5 bg-foreground" />
                           <div className="flex-1">
                             <p className="text-[15px]">Local Shipping</p>
@@ -461,7 +515,11 @@ function CheckoutPage() {
                               ? ghs(store.settings.shippingFee)
                               : "Confirmed with your order"}
                           </span>
-                        </div>
+                        </div> : <div className="space-y-4 border border-line p-5 text-sm" aria-live="polite">
+                          {uberQuote ? <div className="flex flex-wrap justify-between gap-3"><span>Uber Direct Delivery</span><span>{ghs(uberQuote.fee)}</span>{uberQuote.eta ? <p className="w-full text-muted-foreground">Estimated arrival: {new Date(uberQuote.eta).toLocaleString()}</p> : uberQuote.minutes != null ? <p className="w-full text-muted-foreground">Estimated delivery: {uberQuote.minutes} minutes</p> : null}</div> : <p className="text-muted-foreground">{quoteMessage || "Enter your shipping address to check Uber delivery availability."}</p>}
+                          <Button variant="outline" type="button" disabled={quoteBusy} onClick={() => void checkUberDelivery()} className="rounded-none"><Truck aria-hidden="true" />{quoteBusy ? "Checking delivery…" : "Check Uber delivery"}</Button>
+                          <p className="text-muted-foreground">Uber ordering is not available yet. Choose Standard Delivery or Pickup to place your order.</p>
+                        </div>}
                       </Section>
                     </div>
                   ) : (
@@ -559,12 +617,14 @@ function CheckoutPage() {
                     )}
                     <button
                       type="button"
-                      disabled={busy || !!receipt || !store}
+                      disabled={busy || !!receipt || !store || (mode === "ship" && delivery === "uber")}
                       onClick={() => void submit()}
                       className="eyebrow mt-6 h-[62px] w-full bg-ink text-cream transition-colors duration-200 hover:bg-gold hover:text-ink disabled:opacity-60"
                     >
                       {busy
                         ? "Processing..."
+                        : mode === "ship" && delivery === "uber"
+                          ? "Uber ordering not yet available"
                         : receipt
                           ? "Order request received"
                           : store?.paymentReady
@@ -695,9 +755,9 @@ function CheckoutPage() {
                     {mode === "ship" ? (
                       <div>
                         <div className="flex justify-between eyebrow !text-[11px]">
-                          <dt>Local shipping</dt>
+                          <dt>{delivery === "uber" ? "Uber delivery" : "Local shipping"}</dt>
                           <dd className="normal-case tracking-normal text-muted-foreground">
-                            {store?.settings.shippingFee != null && ship.country === "Ghana"
+                            {delivery === "uber" ? (uberQuote ? ghs(uberQuote.fee) : "Not quoted") : store?.settings.shippingFee != null && ship.country === "Ghana"
                               ? ghs(store.settings.shippingFee)
                               : "Confirmed with order"}
                           </dd>

@@ -2,11 +2,30 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
 vi.mock("../products/store.server", () => ({ productDatabase: vi.fn() }));
 import { productDatabase } from "../products/store.server";
-import { createDeliveryForOrder, uberConfig, uberWebhook } from "./uber.server";
-import { deliveryTrackingUrl, eligibleForUberDispatch } from "./delivery";
+import { createDeliveryForOrder, uberConfig, uberWebhook, quote } from "./uber.server";
+import { deliveryTrackingUrl, eligibleForUberDispatch, usableUberQuote, requireSupportedOrderDelivery } from "./delivery";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 describe("Uber delivery safety", () => {
+  it("does not request quotes until the provider fee contract is validated", async () => {
+    vi.stubEnv("UBER_DIRECT_QUOTES_ENABLED", "");
+    const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+    await expect(quote({ address: "Ontario Street", city: "Accra", region: "Greater Accra", country: "Ghana", phone: "+233544909011" })).rejects.toThrow();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(productDatabase).not.toHaveBeenCalled();
+  });
+  it("rejects Uber order submission until the quote is saved atomically", () => {
+    expect(() => requireSupportedOrderDelivery("uber")).toThrow();
+    expect(() => requireSupportedOrderDelivery("standard")).not.toThrow();
+  });
+  it("accepts only unexpired Ghana currency quotes with a real nonnegative fee", () => {
+    const now = Date.parse("2026-11-05T00:00:00Z");
+    const q = { id: "dqt_fixture", fee: 32.5, currency: "GHS", expires: "2026-11-05T00:05:00Z", eta: null, minutes: null };
+    expect(usableUberQuote(q, now)).toBe(true);
+    for (const change of [{ expires: null }, { expires: "invalid" }, { expires: "2026-11-05T00:00:00Z" }, { fee: -1 }, { fee: NaN }, { currency: "USD" }, { id: "" }])
+      expect(usableUberQuote({ ...q, ...change }, now)).toBe(false);
+    expect(usableUberQuote(null, now)).toBe(false);
+  });
   it("never dispatches unpaid, cancelled or already-booked orders", () => {
     const order = { payment_status: "Paid", status: "Processing", delivery_method: "uber" };
     expect(eligibleForUberDispatch(order)).toBe(true);

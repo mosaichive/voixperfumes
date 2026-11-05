@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+export type CheckoutUberQuote = { id: string; fee: number; currency: string; expires: string | null; eta: string | null; minutes: number | null };
+
+export function usableUberQuote(quote: CheckoutUberQuote | null, now = Date.now()) {
+  return Boolean(quote && quote.id && quote.currency === "GHS" && Number.isFinite(quote.fee) && quote.fee >= 0 && quote.expires && Date.parse(quote.expires) > now);
+}
+
+export function requireSupportedOrderDelivery(delivery: "standard" | "uber") {
+  if (delivery === "uber") throw new Error("Uber ordering is not available yet. Choose Standard Delivery or Pickup.");
+}
+
 // Never let a provider-supplied tracking URL execute script or leave HTTPS.
 export function deliveryTrackingUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
