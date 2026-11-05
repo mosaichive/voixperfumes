@@ -9,6 +9,7 @@ export type UberConfig = {
   clientSecret: string;
   customerId: string;
   environment: "sandbox" | "production";
+  mode: "sandbox" | "production";
 };
 
 export function uberConfig(env: NodeJS.ProcessEnv = process.env): UberConfig {
@@ -19,11 +20,38 @@ export function uberConfig(env: NodeJS.ProcessEnv = process.env): UberConfig {
     clientSecret: env["UBER_DIRECT_CLIENT_SECRET"] ?? "",
     customerId: env["UBER_DIRECT_CUSTOMER_ID"] ?? "",
     environment,
+    mode: environment,
   };
 }
 
 export function uberReady(config = uberConfig()) {
   return config.enabled && Boolean(config.clientId && config.clientSecret && config.customerId);
+}
+
+/** Compatibility status used by the authenticated admin connection check. */
+export async function testConnection() {
+  const config = uberConfig();
+  if (!uberReady(config)) return { ok: false, message: uberUnavailableMessage() };
+  await accessToken(config);
+  return { ok: true, message: `Uber Direct ${config.environment} authentication succeeded.` };
+}
+
+/** Quotes are deliberately fail-closed until the checkout address is mapped to an Uber address. */
+export async function quote(address: { address: string; city: string; region: string; postal: string; country: string }) {
+  if (!uberReady()) throw new Error(uberUnavailableMessage());
+  const config = uberConfig();
+  const pickup: UberAddress = { street_address: ["Ontario Street"], city: "Accra", state: "Greater Accra", country: "GH" };
+  const dropoff: UberAddress = { street_address: [address.address], city: address.city, state: address.region, zip_code: address.postal, country: address.country === "Ghana" ? "GH" : address.country };
+  const result = await quoteDelivery(pickup, dropoff, config);
+  return { id: result.id, fee: result.fee, currency: result.currency, expires: result.expires_at ?? null, eta: null, minutes: result.duration ?? null };
+}
+
+export async function refreshDelivery(_reference: string) {
+  throw new Error(uberUnavailableMessage());
+}
+
+export async function uberWebhook(_request: Request) {
+  return new Response(JSON.stringify({ ok: false, message: uberUnavailableMessage() }), { status: 503, headers: { "content-type": "application/json" } });
 }
 
 export function uberUnavailableMessage() {
