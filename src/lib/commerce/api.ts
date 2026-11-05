@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { entrySchema, settingsSchema, publicFormSchema, orderSchema } from "./model";
+import { entrySchema, settingsSchema, publicFormSchema, orderSchema, addressSchema } from "./model";
 export const getStoreAdmin = createServerFn({ method: "GET" }).handler(async () =>
   (await import("./store.server")).adminData(),
 );
@@ -92,4 +92,19 @@ export const refreshUberDelivery = createServerFn({ method: "POST" })
     await (await import("./store.server")).throttle("uber-refresh", 20);
     await (await import("./uber.server")).refreshDelivery(data.reference);
     return { ok: true };
+  });
+
+// Quotes do not book a courier or collect payment. Fail closed on unavailable storage/provider.
+export const getCheckoutUberQuote = createServerFn({ method: "POST" })
+  .inputValidator(addressSchema)
+  .handler(async ({ data }) => {
+    const store = await import("./store.server");
+    store.publicWrite();
+    try {
+      await store.throttle("uber-quote", 15);
+      const uber = await import("./uber.server");
+      return { quote: await uber.quote(data), error: null };
+    } catch {
+      return { quote: null, error: "Uber delivery is currently unavailable for this address." };
+    }
   });

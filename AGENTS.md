@@ -11,3 +11,4 @@
 
 - Homepage testimonies use one versioned `store_entries` content record with a fixed primary key and dedicated server functions; preserve the existing cookie-based Super Admin checks for all management operations to prevent duplicate records and unauthorized changes.
 - Uber Direct management uses the existing cookie-authenticated Super Admin functions; its public callback verifies signatures, and dispatch stays explicitly gated until provider and payment validation is complete to avoid accidental live courier bookings.
+- Checkout Uber quotes are informational until the existing order transaction validates and persists them atomically; reject Uber submissions server-side rather than charging a standard delivery fee.

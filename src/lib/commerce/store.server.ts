@@ -235,6 +235,9 @@ export async function submitOrder(input: z.infer<typeof orderSchema>) {
   publicWrite();
   await throttle("checkout", 15);
   const p = orderSchema.parse(input);
+  // The existing order transaction cannot yet atomically validate and persist an Uber quote.
+  // Never silently charge standard shipping for an Uber selection.
+  if (p.delivery === "uber") throw new Error("Uber ordering is not available yet. Choose Standard Delivery or Pickup.");
   const hash = createHash("sha256").update(JSON.stringify(p)).digest("hex");
   const { data, error } = await db().rpc("store_create_order", {
     p: {
