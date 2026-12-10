@@ -15,7 +15,6 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { VoixIntroLoader } from "../components/site/VoixIntroLoader";
-import { LaunchGate } from "../components/site/LaunchGate";
 import introCss from "../components/site/voix-intro.css?url";
 
 function NotFoundComponent() {
@@ -128,7 +127,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {isAdmin ? <Outlet /> : <LaunchGate><VoixIntroLoader><StorefrontCommerce><Outlet /></StorefrontCommerce></VoixIntroLoader></LaunchGate>}
+      {isAdmin ? <Outlet /> : <VoixIntroLoader><StorefrontCommerce><Outlet /></StorefrontCommerce></VoixIntroLoader>}
     </QueryClientProvider>
   );
 }
