@@ -16,6 +16,7 @@ import { VoixIntroLoader } from "../components/site/VoixIntroLoader";
 import introCss from "../components/site/voix-intro.css?url";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { LaunchGate } from "../components/site/LaunchGate";
 
 function NotFoundComponent() {
   return (
@@ -97,6 +98,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap",
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/favicon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -107,13 +110,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   const isAdmin = useRouterState({ select: state => /^\/admin(?:\/|$)/.test(state.location.pathname) });
+  useEffect(() => { if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js"); }, []);
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        {isAdmin ? children : <VoixIntroLoader>{children}</VoixIntroLoader>}
+      {isAdmin ? children : <VoixIntroLoader><LaunchGate>{children}</LaunchGate></VoixIntroLoader>}
         <Scripts />
       </body>
     </html>
