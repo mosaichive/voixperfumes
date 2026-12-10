@@ -47,16 +47,6 @@ export async function authenticate(email: string, password: string) {
 }
 export async function signOut() { sameOrigin(); await (await session()).clear(); return { ok: true }; }
 
-export async function requestPasswordReset(email: string) {
-  sameOrigin();
-  const configuredEmail = process.env["ADMIN_EMAIL"]?.toLowerCase().trim();
-  if (configuredEmail && email.toLowerCase().trim() === configuredEmail && process.env["RESEND_API_KEY"] && process.env["RESEND_FROM_EMAIL"]) {
-    const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${process.env["RESEND_API_KEY"]}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env["RESEND_FROM_EMAIL"], to: [configuredEmail], subject: "VOIX admin password reset request", text: "A password reset was requested for your VOIX Super Admin account. Rotate ADMIN_PASSWORD_HASH in Vercel Production using a newly generated scrypt hash, then redeploy. This request does not reveal or change your password." }) });
-    if (!response.ok) console.error("Admin reset email failed", response.status);
-  }
-  return { ok: true, message: "If that email belongs to the VOIX Super Admin account, reset instructions have been sent." };
-}
-
 export async function requireAdminWrite() {
   sameOrigin();
   if (!(await currentAdmin()).user) throw new Error("Please sign in as Super Admin.");
