@@ -141,3 +141,6 @@
 
 @keyframes reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @utility reveal { animation: reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.launch-gate{min-height:100svh;background-color:#19130f;background-position:center;background-size:cover;color:#f8f0e2;display:flex;align-items:center;padding:clamp(2rem,8vw,8rem)}
+.launch-gate-content{max-width:38rem}.launch-gate h1{font-family:"Cormorant Garamond",serif;font-size:clamp(3.4rem,8vw,7rem);font-weight:300;line-height:.92;margin:1rem 0}.launch-gate-content>p:not(.eyebrow){font-size:1.05rem;line-height:1.7;max-width:30rem;color:#e7d9c6}.launch-gate-loading{background:#19130f}
