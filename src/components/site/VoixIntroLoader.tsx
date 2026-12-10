@@ -41,6 +41,8 @@ export function VoixIntroLoader({ children }: { children: ReactNode }) {
       // Fallback for interrupted animation events, background tabs, or CSS overrides.
       timers.push(setTimeout(() => setPhase("complete"), reduced ? 150 : 680));
     });
+    // Never let a stalled image/font request keep the storefront covered.
+    timers.push(setTimeout(() => setPhase("complete"), 6000));
     return () => {
       controller.abort();
       timers.forEach(clearTimeout);
