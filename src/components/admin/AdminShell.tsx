@@ -2,7 +2,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { LayoutDashboard, ShoppingCart, Package, Layers, Users, Star, Megaphone, Tag, BarChart3, FileText, BookOpen, PanelsTopLeft, Settings, ShieldCheck, Activity, ArrowLeft, ArrowRight, Search, Bell, ChevronDown, LogOut, ExternalLink, X } from "lucide-react";
-import { getAdminSession, loginAdmin, logoutAdmin } from "@/lib/admin/auth";
+import { getAdminSession, loginAdmin, logoutAdmin, requestAdminPasswordReset } from "@/lib/admin/auth";
 import { labels, sections, money } from "./data";
 import { AdminState, useAdminData } from "./AdminState";
 import "./admin.css";
@@ -14,6 +14,7 @@ export function AdminGate({ session, children }: { session: Session; children: R
 function AdminLogin({ configured }: { configured: boolean }) {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
   const [busy, setBusy] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
@@ -22,13 +23,20 @@ function AdminLogin({ configured }: { configured: boolean }) {
     catch { setError("Sign-in could not be completed. Please try again."); }
     finally { setBusy(false); }
   }
+  async function forgotPassword() {
+    const email = window.prompt("Enter your Super Admin email address");
+    if (!email) return;
+    const result = await requestAdminPasswordReset({ data: { email } });
+    setResetMessage(result.message);
+  }
   return <div className="admin-login"><Link to="/" className="admin-wordmark">VOIX</Link><form onSubmit={submit}>
     <div className="admin-login-icon"><ShieldCheck size={24} /></div><p className="admin-overline">THE HOUSE, BEHIND THE SCENES</p><h1>Welcome back.</h1><p>Sign in to your Super Admin workspace.</p>
     <label>Email address<input name="email" type="email" autoComplete="username" required /></label>
     <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+    <button type="button" className="admin-forgot" onClick={() => void forgotPassword()}>Forgot password?</button>
     {!configured && <p role="alert">Admin access is not configured on this deployment.</p>}{error && <p role="alert" className="admin-error">{error}</p>}
     <button className="admin-primary" disabled={busy || !configured}>{busy ? "Signing in…" : "Sign in"}<ArrowRight size={16} /></button>
-    <Link to="/">Return to the storefront</Link>
+    <Link to="/">Return to the storefront</Link>{resetMessage && <p role="status" className="admin-reset-message">{resetMessage}</p>}
   </form><small>VOIX · Private administration</small></div>;
 }
 function AdminShell({ email, children }: { email: string; children: ReactNode }) {
