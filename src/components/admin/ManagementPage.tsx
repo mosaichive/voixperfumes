@@ -178,10 +178,6 @@ export function ManagementPage({
                       uberPickupCity: String(f.get("uberPickupCity")),
                       uberPickupRegion: String(f.get("uberPickupRegion")),
                       uberPickupPhone: String(f.get("uberPickupPhone")),
-                      siteLive: f.get("siteLive") === "on",
-                      comingSoonTitle: String(f.get("comingSoonTitle")),
-                      comingSoonMessage: String(f.get("comingSoonMessage")),
-                      comingSoonImage: String(f.get("comingSoonImage")),
                     },
                   },
                 }),
@@ -221,12 +217,6 @@ export function ManagementPage({
               <small>Leave blank to quote shipping individually. Pickup is free.</small>
             </label>
             <p>Currency: GHS · Timezone: Africa/Accra</p>
-            <h2>Website launch</h2>
-            <label className="admin-toggle"><input name="siteLive" type="checkbox" defaultChecked={data.settings.siteLive !== false} /> Website live for customers</label>
-            <small>Turn this off to show the coming-soon page. Admin pages remain available.</small>
-            <label>Coming-soon title<input name="comingSoonTitle" defaultValue={data.settings.comingSoonTitle} maxLength={120} required /></label>
-            <label>Coming-soon message<textarea name="comingSoonMessage" defaultValue={data.settings.comingSoonMessage} maxLength={500} required /></label>
-            <label>Coming-soon image URL<input name="comingSoonImage" type="url" defaultValue={data.settings.comingSoonImage} /></label>
             <h2>Uber pickup location</h2>
             <label>Store pickup address<input name="uberPickupAddress" defaultValue={data.settings.uberPickupAddress} maxLength={250} required /></label>
             <label>Pickup city<input name="uberPickupCity" defaultValue={data.settings.uberPickupCity} maxLength={100} required /></label>
