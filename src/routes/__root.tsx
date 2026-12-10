@@ -117,7 +117,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-      {isAdmin ? children : <VoixIntroLoader><LaunchGate>{children}</LaunchGate></VoixIntroLoader>}
+      {isAdmin ? children : <VoixIntroLoader>{children}</VoixIntroLoader>}
         <Scripts />
       </body>
     </html>
@@ -131,7 +131,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {isAdmin ? <Outlet /> : <StorefrontCommerce><Outlet /></StorefrontCommerce>}
+      {isAdmin ? <Outlet /> : <LaunchGate><StorefrontCommerce><Outlet /></StorefrontCommerce></LaunchGate>}
     </QueryClientProvider>
   );
 }
