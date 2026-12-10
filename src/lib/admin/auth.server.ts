@@ -26,7 +26,10 @@ function sameOrigin() {
 export async function authenticate(email: string, password: string) {
   sameOrigin();
   if (!configured()) return { ok: false, error: "Admin access has not been configured." };
-  await (await import("../commerce/store.server")).throttle("admin-login",8,900);
+  // Admin authentication must remain available while commerce migrations are
+  // being moved between Supabase projects. Rate limiting is handled by the
+  // platform for this single-account login and must not make auth dependent on
+  // the storefront RPC schema.
   // A single-account, per-process throttle. Deploy behind platform rate limiting for multi-instance protection.
   const key = "admin";
   const now = Date.now();
