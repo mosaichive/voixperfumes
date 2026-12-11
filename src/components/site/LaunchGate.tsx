@@ -1,12 +1,29 @@
 import { Link } from "@tanstack/react-router";
 import { useStorePublic } from "@/lib/commerce/queries";
+import { sendStoreForm } from "@/lib/commerce/api";
+import { useState, type FormEvent } from "react";
 
 export function LaunchGate({ children }: { children: React.ReactNode }) {
   const store = useStorePublic();
   if (store.isPending) return <div className="launch-gate launch-gate-loading" aria-label="Loading VOIX" />;
   if (store.data?.settings.siteLive !== false) return <>{children}</>;
   const settings = store.data.settings;
-  return <main className="launch-gate" style={{ backgroundImage: `linear-gradient(90deg, rgba(18,13,9,.82), rgba(18,13,9,.28)), url(${settings.comingSoonImage})` }}>
-    <div className="launch-gate-content"><p className="eyebrow">VOIX · Accra</p><h1>{settings.comingSoonTitle}</h1><p>{settings.comingSoonMessage}</p><Link to="/contact" className="btn btn-outline-light">Stay in touch</Link></div>
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setMessage("");
+    try { await sendStoreForm({ data: { kind: "subscribe", email, name: "" } }); setMessage("You’re on the list. We’ll be in touch soon."); setEmail(""); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Unable to subscribe. Please try again."); }
+    finally { setBusy(false); }
+  }
+  return <main className="launch-gate">
+    <div className="launch-gate-image" style={{ backgroundImage: `url(${settings.comingSoonImage})` }} aria-hidden="true" />
+    <section className="launch-gate-panel"><div className="launch-gate-content">
+      <p className="launch-logo">VOIX</p><p className="eyebrow">A new expression is coming</p><h1>Coming soon.</h1><p>{settings.comingSoonMessage}</p>
+      <form className="launch-subscribe" onSubmit={submit}><label htmlFor="launch-email">Your email</label><div><input id="launch-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /><button disabled={busy}>{busy ? "Joining…" : "Notify me"}</button></div><small>By joining, you agree to receive VOIX launch news. Unsubscribe anytime.</small></form>
+      {message && <p className="launch-message" role="status">{message}</p>}
+      <div className="launch-links"><Link to="/contact">Contact VOIX</Link><span>Accra · Ghana</span></div>
+    </div></section>
   </main>;
 }
