@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { getRequestHeader, getRequestUrl, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { currentAdmin, requireAdminWrite } from "../admin/auth.server";
@@ -24,6 +24,25 @@ export function publicWrite() {
   setResponseHeader("Cache-Control", "no-store");
   if (getRequestHeader("origin") !== getRequestUrl().origin)
     throw new Error("Invalid request origin.");
+}
+
+export async function uploadComingSoonImage(input: { name: string; type: string; data: string }) {
+  await requireAdminWrite();
+  const allowed: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  };
+  const extension = allowed[input.type];
+  if (!extension) throw new Error("Choose a JPG, PNG, or WEBP image.");
+  const raw = input.data.replace(/^data:[^;]+;base64,/, "");
+  const bytes = Buffer.from(raw, "base64");
+  if (!bytes.length || bytes.length > 5 * 1024 * 1024) throw new Error("Image must be smaller than 5 MB.");
+  const path = `coming-soon/${randomUUID()}.${extension}`;
+  const storage = db().storage.from("product-images");
+  const { error } = await storage.upload(path, bytes, { contentType: input.type, upsert: false });
+  if (error) throw new Error("Image upload failed. Please try again.");
+  return { url: storage.getPublicUrl(path).data.publicUrl, path };
 }
 export async function throttle(action: string, limit = 12, seconds = 3600) {
   const ip =

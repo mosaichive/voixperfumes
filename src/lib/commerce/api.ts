@@ -13,6 +13,9 @@ export const saveStoreEntry = createServerFn({ method: "POST" })
 export const saveStoreSettings = createServerFn({ method: "POST" })
   .inputValidator(z.object({ value: settingsSchema, version: z.number().int() }))
   .handler(async ({ data }) => (await import("./store.server")).saveSettings(data));
+export const uploadComingSoonImage = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ name: z.string().max(200), type: z.string(), data: z.string().max(7_500_000) }))
+  .handler(async ({ data }) => (await import("./store.server")).uploadComingSoonImage(data));
 export const updateStoreOrder = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({

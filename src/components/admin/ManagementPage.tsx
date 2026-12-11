@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { saveStoreEntry, saveStoreSettings, updateStoreOrder, testStoreSms } from "@/lib/commerce/api";
+import { saveStoreEntry, saveStoreSettings, updateStoreOrder, testStoreSms, uploadComingSoonImage } from "@/lib/commerce/api";
 import type { StoreEntry, StoreOrder } from "@/lib/commerce/model";
 import { salesMetrics } from "@/lib/commerce/model";
 import { useAdminData } from "./AdminState";
@@ -48,6 +48,9 @@ export function ManagementPage({
     [range, setRange] = useState("Last 30 Days"),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
+    [imageUploading, setImageUploading] = useState(false),
+    [imagePreview, setImagePreview] = useState<string | null>(null),
+    [launchLive, setLaunchLive] = useState(data.settings.siteLive !== false),
     [modal, setModal] = useState<StoreEntry | StoreOrder | "new" | null>(null),
     [marketingTab, setMarketingTab] = useState("marketing");
   const effective = section === "marketing" ? marketingTab : section;
@@ -178,7 +181,7 @@ export function ManagementPage({
                       uberPickupCity: String(f.get("uberPickupCity")),
                       uberPickupRegion: String(f.get("uberPickupRegion")),
                       uberPickupPhone: String(f.get("uberPickupPhone")),
-                      siteLive: f.get("siteLive") === "on",
+                      siteLive: launchLive,
                       comingSoonTitle: String(f.get("comingSoonTitle")),
                       comingSoonMessage: String(f.get("comingSoonMessage")),
                       comingSoonImage: String(f.get("comingSoonImage")),
@@ -221,12 +224,20 @@ export function ManagementPage({
               <small>Leave blank to quote shipping individually. Pickup is free.</small>
             </label>
             <p>Currency: GHS · Timezone: Africa/Accra</p>
-            <h2>Website launch</h2>
-            <label className="admin-toggle"><input name="siteLive" type="checkbox" defaultChecked={data.settings.siteLive !== false} /> Website live for customers</label>
-            <small>Turn this off to show the coming-soon page. Admin pages remain available.</small>
+            <h2>Website visibility</h2>
+            <div className="admin-visibility-control">
+              <div><strong>{launchLive ? "LIVE" : "COMING SOON"}</strong><small>{launchLive ? "The normal VOIX storefront is visible to customers." : "Visitors see the Coming Soon page while you prepare to launch."}</small></div>
+              <label className="admin-switch"><input name="siteLive" type="checkbox" checked={launchLive} onChange={(e) => { if (e.target.checked && !window.confirm("Make the VOIX storefront live for customers?")) return; setLaunchLive(e.target.checked); }} /><span /></label>
+            </div>
             <label>Coming-soon title<input name="comingSoonTitle" defaultValue={data.settings.comingSoonTitle} maxLength={120} required /></label>
             <label>Coming-soon message<textarea name="comingSoonMessage" defaultValue={data.settings.comingSoonMessage} maxLength={500} required /></label>
-            <label>Coming-soon image URL<input name="comingSoonImage" type="url" defaultValue={data.settings.comingSoonImage} /></label>
+            <label>Coming-soon image
+              <input type="hidden" name="comingSoonImage" value={imagePreview ?? data.settings.comingSoonImage} readOnly />
+              <span className="admin-image-uploader">
+                <img src={imagePreview ?? data.settings.comingSoonImage} alt="Current Coming Soon preview" />
+                <span><strong>{imageUploading ? "Uploading…" : "Upload a new image"}</strong><small>JPG, PNG or WebP · max 5 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" disabled={imageUploading} onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 5 * 1024 * 1024) { setNotice("Image must be smaller than 5 MB."); return; } const reader = new FileReader(); reader.onload = async () => { try { setImageUploading(true); const result = await uploadComingSoonImage({ data: { name: file.name, type: file.type, data: String(reader.result) } }); setImagePreview(result.url); setNotice("Image uploaded. Save settings to publish it."); } catch (error) { setNotice(error instanceof Error ? error.message : "Image upload failed."); } finally { setImageUploading(false); } }; reader.readAsDataURL(file); }} /></span>
+              </span>
+            </label>
             <h2>Uber pickup location</h2>
             <label>Store pickup address<input name="uberPickupAddress" defaultValue={data.settings.uberPickupAddress} maxLength={250} required /></label>
             <label>Pickup city<input name="uberPickupCity" defaultValue={data.settings.uberPickupCity} maxLength={100} required /></label>
