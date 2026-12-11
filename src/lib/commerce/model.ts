@@ -21,6 +21,10 @@ export const settingsSchema = z.object({
   uberPickupCity: z.string().trim().max(100).default("Accra"),
   uberPickupRegion: z.string().trim().max(100).default("Greater Accra"),
   uberPickupPhone: z.string().regex(/^\+?[0-9 ]{7,20}$/).default("+233544909011"),
+  siteLive: z.boolean().default(true),
+  comingSoonTitle: z.string().trim().max(120).default("Something beautiful is coming."),
+  comingSoonMessage: z.string().trim().max(500).default("VOIX is preparing a new expression of scent. Join us soon."),
+  comingSoonImage: z.string().url().or(z.literal("")).default("/voix-diffuser-living-room.png"),
 });
 export type StoreSettings = z.infer<typeof settingsSchema>;
 export const defaultSettings: StoreSettings = {
@@ -34,6 +38,10 @@ export const defaultSettings: StoreSettings = {
   uberPickupCity: "Accra",
   uberPickupRegion: "Greater Accra",
   uberPickupPhone: "+233544909011",
+  siteLive: true,
+  comingSoonTitle: "Something beautiful is coming.",
+  comingSoonMessage: "VOIX is preparing a new expression of scent. Join us soon.",
+  comingSoonImage: "/voix-diffuser-living-room.png",
 };
 export const entrySchema = z
   .object({
