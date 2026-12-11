@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useStorePublic } from "@/lib/commerce/queries";
+import { defaultSettings } from "@/lib/commerce/model";
 import { sendStoreForm } from "@/lib/commerce/api";
 import { useState, type FormEvent } from "react";
 
@@ -9,8 +10,8 @@ export function LaunchGate({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   if (store.isPending) return <div className="launch-gate launch-gate-loading" aria-label="Loading VOIX" />;
-  if (store.data?.settings.siteLive !== false) return <>{children}</>;
-  const settings = store.data.settings;
+  if (!store.isError && store.data?.settings.siteLive !== false) return <>{children}</>;
+  const settings = store.data?.settings ?? defaultSettings;
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
     try { await sendStoreForm({ data: { kind: "subscribe", email, name: "" } }); setMessage("You’re on the list. We’ll be in touch soon."); setEmail(""); }
