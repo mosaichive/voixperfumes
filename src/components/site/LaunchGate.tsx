@@ -5,12 +5,12 @@ import { useState, type FormEvent } from "react";
 
 export function LaunchGate({ children }: { children: React.ReactNode }) {
   const store = useStorePublic();
-  if (store.isPending) return <div className="launch-gate launch-gate-loading" aria-label="Loading VOIX" />;
-  if (store.data?.settings.siteLive !== false) return <>{children}</>;
-  const settings = store.data.settings;
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  if (store.isPending) return <div className="launch-gate launch-gate-loading" aria-label="Loading VOIX" />;
+  if (store.data?.settings.siteLive !== false) return <>{children}</>;
+  const settings = store.data.settings;
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
     try { await sendStoreForm({ data: { kind: "subscribe", email, name: "" } }); setMessage("You’re on the list. We’ll be in touch soon."); setEmail(""); }
