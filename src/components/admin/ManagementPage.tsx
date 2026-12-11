@@ -50,6 +50,7 @@ export function ManagementPage({
     [busy, setBusy] = useState(false),
     [imageUploading, setImageUploading] = useState(false),
     [imagePreview, setImagePreview] = useState<string | null>(null),
+    [imageGallery, setImageGallery] = useState<string[]>(data.settings.comingSoonImages?.length ? data.settings.comingSoonImages : [data.settings.comingSoonImage]),
     [launchLive, setLaunchLive] = useState(data.settings.siteLive !== false),
     [modal, setModal] = useState<StoreEntry | StoreOrder | "new" | null>(null),
     [marketingTab, setMarketingTab] = useState("marketing");
@@ -185,6 +186,7 @@ export function ManagementPage({
                       comingSoonTitle: String(f.get("comingSoonTitle")),
                       comingSoonMessage: String(f.get("comingSoonMessage")),
                       comingSoonImage: String(f.get("comingSoonImage")),
+                      comingSoonImages: JSON.parse(String(f.get("comingSoonImages") || "[]")),
                     },
                   },
                 }),
@@ -233,9 +235,10 @@ export function ManagementPage({
             <label>Coming-soon message<textarea name="comingSoonMessage" defaultValue={data.settings.comingSoonMessage} maxLength={500} required /></label>
             <label>Coming-soon image
               <input type="hidden" name="comingSoonImage" value={imagePreview ?? data.settings.comingSoonImage} readOnly />
+              <input type="hidden" name="comingSoonImages" value={JSON.stringify(imageGallery)} readOnly />
               <span className="admin-image-uploader">
-                <img src={imagePreview ?? data.settings.comingSoonImage} alt="Current Coming Soon preview" />
-                <span><strong>{imageUploading ? "Uploading…" : "Upload a new image"}</strong><small>JPG, PNG or WebP · max 5 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" disabled={imageUploading} onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; if (file.size > 5 * 1024 * 1024) { setNotice("Image must be smaller than 5 MB."); return; } const reader = new FileReader(); reader.onload = async () => { try { setImageUploading(true); const result = await uploadComingSoonImage({ data: { name: file.name, type: file.type, data: String(reader.result) } }); setImagePreview(result.url); setNotice("Image uploaded. Save settings to publish it."); } catch (error) { setNotice(error instanceof Error ? error.message : "Image upload failed."); } finally { setImageUploading(false); } }; reader.readAsDataURL(file); }} /></span>
+                <span className="admin-image-gallery">{imageGallery.map((url, index) => <span key={url}><img src={url} alt={`Coming Soon slide ${index + 1}`} /><button type="button" onClick={() => setImageGallery((items) => items.filter((_, i) => i !== index))}>Remove</button></span>)}</span>
+                <span><strong>{imageUploading ? "Uploading…" : "Add images"}</strong><small>JPG, PNG or WebP · max 5 MB each</small><input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={imageUploading} onChange={async (e) => { const files = Array.from(e.target.files ?? []); if (!files.length) return; if (files.some((file) => file.size > 5 * 1024 * 1024)) { setNotice("Each image must be smaller than 5 MB."); return; } try { setImageUploading(true); const urls: string[] = []; for (const file of files) { const reader = await new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = reject; r.readAsDataURL(file); }); const result = await uploadComingSoonImage({ data: { name: file.name, type: file.type, data: reader } }); urls.push(result.url); } setImageGallery((items) => [...items, ...urls].slice(0, 12)); setImagePreview(urls[0] ?? null); setNotice("Images uploaded. Save settings to publish the gallery."); } catch (error) { setNotice(error instanceof Error ? error.message : "Image upload failed."); } finally { setImageUploading(false); e.currentTarget.value = ""; } }} /></span>
               </span>
             </label>
             <h2>Uber pickup location</h2>

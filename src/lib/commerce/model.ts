@@ -30,6 +30,7 @@ export const settingsSchema = z.object({
     .max(500)
     .refine((value) => value === "" || value.startsWith("/") || /^https?:\/\//.test(value), "Invalid image URL")
     .default("/voix-diffuser-living-room.png"),
+  comingSoonImages: z.array(z.string().trim().max(500)).max(12).default([]),
 });
 export type StoreSettings = z.infer<typeof settingsSchema>;
 export const defaultSettings: StoreSettings = {
@@ -47,6 +48,7 @@ export const defaultSettings: StoreSettings = {
   comingSoonTitle: "Something beautiful is coming.",
   comingSoonMessage: "VOIX is preparing a new expression of scent. Join us soon.",
   comingSoonImage: "/voix-diffuser-living-room.png",
+  comingSoonImages: ["/voix-diffuser-living-room.png"],
 };
 export const entrySchema = z
   .object({
