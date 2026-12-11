@@ -24,7 +24,12 @@ export const settingsSchema = z.object({
   siteLive: z.boolean().default(false),
   comingSoonTitle: z.string().trim().max(120).default("Something beautiful is coming."),
   comingSoonMessage: z.string().trim().max(500).default("VOIX is preparing a new expression of scent. Join us soon."),
-  comingSoonImage: z.string().url().or(z.literal("")).default("/voix-diffuser-living-room.png"),
+  comingSoonImage: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((value) => value === "" || value.startsWith("/") || /^https?:\/\//.test(value), "Invalid image URL")
+    .default("/voix-diffuser-living-room.png"),
 });
 export type StoreSettings = z.infer<typeof settingsSchema>;
 export const defaultSettings: StoreSettings = {
