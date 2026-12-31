@@ -71,28 +71,37 @@ async function all(table: string) {
     if ((data?.length ?? 0) < 1000) return rows;
   }
 }
+function withTimeout<T>(promise: Promise<T>, ms = 5000): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error("Store data request timed out.")), ms)),
+  ]);
+}
 export async function adminData() {
   setResponseHeader("Cache-Control", "no-store");
   if (!(await currentAdmin()).user) throw new Error("Please sign in as Super Admin.");
-  const [orders, entries, activity, settings, visits] = await Promise.all([
-    all("store_orders"),
-    all("store_entries"),
-    db().from("store_activity").select("*").order("id", { ascending: false }).limit(100),
-    db().from("store_settings").select("*").single(),
-    db()
+  const [ordersResult, entriesResult, activityResult, settingsResult, visitsResult] = await Promise.allSettled([
+    withTimeout(all("store_orders")),
+    withTimeout(all("store_entries")),
+    withTimeout(db().from("store_activity").select("*").order("id", { ascending: false }).limit(100)),
+    withTimeout(db().from("store_settings").select("*").single()),
+    withTimeout(db()
       .from("store_visits")
       .select("*")
-      .gte("day", new Date(Date.now() - 366 * 86400000).toISOString().slice(0, 10)),
+      .gte("day", new Date(Date.now() - 366 * 86400000).toISOString().slice(0, 10))),
   ]);
-  fail(activity.error);
-  fail(settings.error);
-  fail(visits.error);
+  const orders = ordersResult.status === "fulfilled" ? ordersResult.value : [];
+  const entries = entriesResult.status === "fulfilled" ? entriesResult.value : [];
+  const activity = activityResult.status === "fulfilled" ? activityResult.value : { data: null, error: null };
+  const settings = settingsResult.status === "fulfilled" ? settingsResult.value : { data: null, error: null };
+  const visits = visitsResult.status === "fulfilled" ? visitsResult.value : { data: null, error: null };
+  const settingsValue = settings.data?.value ?? defaultSettings;
   return {
     orders: orders as StoreOrder[],
     entries: entries as StoreEntry[],
     activity: activity.data ?? [],
-    settings: settingsSchema.parse(settings.data.value),
-    settingsVersion: settings.data.version as number,
+    settings: settingsSchema.parse(settingsValue),
+    settingsVersion: settings.data?.version as number ?? 0,
     visits: visits.data ?? [],
   };
 }
