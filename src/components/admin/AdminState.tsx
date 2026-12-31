@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useProducts } from "@/lib/products/queries";
 import { getStoreAdmin } from "@/lib/commerce/api";
@@ -26,6 +26,7 @@ type Data = {
 const Context = createContext<{ data: Data; refresh: () => Promise<void> } | null>(null);
 export function AdminState({ children }: { children: ReactNode }) {
   const client = useQueryClient();
+  const [loadingTimedOut, setLoadingTimedOut] = useState(false);
   const catalog = useProducts(true);
   const query = useQuery({
     queryKey: ["store-admin"],
@@ -33,10 +34,19 @@ export function AdminState({ children }: { children: ReactNode }) {
     refetchInterval: 15000,
     refetchOnWindowFocus: true,
   });
+  useEffect(() => {
+    if (!query.isPending) {
+      setLoadingTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setLoadingTimedOut(true), 10000);
+    return () => window.clearTimeout(timer);
+  }, [query.isPending]);
   if (query.isPending)
     return (
       <div className="voix-admin admin-empty" role="status">
-        Loading live store data…
+        {loadingTimedOut ? "Store data is taking longer than expected…" : "Loading live store data…"}
+        {loadingTimedOut && <button onClick={() => void query.refetch()}>Try again</button>}
       </div>
     );
   if (query.isError)
