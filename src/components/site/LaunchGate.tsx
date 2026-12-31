@@ -10,22 +10,12 @@ export function LaunchGate({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [loadingTimedOut, setLoadingTimedOut] = useState(false);
   const settings = store.data?.settings ?? defaultSettings;
   const images = (settings.comingSoonImages?.length ? settings.comingSoonImages : [settings.comingSoonImage]).filter(Boolean);
   const imageKey = images.join("|");
   const [slide, setSlide] = useState(0);
   useEffect(() => { if (images.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; const timer = window.setInterval(() => { if (!document.hidden) setSlide((value) => (value + 1) % images.length); }, 5000); return () => window.clearInterval(timer); }, [imageKey]);
   useEffect(() => { if (images.length > 1) { const next = new Image(); next.src = images[(slide + 1) % images.length]; } }, [slide, imageKey]);
-  useEffect(() => {
-    if (!store.isPending) {
-      setLoadingTimedOut(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setLoadingTimedOut(true), 5000);
-    return () => window.clearTimeout(timer);
-  }, [store.isPending]);
-  if (store.isPending && !loadingTimedOut) return <div className="launch-gate launch-gate-loading" aria-label="Loading VOIX" />;
   if (!store.isError && store.data?.settings.siteLive !== false) return <>{children}</>;
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
